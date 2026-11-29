@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Activation functions Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="A small non-linear function after every layer. Without it, a deep network collapses into a single straight line. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/activation-functions/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/activation-functions.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Activation functions","headline":"Activation functions explained visually, step by step","description":"A small non-linear function after every layer. Without it, a deep network collapses into a single straight line.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/activation-functions/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Activation functions","about":"Deep learning","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://developers.google.com/machine-learning/crash-course/neural-networks/activation-functions","https://arxiv.org/abs/1606.08415","https://karpathy.ai/zero-to-hero.html","https://pytorch.org/docs/stable/nn.functional.html"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Activation functions","headline":"Activation functions explained visually, step by step","description":"A small non-linear function after every layer. Without it, a deep network collapses into a single straight line.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/activation-functions/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Activation functions","about":"Deep learning","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://developers.google.com/machine-learning/crash-course/neural-networks/activation-functions","https://arxiv.org/abs/1606.08415","https://karpathy.ai/zero-to-hero.html","https://pytorch.org/docs/stable/nn.functional.html"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Deep learning","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Activation functions","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/activation-functions/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,22 +55,22 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">04 Deep learning</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">05 Deep learning</a></p>
       <h1>Activation functions</h1>
       <p>A small non-linear function after every layer. Without it, a deep network collapses into a single straight line.</p>
       <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
       <h2>How activation functions works, step by step</h2>
-      <ol><li><strong>One linear layer.</strong> A layer with no activation computes a weighted sum plus a bias. For one input that is a straight line: h = 2x + 1.</li><li><strong>Stack a second layer.</strong> Feed h into another linear layer: y = −0.5·h + 3 = −1·x + 2.5. Still a straight line. Any number of linear layers collapses into one.</li><li><strong>Add a bend.</strong> Put ReLU, max(0, h), between the layers. Wherever h is negative it becomes 0, so the output is flat up to x = −0.5 and slopes after it. The network can now bend.</li><li><strong>Bends add up to curves.</strong> Give the hidden layer four ReLU units, each bending at a different x, and add them. Their sum follows the dashed curve x²/2, touching it at x = −4, −2, 0, 2, 4. More units, closer fit.</li><li><strong>Sigmoid.</strong> Sigmoid squeezes any input into (0, 1). At z = 1 it gives 0.731 with slope 0.197. The slope is never above 0.25, and far from zero the curve is almost flat: it saturates.</li><li><strong>Tanh.</strong> Tanh has the same S shape but runs from −1 to 1 and is centred on zero. At z = 1: value 0.762, slope 0.420. The slope reaches 1 only at z = 0 and it saturates on both sides.</li><li><strong>ReLU.</strong> ReLU keeps positive inputs and zeroes the rest. At z = 1: value 1.000, slope 1. A slope of exactly 1 lets gradients pass at full strength; a unit stuck below zero gets slope 0 and stops learning.</li><li><strong>GELU and SiLU.</strong> GELU (violet) is z·Φ(z); SiLU (teal) is z·σ(z). Both are ReLU with the corner rounded and a small dip below zero. At z = 1: GELU 0.841, SiLU 0.731. GELU is used in BERT and GPT models.</li><li><strong>Slopes multiply.</strong> Backpropagation multiplies by the slope once per layer. If 5 layers all sat at z = 1 (weights ignored): sigmoid 0.197^5 = 0.00029, ReLU 1^5 = 1. Small slopes make gradients vanish.</li><li><strong>Softmax is different.</strong> Softmax takes a vector of logits, here (1.0, 1.0, 0.1), exponentiates each and divides by the total. The result, (0.42, 0.42, 0.17), is positive and sums to 1. It belongs at the output, not in hidden layers.</li><li><strong>Pick by slope, not by shape.</strong> Hidden layers use ReLU, GELU or SiLU because their slope stays near 1 for positive inputs. Sigmoid and tanh survive in gates and outputs. Softmax turns final scores into probabilities.</li></ol>
+      <ol><li><strong>One linear layer.</strong> A layer with no activation computes a weighted sum plus a bias. For one input that is a straight line: h = 2x + 1.</li><li><strong>Stack a second layer.</strong> Feed h into another linear layer: y = −0.5·h + 3 = −1·x + 2.5. Still a straight line. Any number of linear layers collapses into one.</li><li><strong>Add a bend.</strong> Put ReLU, max(0, h), between the layers. Wherever h is negative it becomes 0, so the output is flat up to x = −0.5 and slopes after it. The network can now bend.</li><li><strong>Bends add up to curves.</strong> Give the hidden layer four ReLU units, each bending at a different x, and add them. Their sum follows the dashed curve x²/2, touching it at x = −4, −2, 0, 2, 4. More units, closer fit.</li><li><strong>Sigmoid.</strong> Sigmoid squeezes any input into (0, 1). At z = 1 it gives 0.731 with slope 0.197. The slope is never above 0.25, and far from zero the curve is almost flat: it saturates.</li><li><strong>Tanh.</strong> Tanh has the same S shape but runs from −1 to 1 and is centred on zero. At z = 1: value 0.762, slope 0.420. The slope reaches 1 only at z = 0 and it saturates on both sides.</li><li><strong>ReLU.</strong> ReLU keeps positive inputs and zeroes the rest. At z = 1: value 1.000, slope 1. A slope of exactly 1 lets gradients pass at full strength; a unit stuck below zero gets slope 0 and stops learning.</li><li><strong>GELU and SiLU.</strong> GELU (violet) is z·Φ(z); SiLU (teal) is z·σ(z). Both are ReLU with the corner rounded and a small dip below zero. At z = 1: GELU 0.841, SiLU 0.731. GELU is used in BERT and GPT models.</li><li><strong>Slopes multiply.</strong> Backpropagation multiplies by the slope once per layer. If 5 layers all sat at z = 1 (weights ignored): sigmoid 0.196612^5 = 0.00029, ReLU 1^5 = 1. Small slopes make gradients vanish.</li><li><strong>Softmax is different.</strong> Softmax takes a vector of logits, here (1.0, 1.0, 0.1), exponentiates each and divides by the total. The result, (0.42, 0.42, 0.17), is positive and sums to 1. It belongs at the output, not in hidden layers.</li><li><strong>Pick by slope, not by shape.</strong> Hidden layers use ReLU, GELU or SiLU because their slope stays near 1 for positive inputs. Sigmoid and tanh survive in gates and outputs. Softmax turns final scores into probabilities.</li></ol>
       <h2>Under the hood</h2>
       <h3>Why a bend is needed</h3><p>A layer without an activation computes a weighted sum plus a bias: a linear function. Feed one linear function into another and the result is still linear. Ten such layers can represent exactly what one layer can, because the matrices multiply together into a single matrix.</p><p>An activation function is applied to each number separately after the linear step. It bends the line. Sums of many bent pieces can follow any reasonable curve, which is what lets a network model something more interesting than a straight boundary.</p><pre>W₂(W₁x + b₁) + b₂  =  (W₂W₁)x + (W₂b₁ + b₂)</pre>
       <h3>The squashing functions: sigmoid and tanh</h3><p>Sigmoid maps any number into (0, 1) and tanh into (−1, 1). Both flatten out for large positive or negative inputs: they saturate.</p><p>The slope matters as much as the value, because backpropagation multiplies by the slope at every layer. Sigmoid's slope is never more than 0.25. Tanh's reaches 1 only at zero. In a deep stack those small factors multiply and the gradient shrinks towards nothing.</p><pre>σ(z) = 1 / (1 + e⁻ᶻ)      σ′(z) = σ(z)·(1 − σ(z)) ≤ 0.25</pre>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://developers.google.com/machine-learning/crash-course/neural-networks/activation-functions" rel="noopener">Google ML Crash Course: Neural networks, activation functions</a></li><li><a href="https://arxiv.org/abs/1606.08415" rel="noopener">Hendrycks &amp; Gimpel, &quot;Gaussian Error Linear Units (GELUs)&quot; (2016)</a></li><li><a href="https://karpathy.ai/zero-to-hero.html" rel="noopener">Karpathy, &quot;Neural Networks: Zero to Hero&quot; (makemore part 3: activations and gradients)</a></li><li><a href="https://pytorch.org/docs/stable/nn.functional.html" rel="noopener">PyTorch docs: torch.nn.functional</a></li></ul>
       <p>Previous: <a href="../../learn/neuron-perceptron/">The artificial neuron</a>. Next: <a href="../../learn/forward-pass-mlp/">The forward pass</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Train, validation, test and data leakage Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="Hold data back so the score means something, and stop information from the held-back part sneaking into training. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/train-val-test-split-leakage/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/train-val-test-split-leakage.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Train, validation, test and data leakage","headline":"Train, validation, test and data leakage explained visually, step by step","description":"Hold data back so the score means something, and stop information from the held-back part sneaking into training.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/train-val-test-split-leakage/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Train, validation, test and data leakage","about":"Working with data","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://scikit-learn.org/stable/common_pitfalls.html","https://scikit-learn.org/stable/modules/cross_validation.html","https://github.com/chiphuyen/dmls-book","https://www.statlearning.com/"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Train, validation, test and data leakage","headline":"Train, validation, test and data leakage explained visually, step by step","description":"Hold data back so the score means something, and stop information from the held-back part sneaking into training.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/train-val-test-split-leakage/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Train, validation, test and data leakage","about":"Working with data","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://scikit-learn.org/stable/common_pitfalls.html","https://scikit-learn.org/stable/modules/cross_validation.html","https://github.com/chiphuyen/dmls-book","https://www.statlearning.com/"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Working with data","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Train, validation, test and data leakage","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/train-val-test-split-leakage/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,20 +55,20 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">02 Working with data</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">03 Working with data</a></p>
       <h1>Train, validation, test and data leakage</h1>
       <p>Hold data back so the score means something, and stop information from the held-back part sneaking into training.</p>
-      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
+      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>, <a href="../../path/ai-security/">AI Security Engineer Roadmap</a>.</p>
       <h2>How train, validation, test and data leakage works, step by step</h2>
       <ol><li><strong>Twenty days of data.</strong> Orders per day for 20 days, rising over the period. The model used here is deliberately simple: to predict a day, average the k training days nearest to it in time.</li><li><strong>Scoring on seen rows.</strong> Train on all 20 days with k = 1 and ask for any of those days back: the nearest day is itself, so the error is 0.0. A perfect score on rows the model has stored says nothing about days it has not seen.</li><li><strong>Hold rows back.</strong> Shuffle the days and deal them out: 12 to train, 4 to validation, 4 to test. The model will learn from the training days only. The other eight are hidden from it.</li><li><strong>Fit on the training set.</strong> With k = 1 the model predicts each day as the nearest training day. The violet line is its prediction for every day. Between training days it holds the nearest known value.</li><li><strong>Choose on validation.</strong> Which k is better? Score both on the validation days, which the model has not seen. k = 1 is off by 3.5 orders on average, k = 3 by 2.1. Keep k = 3. The validation set exists to make choices like this one.</li><li><strong>Test once.</strong> The validation score helped pick k, so it is slightly flattering. The test days played no part in any choice. Scored once with k = 3, the model is off by 2.6 orders. That is the number to report.</li><li><strong>Leak: the future.</strong> The same model and data give a test error of 2.6 with a random split and 10.4 split by time. The random split only asks it to fill gaps between known days. A forecast has no later days to lean on, so the time split is the honest score.</li><li><strong>Leak: preprocessing.</strong> Suppose the data is centred before training. The mean of all 20 days is 22.1; the mean of the training days alone is 21.3. Using the first puts information from the hidden days into every training feature. Fit preprocessing on training rows only.</li><li><strong>Leak: the same thing twice.</strong> Two more routes. The same record, customer or patient on both sides of the split lets the model score by recognising. And a feature recorded after the outcome hands it the answer. Neither will help on a real prediction.</li><li><strong>Do not reuse the test set.</strong> Every time a test score changes a decision, the test set has done a validation set's job, and the score drifts optimistic. Look once. If you must iterate, set aside a fresh test set.</li><li><strong>Three sets, three jobs.</strong> Training rows fit the model. Validation rows choose between options. Test rows give one final estimate. Split first, in the way the model will be used, and fit everything else on the training rows only.</li></ol>
       <h2>Under the hood</h2>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://scikit-learn.org/stable/common_pitfalls.html" rel="noopener">scikit-learn: Common pitfalls and recommended practices (data leakage)</a></li><li><a href="https://scikit-learn.org/stable/modules/cross_validation.html" rel="noopener">scikit-learn user guide: Cross-validation, evaluating estimator performance</a></li><li><a href="https://github.com/chiphuyen/dmls-book" rel="noopener">Chip Huyen, &quot;Designing Machine Learning Systems&quot; (2022), ch. 5: data leakage</a></li><li><a href="https://www.statlearning.com/" rel="noopener">James, Witten, Hastie, Tibshirani, &quot;An Introduction to Statistical Learning&quot;, ch. 5</a></li></ul>
       <p>Previous: <a href="../../learn/encoding-categoricals/">Encoding categories</a>. Next: <a href="../../learn/cross-validation-hyperparameter-search/">Cross-validation &amp; tuning</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

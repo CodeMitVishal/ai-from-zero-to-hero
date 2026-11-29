@@ -139,6 +139,7 @@ export default {
     const saved = flatTotal(N) - total(N);
     const firstFast = days.findIndex((d, i) => d < flatDays[i]);
     const reuse3 = effort[2].filter((v) => v === REUSE).length;
+    const oneOffs2 = genCells(2).filter(([, c]) => c === ONE_OFF).length; // one-off requests made reusable in the first two deployments
 
     // ---- layout: effort grid on the left, days per deployment on the right
     const legend = s.text({ x: 500, y: 24, size: 15, tone: 'muted', text: `days per gap:  ${BESPOKE} = built bespoke  ·  ${BESPOKE + EXTRA} = built and made reusable  ·  ${REUSE} = reused from the product  ·  plus ${BASE} days base` });
@@ -191,7 +192,7 @@ export default {
 
     s.step('Decide per item', never
       ? 'For each gap there are three choices: keep it custom, generalise it into the product, or decline it. Under this policy nothing is ever generalised, so every column stays custom however often it repeats.'
-      : `For each gap there are three choices: keep it custom, generalise it, or decline it. The rule here: once ${k === 1 ? 'one customer has' : `${k} customers have`} needed it, it goes into the product. So far that means ${tally(2).filter((t) => t >= k).length} of ${GAPS.length} columns.`, () => {
+      : `For each gap there are three choices: keep it custom, generalise it, or decline it. The rule here: once ${k === 1 ? 'one customer has' : `${k} customers have`} needed it, it goes into the product. So far that means ${tally(2).filter((t) => t >= k).length} of ${GAPS.length} columns${tally(2)[ONE_OFF] >= k ? ', the one-off requests included' : ''}.`, () => {
       decHead.show();
       setDecisions(2);
       decisions.forEach((d) => d.show());
@@ -199,7 +200,7 @@ export default {
 
     s.step('Turn the repeat into product', never
       ? 'Generalising would mean rebuilding a piece as a connector, template, MCP server, skill or eval suite that any deployment can install. Here that never happens. Each customer keeps a private copy that someone has to maintain.'
-      : `Ringed cells are where a piece was rebuilt to be reusable: configurable, documented, tested. That costs ${BESPOKE + EXTRA} days instead of ${BESPOKE}. ${inProduct(2).length ? `Now in the product: ${list(inProduct(2))}.` : 'Nothing has reached the threshold yet.'}`, () => {
+      : `Ringed cells are where a piece was rebuilt to be reusable: configurable, documented, tested. That costs ${BESPOKE + EXTRA} days instead of ${BESPOKE}. ${inProduct(2).length ? `Now in the product: ${list(inProduct(2))}${oneOffs2 ? `, plus ${oneOffs2} one-offs nobody else needs` : ''}.` : 'Nothing has reached the threshold yet.'}`, () => {
       grid.set({ hl: genCells(2) });
       prodText.show();
     });

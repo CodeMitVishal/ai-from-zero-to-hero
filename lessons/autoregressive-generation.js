@@ -75,7 +75,7 @@ export default {
   },
 
   pitfalls: [
-    'The model does not plan a sentence and then write it down. Each token is chosen with only the tokens before it fixed; an early choice cannot be taken back.',
+    'There is no draft that gets revised. Each token is committed with only the tokens before it fixed; an early choice cannot be taken back.',
     'There is no memory between API calls. If earlier turns are not in the request, the model has never seen them.',
     'Hitting the token limit is not an error; the text is simply cut off. Check the stop reason before treating a response as complete.',
     'Reasoning or "thinking" output is produced by the same loop before the final answer, and it counts as output tokens for latency and billing.',

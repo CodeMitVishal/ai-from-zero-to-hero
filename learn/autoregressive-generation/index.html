@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Autoregressive generation Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="An LLM writes by predicting one token, appending it to its own input and running again, until something tells it to stop. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/autoregressive-generation/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/autoregressive-generation.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Autoregressive generation","headline":"Autoregressive generation explained visually, step by step","description":"An LLM writes by predicting one token, appending it to its own input and running again, until something tells it to stop.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/autoregressive-generation/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Autoregressive generation","about":"Transformers & LLM internals","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://arxiv.org/abs/1706.03762","https://karpathy.ai/zero-to-hero.html","https://huggingface.co/docs/transformers/generation_strategies","https://github.com/karpathy/nanoGPT"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Autoregressive generation","headline":"Autoregressive generation explained visually, step by step","description":"An LLM writes by predicting one token, appending it to its own input and running again, until something tells it to stop.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/autoregressive-generation/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Autoregressive generation","about":"Transformers & LLM internals","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://arxiv.org/abs/1706.03762","https://karpathy.ai/zero-to-hero.html","https://huggingface.co/docs/transformers/generation_strategies","https://github.com/karpathy/nanoGPT"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Transformers & LLM internals","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Autoregressive generation","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/autoregressive-generation/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,20 +55,20 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">05 Transformers &amp; LLM internals</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">06 Transformers &amp; LLM internals</a></p>
       <h1>Autoregressive generation</h1>
       <p>An LLM writes by predicting one token, appending it to its own input and running again, until something tells it to stop.</p>
-      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
+      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>, <a href="../../path/ai-security/">AI Security Engineer Roadmap</a>.</p>
       <h2>How autoregressive generation works, step by step</h2>
       <ol><li><strong>Tokens in, scores out.</strong> A language model is a function: a token sequence goes in, a score for every possible next token comes out. Here a small lookup table stands in for the network, with a vocabulary of 7 tokens.</li><li><strong>Feed the whole sequence.</strong> Every token so far, 2 at this point, goes through the model in one forward pass. Inside, attention lets the last position gather information from all the earlier ones.</li><li><strong>Read the last position.</strong> The output at the last position holds a raw score, a logit, for each token that could come next. Logits can be any real number; higher means more likely. “sat” scores highest at 3.2.</li><li><strong>Softmax into probabilities.</strong> Softmax turns the logits into positive numbers that sum to 1: a probability for every token in the vocabulary. “sat” gets 73%.</li><li><strong>Choose one and append.</strong> One token is picked from the distribution. Here it is always the most likely one, called greedy decoding; the next lesson covers sampling. “sat” is appended to the sequence.</li><li><strong>Go round again.</strong> The longer sequence, now 3 tokens, goes through the model again from the start. The new distribution puts 75% on “on”, which is appended in turn. One forward pass buys exactly one token.</li><li><strong>Keep looping.</strong> The loop ran 6 times for 6 new tokens: “sat” “on” “the” “mat” “.” “&lt;eos&gt;”. Output is produced strictly one token at a time, so a long answer takes proportionally longer than a short one.</li><li><strong>Knowing when to stop.</strong> Generation ends when the model itself produces the end-of-sequence token, as it did here, when a stop string appears in the output, or when the token limit is reached. The API response says which.</li><li><strong>Training is parallel.</strong> Training does not loop. A known text goes in once, a causal mask hides the future, and every position predicts its own next token at the same time. The loss is the mean of −ln p(correct token): 0.34 here.</li><li><strong>No memory between calls.</strong> The model keeps nothing from one API call to the next. A chat works by sending the entire conversation again on every turn, so the input grows with each message and all of it is processed again.</li><li><strong>One token at a time.</strong> Generation is a loop around a pure function: run the model, read the last position, pick a token, append it, check for a stop. Answers, visible reasoning and tool calls are all written this way.</li></ol>
       <h2>Under the hood</h2>
@@ -85,13 +83,13 @@
       <p>Prompt tokens → Forward pass → Logits at last position → Choose a token → <strong>Append</strong> → Stop check → Detokenise + stream</p>
       <p>Everything from the forward pass to the stop check repeats once per output token. Appending the chosen token to the input is the step that closes the loop.</p>
       <h2>Common pitfalls</h2>
-      <ul><li>The model does not plan a sentence and then write it down. Each token is chosen with only the tokens before it fixed; an early choice cannot be taken back.</li><li>There is no memory between API calls. If earlier turns are not in the request, the model has never seen them.</li><li>Hitting the token limit is not an error; the text is simply cut off. Check the stop reason before treating a response as complete.</li><li>Reasoning or &quot;thinking&quot; output is produced by the same loop before the final answer, and it counts as output tokens for latency and billing.</li><li>Latency is dominated by the number of output tokens, since they are sequential. Asking for a shorter answer is often the cheapest speed-up.</li></ul>
+      <ul><li>There is no draft that gets revised. Each token is committed with only the tokens before it fixed; an early choice cannot be taken back.</li><li>There is no memory between API calls. If earlier turns are not in the request, the model has never seen them.</li><li>Hitting the token limit is not an error; the text is simply cut off. Check the stop reason before treating a response as complete.</li><li>Reasoning or &quot;thinking&quot; output is produced by the same loop before the final answer, and it counts as output tokens for latency and billing.</li><li>Latency is dominated by the number of output tokens, since they are sequential. Asking for a shorter answer is often the cheapest speed-up.</li></ul>
       <h2>Key takeaways</h2>
       <ul><li>Generation is a loop: run the model, read the last position, choose a token, append it, repeat.</li><li>One forward pass produces one token, and every token depends on all the tokens before it.</li><li>The loop stops on an end-of-sequence token, a stop string or a token limit.</li><li>Training predicts every position in one parallel pass; generation is sequential, so output length drives latency.</li></ul>
       <h2>Sources</h2>
       <ul><li><a href="https://arxiv.org/abs/1706.03762" rel="noopener">Vaswani et al., &quot;Attention Is All You Need&quot; (2017), section 3: the decoder is auto-regressive</a></li><li><a href="https://karpathy.ai/zero-to-hero.html" rel="noopener">Andrej Karpathy, &quot;Let's build GPT: from scratch, in code, spelled out&quot; (Neural Networks: Zero to Hero)</a></li><li><a href="https://huggingface.co/docs/transformers/generation_strategies" rel="noopener">Hugging Face Transformers docs: Generation strategies</a></li><li><a href="https://github.com/karpathy/nanoGPT" rel="noopener">karpathy/nanoGPT: model.py (generate)</a></li></ul>
       <p>Previous: <a href="../../learn/encoder-decoder-variants/">Encoder, decoder, or both</a>. Next: <a href="../../learn/sampling-strategies/">Sampling: temperature, top-k, top-p</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

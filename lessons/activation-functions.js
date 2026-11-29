@@ -155,7 +155,7 @@ export default {
     });
     const bars = s.bars({
       x: 795, y: 405, w: 360, h: 250, horizontal: true, labels: ORDER.map((k) => FN[k].label), values: chain.map(() => 0), max: Math.max(1, ...chain),
-      labelW: 74, digits: 4, tone: 'rose', title: `slope multiplied ${depth} times`, opacity: 0,
+      labelW: 74, digits: 4, tone: 'rose', title: `slope multiplied ${depth} time${depth === 1 ? '' : 's'}`, opacity: 0,
     });
 
     // ---- softmax scene (replaces everything for one step)
@@ -223,7 +223,7 @@ export default {
       focus('gelu', [-1, 4], ['gelu(z) = z · Φ(z)    Φ: normal CDF', 'silu(z) = z · σ(z)    also "Swish"', 'smooth, with a small dip below 0'], 'silu');
     });
 
-    s.step('Slopes multiply', `Backpropagation multiplies by the slope once per layer. If ${depth} layers all sat at z = ${zs} (weights ignored): sigmoid ${f(slope.sigmoid)}^${depth} = ${f(chain[0], 5)}, ReLU ${slope.relu}^${depth} = ${chain[2]}. Small slopes make gradients vanish.`, () => {
+    s.step('Slopes multiply', `Backpropagation multiplies by the slope once per layer. If ${depth} layer${depth === 1 ? '' : 's all'} sat at z = ${zs} (weights ignored): sigmoid ${f(slope.sigmoid, 6)}^${depth} = ${f(chain[0], 5)}, ReLU ${slope.relu}^${depth} = ${chain[2]}. Small slopes make gradients vanish.`, () => {
       const yr = [-0.2, 1.3];
       main.set({
         yRange: yr, yLabel: 'slope f′(z)', title: 'slopes of all five',

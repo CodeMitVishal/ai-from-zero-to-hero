@@ -1,5 +1,6 @@
 // render.js — draws a scene (see scene.js) into an <svg> and tweens between steps.
 import { W, H, bbox, matrixSize, codeSize } from './scene.js';
+import { motion } from './motion.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -313,8 +314,9 @@ export class Stage {
     this.cur = null;
     this.index = -1;
     this._raf = 0;
-    // ?static=1 renders every step instantly (used by the screenshot tools).
-    this.reduced = (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]static=1/.test(location.search);
+    // ?static=1 renders every step instantly (used by the screenshot tools). The visitor's own
+    // motion setting is read on every transition (see motion.js), so it can change at any time.
+    this.static = /[?&]static=1/.test(location.search);
   }
 
   get count() { return this.scene ? this.scene.steps.length : 0; }
@@ -324,6 +326,7 @@ export class Stage {
     const same = this.scene && this.scene.types.length === scene.types.length && this.scene.types.every((t, i) => t === scene.types[i]);
     this.scene = scene;
     this.snaps = scene.steps.map((s) => numeric(s.snap));
+    this._pre = numeric(scene.pre).map((p) => ({ ...p, opacity: 0 }));
     if (same) return true;
     cancelAnimationFrame(this._raf);
     this.layers.forEach((l) => (l.innerHTML = ''));
@@ -393,7 +396,7 @@ export class Stage {
       }
     };
 
-    if (!animate || this.reduced || duration <= 0) { finish(); return Promise.resolve(); }
+    if (!animate || this.static || motion.off || duration <= 0) { finish(); return Promise.resolve(); }
 
     return new Promise((resolve) => {
       this._done = resolve;
@@ -408,6 +411,17 @@ export class Stage {
       };
       this._raf = requestAnimationFrame(tick);
     });
+  }
+
+  /** Draw one exact in-between frame: k (0 to 1) of the way from step a to step b; a = -1 is the empty stage.
+   *  No timers involved, so the same call always draws the same picture (used by tools/video.mjs). */
+  frame(a, b, k) {
+    cancelAnimationFrame(this._raf);
+    const from = a < 0 ? this._pre : this.snaps[a], to = this.snaps[b];
+    const e = ease(Math.max(0, Math.min(1, k)));
+    this.cur = e >= 1 ? clone(to) : to.map((p, i) => mix(from[i], p, e));
+    this.index = b;
+    this._draw(this.cur, null);
   }
 
   destroy() { cancelAnimationFrame(this._raf); this.layers.forEach((l) => l.remove()); }

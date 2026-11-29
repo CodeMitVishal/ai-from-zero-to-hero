@@ -6,7 +6,7 @@ const ITER = 7;
 export default {
   id: 'gradient-descent',
   title: 'Gradient descent',
-  tagline: 'Measure the slope, take a small step downhill, repeat. Every neural network and many simpler models are trained this way.',
+  tagline: 'Measure the slope, take a small step downhill, repeat. Almost every neural network and many simpler models are trained this way.',
 
   mechanism: [
     {
@@ -74,7 +74,7 @@ export default {
     { title: 'Google ML Crash Course: Gradient descent', url: 'https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent' },
     { title: 'Goodfellow, Bengio, Courville, "Deep Learning", ch. 4.3 and ch. 8', url: 'https://www.deeplearningbook.org/' },
     { title: 'Ruder, "An overview of gradient descent optimization algorithms" (2016)', url: 'https://arxiv.org/abs/1609.04747' },
-    { title: 'PyTorch docs: torch.optim', url: 'https://pytorch.org/docs/stable/optim.html' },
+    { title: 'PyTorch docs: torch.optim', url: 'https://docs.pytorch.org/docs/stable/optim.html' },
   ],
 
   build(s) {
@@ -151,15 +151,22 @@ export default {
 
     for (let k = 2; k <= ITER; k++) {
       const last = k === ITER;
-      const title = last ? (diverges ? 'It diverged' : Math.abs(final - 3) < 0.05 ? 'Converged' : atOne ? 'Stuck bouncing' : oscillates ? 'Bouncing in' : 'Getting there') : k === 2 ? 'Measure again, step again' : `Step ${k}`;
-      let cap = `Slope at w = ${ws[k - 1].toFixed(2)} is ${grad(ws[k - 1]).toFixed(2)}, so w moves to ${ws[k].toFixed(2)}. Loss ${loss(ws[k]).toFixed(2)}.`;
-      if (k === 2 && !diverges && !atOne) cap += ' Notice the step is shorter: the slope is flatter near the bottom, so the steps shrink on their own.';
+      const title = last ? (diverges ? 'It diverged' : Math.abs(final - 3) < 0.05 ? 'Converged' : atOne ? 'Stuck bouncing' : oscillates ? 'Bouncing in' : 'Getting there') : k === 2 ? 'Measure again, step again' : `Update number ${k}`;
+      const still = ws[k] === ws[k - 1];     // a slope of exactly zero: no step is taken
+      let cap = `Slope at w = ${ws[k - 1].toFixed(2)} is ${grad(ws[k - 1]).toFixed(2)}, so w ${still ? 'stays at' : 'moves to'} ${ws[k].toFixed(2)}. Loss ${loss(ws[k]).toFixed(2)}.`;
+      if (k === 2 && !diverges && !atOne) {
+        cap += ws[1] === ws[0]
+          ? ' With a slope of zero there is nothing to step along: w started at the minimum.'
+          : still
+            ? ` The first step landed exactly on the minimum, so nothing is left to correct. For this loss that happens at η = ${lr}.`
+            : ' Notice the step is shorter: the slope is flatter near the bottom, so the steps shrink on their own.';
+      }
       if (k === 2 && atOne) cap += ' The step is exactly as long as the first, in the opposite direction.';
       if (last) {
         cap = diverges
           ? `With η = ${lr} every step overshoots further than the last and the loss blows up. Lower the learning rate.`
           : Math.abs(final - 3) < 0.05
-            ? `After ${ITER} steps w = ${final.toFixed(3)}, within a hair of the minimum at 3.${oscillates ? ' It got there by jumping across the valley each step: η is above 0.5.' : ''}`
+            ? `After ${ITER} steps w = ${final.toFixed(3)}, ${final === 3 ? 'exactly at' : 'within a hair of'} the minimum at 3.${oscillates ? ' It got there by jumping across the valley each step: η is above 0.5.' : ''}`
             : atOne
               ? 'At exactly η = 1 each step lands the same distance on the other side of the minimum, so it bounces between two points forever and the loss never falls.'
               : `After ${ITER} steps w = ${final.toFixed(2)}. ${oscillates ? 'It is hopping across the valley and settling slowly.' : 'It is heading the right way but needs more steps. Try a larger learning rate.'}`;

@@ -2,10 +2,26 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/path/python/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/path/ai-engineer/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/path/fde/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/path/ml-engineer/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/path/data-scientist/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/path/ai-security/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-variables-references/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-lists-slicing/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-dicts-hashing/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-loops-comprehensions/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-functions-scope/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-classes-objects/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-iterators-generators/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-exceptions-context-managers/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-packages-environments/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/numpy-arrays-vectorization/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/numpy-broadcasting/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/pandas-dataframes/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-type-hints-validation/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-async-concurrency/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/vectors-dot-product/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/matrices-as-transformations/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/derivatives-gradients/</loc><lastmod>2026-11-29</lastmod></url>
@@ -77,6 +93,7 @@
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/agentic-workflow-patterns/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/mcp/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/agent-memory/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/spec-driven-development/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/llm-evals/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/retrieval-rag-evals/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/prompt-injection-guardrails/</loc><lastmod>2026-11-29</lastmod></url>
@@ -101,4 +118,25 @@
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/human-in-the-loop/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/rollout-adoption-roi/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/field-to-product-feedback/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-attack-surface/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-threat-modeling/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/owasp-llm-top-10/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/insecure-output-handling/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/data-poisoning-backdoors/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/adversarial-examples/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/privacy-attacks-differential-privacy/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/model-extraction/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/agent-security/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/mcp-security/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-supply-chain-security/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/secure-sdlc-security-testing/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/cryptography-post-quantum/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-red-teaming/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-risk-management-frameworks/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/eu-ai-act/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/dora-operational-resilience/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/eu-cyber-regulations/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-incident-response/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/privacy/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://codemitvishal.github.io/ai-from-zero-to-hero/terms/</loc><lastmod>2026-11-29</lastmod></url>
 </urlset>

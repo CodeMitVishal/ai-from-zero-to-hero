@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Optimizers: SGD, momentum, Adam Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="The gradient says which way is downhill. The optimiser decides how far to go, and how much to trust the past. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/optimizers/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/optimizers.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Optimisers: SGD, momentum, Adam","headline":"Optimisers: SGD, momentum, Adam explained visually, step by step","description":"The gradient says which way is downhill. The optimiser decides how far to go, and how much to trust the past.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/optimizers/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Optimisers: SGD, momentum, Adam","about":"Deep learning","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://arxiv.org/abs/1412.6980","https://arxiv.org/abs/1711.05101","https://arxiv.org/abs/1609.04747","https://pytorch.org/docs/stable/optim.html","https://distill.pub/2017/momentum/"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Optimisers: SGD, momentum, Adam","headline":"Optimisers: SGD, momentum, Adam explained visually, step by step","description":"The gradient says which way is downhill. The optimiser decides how far to go, and how much to trust the past.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/optimizers/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Optimisers: SGD, momentum, Adam","about":"Deep learning","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://arxiv.org/abs/1412.6980","https://arxiv.org/abs/1711.05101","https://arxiv.org/abs/1609.04747","https://pytorch.org/docs/stable/optim.html","https://distill.pub/2017/momentum/"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Deep learning","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Optimisers: SGD, momentum, Adam","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/optimizers/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,22 +55,22 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">04 Deep learning</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">05 Deep learning</a></p>
       <h1>Optimisers: SGD, momentum, Adam</h1>
       <p>The gradient says which way is downhill. The optimiser decides how far to go, and how much to trust the past.</p>
       <p>Part of: <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
       <h2>How optimisers: sgd, momentum, adam works, step by step</h2>
-      <ol><li><strong>A narrow valley.</strong> This loss has two parameters. It rises 20 times faster across the valley (θ₂) than along it (θ₁). Shapes like this are common in real networks, and they are what separates one optimiser from another.</li><li><strong>SGD: one step.</strong> The gradient at the start is (−4, 20): it points mostly across the valley. SGD moves by −η·g = (0.36, −1.80), jumping over the valley floor to the other wall.</li><li><strong>SGD: thirty steps.</strong> Each step multiplies θ₂ by 1 − 20η = −0.80 and θ₁ by 1 − η = 0.91. The steep direction caps η below 0.1, so progress along the valley is slow: after 30 steps the loss is 0.03.</li><li><strong>Momentum: keep a velocity.</strong> Momentum adds each gradient to a velocity that fades by β = 0.5 per step, and moves along the velocity. Along the valley (g₁) the gradients agree and v₁ builds up; across it (g₂) they change sign and partly cancel.</li><li><strong>Momentum: thirty steps.</strong> After 30 steps momentum reaches a loss of 0.00; plain SGD reached 0.03. The built-up velocity carries it along the valley floor faster.</li><li><strong>Adam: scale each parameter.</strong> Adam divides the averaged gradient m̂ by √v̂, the typical size of that parameter's gradient. On step 1 the gradients are −4 and 20, yet both parameters move by the same distance: the learning rate, fixed at 0.3 for this toy.</li><li><strong>Bias correction.</strong> m and v start at 0, so after one step m is only (1 − β₁)·g = −0.4, a tenth of the gradient. Dividing by 1 − β₁ᵗ restores it: m̂ = −4.0. The correction is 10 at step 1 and close to 1 by step 30.</li><li><strong>Adam: thirty steps.</strong> Adam moves at a similar speed in both directions whatever the gradient sizes, so it does not zig-zag between the walls. With a constant learning rate it overshoots the minimum and circles: after 30 steps the loss is 0.43.</li><li><strong>Warm up, then decay.</strong> A schedule changes η over time: a linear warm-up for 5 steps, then a cosine decay to zero. The same Adam run now shrinks its steps as it arrives and settles: loss 0.05 instead of 0.43.</li><li><strong>AdamW: decay done separately.</strong> An L2 penalty adds λ·θ to the gradient, where Adam divides it by √v̂. Taking √v̂ as roughly the gradient size, a weight with gradients near 0.1 is shrunk about 100 times more per step than an equal weight with gradients near 10. AdamW shrinks both by η·λ·θ.</li><li><strong>Same gradient, different steps.</strong> SGD: one step size for all. Momentum: remember the direction. Adam: a step size per parameter. On a two-parameter toy, momentum can finish lower; Adam pays off when millions of weights have untuned scales. AdamW plus a schedule is the usual transformer choice.</li></ol>
+      <ol><li><strong>A narrow valley.</strong> This loss has two parameters. It rises 20 times faster across the valley (θ₂) than along it (θ₁). Shapes like this are common in real networks, and they are what separates one optimiser from another.</li><li><strong>SGD: one step.</strong> The gradient at the start is (−4, 20): it points mostly across the valley. SGD moves by −η·g = (0.36, −1.80), jumping over the valley floor to the other wall.</li><li><strong>SGD: thirty steps.</strong> Each step multiplies θ₂ by 1 − 20η = −0.80 and θ₁ by 1 − η = 0.91. The steep direction caps η below 0.1, so progress along the valley is slow: after 30 steps the loss is 0.03.</li><li><strong>Momentum: keep a velocity.</strong> Momentum adds each gradient to a velocity that fades by β = 0.5 per step, and moves along the velocity. Along the valley (g₁) the gradients agree, so v₁ grows beyond g₁; across it (g₂) they change sign and partly cancel.</li><li><strong>Momentum: thirty steps.</strong> After 30 steps momentum reaches a loss of 0.00; plain SGD reached 0.03. The built-up velocity carries it along the valley floor faster.</li><li><strong>Adam: scale each parameter.</strong> Adam divides the averaged gradient m̂ by √v̂, the typical size of that parameter's gradient. On step 1 the gradients are −4 and 20, yet both parameters move by the same distance: the learning rate, fixed at 0.3 for this toy.</li><li><strong>Bias correction.</strong> m and v start at 0, so after one step m is only (1 − β₁)·g = −0.4, a tenth of the gradient. Dividing by 1 − β₁ᵗ restores it: m̂ = −4.0. The correction is 10 at step 1 and close to 1 by step 30.</li><li><strong>Adam: thirty steps.</strong> Adam moves at a similar speed in both directions whatever the gradient sizes, so it does not zig-zag between the walls. With a constant learning rate it overshoots the minimum and circles: after 30 steps the loss is 0.43.</li><li><strong>Warm up, then decay.</strong> A schedule changes η over time: a linear warm-up for 5 steps, then a cosine decay to zero. The same Adam run now shrinks its steps as it arrives and settles: loss 0.05 instead of 0.43.</li><li><strong>AdamW: decay done separately.</strong> An L2 penalty adds λ·θ to the gradient, where Adam divides it by √v̂. Taking √v̂ as roughly the gradient size, a weight with gradients near 0.1 is shrunk about 100 times more per step than an equal weight with gradients near 10. AdamW shrinks both by η·λ·θ.</li><li><strong>Same gradient, different steps.</strong> SGD: one step size for all. Momentum: remember the direction. Adam: a step size per parameter. On a two-parameter toy, momentum can finish lower; Adam pays off when millions of weights have untuned scales. AdamW plus a schedule is the usual transformer choice.</li></ol>
       <h2>Under the hood</h2>
       <h3>Plain SGD and its problem</h3><p>Stochastic gradient descent moves every parameter against its gradient, scaled by one learning rate η. That single number has to suit every direction at once.</p><p>Loss surfaces are rarely round. In a narrow valley the gradient points mostly across the valley, not along it. A learning rate small enough to stay stable across the steep direction is far too small for the gentle one, so SGD zig-zags between the walls while creeping towards the minimum.</p><pre>θ ← θ − η·g</pre>
       <h3>Momentum: remember the direction</h3><p>Momentum keeps a velocity: a running sum of past gradients in which older ones fade by a factor β each step. The parameter moves along the velocity, not the raw gradient.</p><p>Gradients that keep pointing the same way add up, so speed builds along the valley floor. Gradients that flip sign from step to step largely cancel, which damps the zig-zag. If the gradient stayed constant the velocity would settle at g / (1 − β).</p><pre>v ← β·v + g        θ ← θ − η·v</pre>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://arxiv.org/abs/1412.6980" rel="noopener">Kingma &amp; Ba, &quot;Adam: A Method for Stochastic Optimization&quot; (2014)</a></li><li><a href="https://arxiv.org/abs/1711.05101" rel="noopener">Loshchilov &amp; Hutter, &quot;Decoupled Weight Decay Regularization&quot; (AdamW, 2017)</a></li><li><a href="https://arxiv.org/abs/1609.04747" rel="noopener">Ruder, &quot;An overview of gradient descent optimization algorithms&quot; (2016)</a></li><li><a href="https://pytorch.org/docs/stable/optim.html" rel="noopener">PyTorch docs: torch.optim</a></li><li><a href="https://distill.pub/2017/momentum/" rel="noopener">Goh, &quot;Why Momentum Really Works&quot;, Distill (2017)</a></li></ul>
       <p>Previous: <a href="../../learn/backpropagation/">Backpropagation</a>. Next: <a href="../../learn/vanishing-gradients-init-residuals/">Vanishing gradients &amp; residuals</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

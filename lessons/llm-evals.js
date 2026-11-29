@@ -25,7 +25,7 @@ export default {
       h: 'Three kinds of grader',
       p: [
         'A code-based grader checks the outcome mechanically: exact or regex match, a schema check, unit tests on generated code, or the final state of the environment after an agent acted. It is fast, cheap and gives the same verdict every time.',
-        'A model-based grader is another LLM given a rubric. It can judge qualities code cannot, such as tone or whether an answer is supported, but it has to be validated against human labels. Known weaknesses include favouring the first option shown, longer answers, and text written by the same model. Pass or fail verdicts and pairwise comparisons are more reliable than a 1 to 10 scale, and asking the judge to reason before the verdict helps.',
+        'A model-based grader is another LLM given a rubric. It can judge qualities code cannot, such as tone or whether an answer is supported, but it has to be validated against human labels. Reported weaknesses include favouring the first option shown and favouring longer answers. A judge may also favour text written by the same model: the study that named this bias saw signs of it but could not confirm it from its data. Pass or fail verdicts and pairwise comparisons are more reliable than a 1 to 10 scale, and asking the judge to reason before the verdict helps.',
         'Human graders are slow and expensive, so they are used to calibrate the other two and to review samples.',
       ],
     },
@@ -81,6 +81,7 @@ export default {
     { title: 'Anthropic Engineering, "Demystifying evals for AI agents"', url: 'https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents' },
     { title: 'OpenAI docs: Evaluation best practices', url: 'https://developers.openai.com/api/docs/guides/evaluation-best-practices' },
     { title: 'Yao et al., "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains" (2024), which introduces pass^k', url: 'https://arxiv.org/abs/2406.12045' },
+    { title: 'Zheng et al., "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena" (2023)', url: 'https://arxiv.org/abs/2306.05685' },
     { title: 'Inspect AI documentation', url: 'https://inspect.aisi.org.uk/' },
   ],
 
@@ -213,7 +214,7 @@ export default {
       foot.set({ opacity: 1, text: 'pass@k = 1 − (1 − p)ᵏ  ·  pass^k = pᵏ' });
     });
 
-    s.step('Compare with the last version', `The previous version ran the same tasks. Mean pass rate moved from ${perTrialOld.toFixed(2)} to ${perTrial.toFixed(2)}. ${regressed.length ? `But ${regressed.map((i) => names[i]).join(', ')} got worse: an average can hide a broken task.` : 'No single task got worse, which the mean alone could not tell you.'}`, () => {
+    s.step('Compare with the last version', `The previous version ran the same tasks. Mean pass rate ${perTrialOld.toFixed(2) === perTrial.toFixed(2) ? `stayed at ${perTrial.toFixed(2)}` : `moved from ${perTrialOld.toFixed(2)} to ${perTrial.toFixed(2)}`}. ${regressed.length ? `But ${regressed.map((i) => names[i]).join(', ')} got worse: an average can hide a broken task.` : 'No single task got worse, which the mean alone could not tell you.'}`, () => {
       cmp.show().pulse();
       legend.hide();
     });

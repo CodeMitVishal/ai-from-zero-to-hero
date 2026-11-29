@@ -46,7 +46,7 @@ export default {
       h: 'How software gets gradients',
       p: [
         'There are three ways to compute a derivative. Symbolic algebra manipulates formulas. Finite differences evaluate the function at two nearby points, as in this animation, which costs extra function evaluations for every input and is only approximate. Automatic differentiation records the elementary operations as the function runs and applies the chain rule to them exactly.',
-        'Training uses reverse-mode automatic differentiation: one backward pass yields the partial derivative for every parameter. Finite differences are kept for one job, checking that a hand-written gradient is correct.',
+        'Training uses reverse-mode automatic differentiation: one backward pass yields the partial derivative for every parameter. In training, finite differences are kept for one job: checking that a hand-written gradient is correct.',
       ],
     },
   ],

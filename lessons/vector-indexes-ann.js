@@ -133,7 +133,7 @@ export default {
     {
       h: 'HNSW: walk a layered graph',
       p: [
-        'HNSW (hierarchical navigable small world) stores a graph in which every vector is linked to up to M near neighbours. Each vector is also given a random top layer, drawn so that every layer holds exponentially fewer vectors than the one below. Upper layers are sparse, so their links are long.',
+        'HNSW (hierarchical navigable small world) stores a graph in which every vector is linked to a bounded number of near neighbours: up to M on each upper layer and, in hnswlib and FAISS, up to 2M on the bottom layer. Each vector is also given a random top layer, drawn so that every layer holds exponentially fewer vectors than the one below. Upper layers are sparse, so their links are long.',
         'Search enters at the top, greedily hops to whichever neighbour is closer to the query, and drops a layer when no neighbour is closer. On layer 0 it runs a best-first search that keeps the ef best candidates found so far. Larger ef means more comparisons and higher recall.',
         'The graph in this animation is simplified: the layers are assigned by hand and each node is linked to its 3 nearest on every layer. Real HNSW inserts vectors one at a time and prunes links with a heuristic that keeps some longer edges, so that clusters stay connected.',
       ],
@@ -279,7 +279,7 @@ export default {
       s.hide(tComps, tRecall);
     });
 
-    s.step('Probe the nearest cells', `The query is compared with the ${NLIST} centroids, then only the ${nprobe === 1 ? 'nearest cell is' : `${nprobe} nearest cells are`} scanned: ${NLIST} + ${scanned.length} = ${ivfComps} distance computations instead of ${N}.`, () => {
+    s.step('Probe the nearest cells', `The query is compared with the ${NLIST} centroids, then ${nprobe === NLIST ? `all ${NLIST} cells are` : nprobe === 1 ? 'only the nearest cell is' : `only the ${nprobe} nearest cells are`} scanned: ${NLIST} + ${scanned.length} = ${ivfComps} distance computations ${ivfComps < N ? `instead of ${N}` : `against ${N} for exact search`}.`, () => {
       main.set({
         lines: rays(scanned, probed), marks: [qMark(), ...cMarks(probed)],
         points: dots((i) => (scanned.includes(i) ? { tone: CELL_TONES[IVF.assign[i]] } : { tone: CELL_TONES[IVF.assign[i]], opacity: 0.25 })),

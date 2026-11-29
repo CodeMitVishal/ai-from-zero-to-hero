@@ -88,7 +88,7 @@ export default {
 
   toolsNote: 'Each tool is a library of connectors plus a place to keep sync state. They differ mainly in whether they poll with queries or read the log.',
   tools: [
-    { name: 'Debezium', kind: 'log-based CDC', note: 'Reads the PostgreSQL write-ahead log through logical decoding, or the MySQL binlog, and emits one event per row change with its before and after values, after taking an initial snapshot.' },
+    { name: 'Debezium', kind: 'log-based CDC', note: 'Reads the PostgreSQL write-ahead log through logical decoding, or the MySQL binlog, and emits one event per row change with the new row values and, where the source is set to log them (in PostgreSQL, the table\'s replica identity), the old ones. By default it takes an initial snapshot first.' },
     { name: 'Kafka Connect', kind: 'connector runtime', note: 'Runs source and sink connectors as managed workers and stores each connector\'s offset, the position it has reached, so it resumes where it stopped.' },
     { name: 'Airbyte', kind: 'open-source ELT', note: 'A catalogue of connectors where each stream is given a sync mode: full refresh, incremental on a cursor field, or CDC for databases that support it.' },
     { name: 'Fivetran', kind: 'managed ELT', note: 'Hosted connectors that maintain the cursor or log position for you and adapt the destination tables when the source schema changes.' },

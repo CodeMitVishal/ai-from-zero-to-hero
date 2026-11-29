@@ -148,7 +148,7 @@ export default {
     const lmLabels = LM.tokens.slice(1).map((t) => `→ ${t}`);
     const lmPB = s.bars({ x: 265, y: 310, w: 440, h: 320, labels: lmLabels, values: lmP, max: 1, tone: 'blue', title: 'probability given to the true next token', opacity: 0 });
     const lmLB = s.bars({ x: 735, y: 310, w: 440, h: 320, labels: lmLabels, values: lmL, max: Math.max(2, ...lmL), tone: 'rose', title: 'loss at each position = −ln p', opacity: 0 });
-    const lmSum = s.text({ x: 500, y: 512, text: `mean loss = ${f(lmMean)}        perplexity = e^${f(lmMean)} = ${f(Math.exp(lmMean))}`, mono: true, size: 18, opacity: 0 });
+    const lmSum = s.text({ x: 500, y: 512, text: `mean loss = ${f(lmMean, 4)}        perplexity = e^${f(lmMean, 4)} = ${f(Math.exp(lmMean))}`, mono: true, size: 18, opacity: 0 });
     const lmScene = [...toks, lmPB, lmLB, lmSum];
     const closing = s.text({ x: 500, y: 520, text: 'the loss is what you optimise · the metric is what you report', size: 19, weight: 600, tone: 'ink', opacity: 0 });
 
@@ -186,11 +186,11 @@ export default {
       info.set({ title: 'classifier output', lines: [`logits   (${logits.map((v) => f(v, 1)).join(', ')})`, `softmax  (${probs.map((p) => f(p)).join(', ')})`, 'true class: cat'] });
     });
 
-    s.step('Minus log of the right one', `Cross-entropy loss is −ln of the probability given to the correct class: −ln ${f(pc)} = ${f(ce)}. Probability 1 would cost 0. The other classes enter only through softmax.`, () => {
+    s.step('Minus log of the right one', `Cross-entropy loss is −ln of the probability given to the correct class: −ln ${f(pc, 4)} = ${f(ce)}. Probability 1 would cost 0. The other classes enter only through softmax.`, () => {
       why.hide();
       probBars.set({ x: 795, y: 372, w: 360, h: 300, title: 'softmax probabilities · true class: cat' });
       plotB.show();
-      info.set({ title: 'cross-entropy', lines: ['L = −ln p(correct class)', `  = −ln ${f(pc)} = ${f(ce)}`, 'computed from the raw logits'] });
+      info.set({ title: 'cross-entropy', lines: ['L = −ln p(correct class)', `  = −ln ${f(pc, 4)} = ${f(ce)}`, 'computed from the raw logits'] });
     });
 
     s.step('Confidently wrong costs most', `The curve climbs steeply as p approaches 0. Probability 0.9 costs ${f(-Math.log(0.9))}, 0.5 costs ${f(-Math.log(0.5))}, 0.1 costs ${f(-Math.log(0.1))}. A confident wrong answer is punished far more than an unsure one.`, () => {
@@ -203,7 +203,7 @@ export default {
       info.set({ title: 'binary cross-entropy', lines: ['p = σ(z)       one logit, one output', 'L = −[ y·ln p + (1−y)·ln(1−p) ]', 'y = 1: −ln p      y = 0: −ln(1−p)'] });
     });
 
-    s.step('A language model\'s loss', `A language model classifies the next token at every position. Take −ln of the probability it gave each true next token and average: ${f(lmMean)}. Its exponential, ${f(Math.exp(lmMean))}, is the perplexity.`, () => {
+    s.step('A language model\'s loss', `A language model classifies the next token at every position. Take −ln of the probability it gave each true next token and average: ${f(lmMean, 4)}. Its exponential, ${f(Math.exp(lmMean))}, is the perplexity.`, () => {
       s.hide(plotB, probBars, info);
       s.show(lmScene);
       tArrows.forEach((a) => a.set({ opacity: 1, progress: 1 }));

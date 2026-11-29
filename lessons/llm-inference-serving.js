@@ -75,7 +75,7 @@ export default {
   toolsNote: 'An LLM inference server is a scheduler around the decode loop: it decides which sequences share each forward pass and manages their KV-cache memory.',
   tools: [
     { name: 'vLLM', kind: 'inference server', note: 'Continuous batching with PagedAttention: KV-cache memory is handed out in fixed-size blocks so many sequences of different lengths fit on one GPU. Serves an OpenAI-compatible API.' },
-    { name: 'Hugging Face Text Generation Inference', kind: 'inference server', note: 'A server that queues requests, batches them continuously and streams tokens to clients over server-sent events. In maintenance mode since late 2025: Hugging Face now recommends vLLM or SGLang for new deployments.' },
+    { name: 'Hugging Face Text Generation Inference', kind: 'inference server', note: 'A server that queues requests, batches them continuously and streams tokens to clients over server-sent events. Put into maintenance mode in late 2025 and archived in March 2026: Hugging Face recommends vLLM or SGLang instead.' },
     { name: 'llama.cpp · Ollama', kind: 'local runtime', note: 'Run quantised models on CPUs and consumer GPUs. The llama.cpp server decodes several request slots in one batch; Ollama wraps inference engines, llama.cpp among them, and adds model management.' },
     { name: 'NVIDIA TensorRT-LLM + Triton', kind: 'optimised runtime', note: 'Compiles a model into an engine tuned for a specific GPU and serves it through Triton with in-flight batching, NVIDIA\'s name for continuous batching.' },
     { name: 'SGLang', kind: 'inference server', note: 'A serving framework that also reuses the KV cache of shared prompt prefixes across requests.' },
@@ -106,7 +106,7 @@ export default {
   sources: [
     { title: 'Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention" (2023), the vLLM paper', url: 'https://arxiv.org/abs/2309.06180' },
     { title: 'Stanford CS336: Language Modeling from Scratch (Spring 2025), inference lecture', url: 'https://cs336.stanford.edu/spring2025/' },
-    { title: 'vLLM documentation', url: 'https://docs.vllm.ai/' },
+    { title: 'vLLM documentation', url: 'https://docs.vllm.ai/en/latest/' },
     { title: 'Chip Huyen, "AI Engineering" (2025), ch. 9: inference optimisation', url: 'https://github.com/chiphuyen/aie-book' },
   ],
 

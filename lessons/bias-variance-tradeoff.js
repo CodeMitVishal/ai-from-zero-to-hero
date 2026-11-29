@@ -83,7 +83,7 @@ export default {
   tools: [
     { name: 'scikit-learn validation_curve', kind: 'function', note: 'Cross-validates the model at each value of one hyperparameter and returns training and validation scores, which is the error-against-complexity plot.' },
     { name: 'scikit-learn learning_curve', kind: 'function', note: 'Retrains on growing subsets of the training data and returns training and validation scores for each size.' },
-    { name: 'Yellowbrick', kind: 'visualisation', note: 'Wraps those two functions and draws the curves with their fold-to-fold spread as shaded bands.' },
+    { name: 'scikit-learn ValidationCurveDisplay · LearningCurveDisplay', kind: 'visualisation', note: 'Run those two functions and draw the mean training and validation scores, with their standard deviation across folds as a shaded band.' },
     { name: 'TensorBoard · Weights & Biases', kind: 'experiment tracking', note: 'Log training and validation loss at every step; the point where validation loss turns upwards while training loss keeps falling marks the onset of overfitting.' },
     { name: 'MLflow', kind: 'experiment tracking', note: 'Records parameters and metrics per run so that runs of different complexity can be compared side by side.' },
     { name: 'mlxtend bias_variance_decomp', kind: 'function', note: 'Estimates average loss, bias and variance empirically by refitting the model on many bootstrap resamples of the training set and comparing predictions on a held-out set. It does not separate out the noise term.' },
@@ -130,7 +130,7 @@ export default {
     const bestD = all.indexOf(all.reduce((a, b) => (b.total < a.total ? b : a))) + 1;
     const var4 = sigma * sigma * model(d, 4 * N).varUnit, bias4 = model(d, 4 * N).bias2;
     const ys = NOISE_Z.map((z) => M.f.map((f, i) => f + sigma * z[i]));
-    const verdict = d < bestD ? 'too simple for this data: bias dominates' : d > bestD ? 'too flexible for this much data: variance dominates' : 'the degree with the lowest expected test error';
+    const verdict = d < bestD ? `too simple for this data: ${me.bias2 > me.variance ? 'bias dominates' : 'bias can still be cut'}` : d > bestD ? 'too flexible for this much data: variance dominates' : 'the degree with the lowest expected test error';
 
     // ---- left: the function, one sample, and the fits
     const clampC = (c) => c.map(([x, y]) => [x, u.clamp(y, -4, 4)]);
@@ -185,7 +185,7 @@ export default {
       info.set({ opacity: 1, text: `degree ${d}: ${d + 1} parameters, ${N} points per sample` });
     });
 
-    s.step('Bias: the average miss', `Average the fits over every possible sample (teal). The squared gap between that average and the truth, averaged along x, is the bias²: ${me.bias2.toFixed(3)}. ${me.bias2 > 0.02 ? 'Even the average model misses the curve.' : 'On average this model gets the curve right.'}`, () => {
+    s.step('Bias: the average miss', `Average the fits over every possible sample (teal). The squared gap between that average and the truth, averaged along x, is the bias²: ${me.bias2.toFixed(3)}. ${me.bias2 > 0.02 ? 'Even the average model misses the curve.' : me.bias2.toFixed(3) === '0.000' ? 'On average this model gets the curve right.' : 'On average this model gets the curve almost exactly right.'}`, () => {
       fp.set({ series: series({ spaghetti: 0.25, meanO: 1 }), title: 'teal: the average fit · dashed: the truth' });
       intro.hide();
       dec.set({ opacity: 1, values: [me.bias2, 0, 0, 0], hl: 0 });
@@ -201,7 +201,7 @@ export default {
       info.set({ text: `bias² + variance + noise = ${me.total.toFixed(3)}` });
     });
 
-    s.step('Sweep the complexity', `Repeat for every degree. Bias falls as the model gains freedom; variance rises. Their sum is lowest at degree ${bestD} (${all[bestD - 1].total.toFixed(3)}). Your degree ${d} is ${verdict}.`, () => {
+    s.step('Sweep the complexity', `Repeat for every degree. Bias falls as the model gains freedom; variance rises. Total test error is lowest at degree ${bestD} (${all[bestD - 1].total.toFixed(3)}). Your degree ${d} is ${verdict}.`, () => {
       uc.show();
       fp.set({ series: series({ spaghetti: 0.4, meanO: 1 }) });
     });

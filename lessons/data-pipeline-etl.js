@@ -86,7 +86,7 @@ export default {
   pipeline: {
     stages: ['Source systems', 'Extract', 'Load raw', 'Transform', 'Serving tables', 'Features, reports, RAG index'],
     active: 3,
-    note: 'Every model and every dashboard sits downstream of a pipeline like this. When a model misbehaves in production, the cause is more often here than in the model.',
+    note: 'Every model and every dashboard sits downstream of a pipeline like this. When a model misbehaves in production, the data feeding it is one of the first places to look.',
   },
 
   pitfalls: [

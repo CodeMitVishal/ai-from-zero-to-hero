@@ -69,7 +69,7 @@ export default {
     { name: 'pandas', kind: 'library', note: 'df.describe() returns count, mean, sample standard deviation, min, the 25%, 50% and 75% quantiles and max for each numeric column. value_counts() tallies categories; isna().mean() gives the share missing.' },
     { name: 'Matplotlib / seaborn', kind: 'plotting', note: 'seaborn\'s histplot bins and counts, boxplot computes quartiles and 1.5 × IQR whiskers, scatterplot and pairplot draw relationships. All of them render through Matplotlib.' },
     { name: 'Plotly', kind: 'plotting', note: 'The same charts as interactive graphics: hover to read exact values, zoom into a suspicious cluster.' },
-    { name: 'ydata-profiling', kind: 'automated report', note: 'One call produces an HTML report with per-column statistics, histograms, missing-value patterns, correlations and warnings such as high cardinality or constant columns.' },
+    { name: 'fg-data-profiling (formerly ydata-profiling)', kind: 'automated report', note: 'One call produces an HTML report with per-column statistics, histograms, missing-value patterns, correlations and warnings such as high cardinality or constant columns.' },
     { name: 'Tableau / Power BI', kind: 'BI tool', note: 'Drag-and-drop aggregation and charting on top of a database connection, for exploring with people who do not write code.' },
   ],
 
@@ -205,7 +205,7 @@ export default {
 
     s.step('A raw column', `Before any modelling, look at the data. This column holds ${n} delivery times in minutes, one dot per order. Most sit between 12 and 30. The slowest is ${slow}.`, () => {});
 
-    s.step('Centre: mean and median', `The mean adds every value and divides by ${n}: ${g(m)}. The median is the middle of the sorted values: ${g(med)}. ${pulled ? `Only ${above} of ${n} orders took longer than the mean. One slow delivery drags the mean up; the median hardly moves.` : 'With no extreme value the two nearly agree.'}`, () => {
+    s.step('Centre: mean and median', `The mean adds every value and divides by ${n}: ${g(m)}. The median is the middle of the sorted values: ${g(med)}. ${pulled ? `Only ${above} of ${n} orders took longer than the mean. One slow delivery drags the mean up; the median hardly moves.` : outliers.length ? 'The slow delivery lifts the mean above the median, though only slightly here.' : 'With no extreme value the two nearly agree.'}`, () => {
       rawTxt.hide();
       col.set(one({ centre: 1 }));
       desc.set({ opacity: 1, hl: [1, 5] });

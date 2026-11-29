@@ -50,13 +50,13 @@ export default {
       h: 'ReAct: thought, action, observation',
       p: [
         'The loop was described in 2022 as ReAct, for reasoning and acting: the model writes a thought, then an action, then reads an observation, and repeats. The original implementation asked the model to write lines such as "Action: search[query]" in plain text and parsed them out of the completion.',
-        'Current models support tool calling natively: the tool call comes back as structured data that matches the schema, so there is nothing to parse. The loop is the same.',
+        'Current models support tool calling natively: the tool call comes back as structured data, a tool name plus JSON arguments, so there is no free text to parse. The arguments usually follow the schema, but only a provider\'s strict mode guarantees it, so the harness still validates them. The loop is the same.',
       ],
     },
     {
       h: 'Budgets and compounding errors',
       p: [
-        'Nothing guarantees that the loop ends. A model can call the same failing tool again and again, so every harness sets a maximum number of steps and usually a time and cost limit as well.',
+        'Nothing guarantees that the loop ends. A model can call the same failing tool again and again, so a harness should set a maximum number of steps, and usually a time and cost limit as well. Some SDKs apply a step limit by default; others leave it unset until you choose one.',
         'Longer tasks are also less reliable. If each step is right with probability p and one bad step ruins the task, a task of n steps succeeds with probability pⁿ. At 95% per step, a 20-step task succeeds about 36% of the time. Better tools, shorter paths and checks along the way matter more than a cleverer loop.',
       ],
       formula: 'P(task succeeds) = pⁿ     0.95²⁰ ≈ 0.36',
@@ -175,7 +175,7 @@ export default {
       row[8].pulse();
     });
 
-    s.step('Always set a budget', `Nothing forces a model to stop asking for tools. The harness caps the loop: here ${MAX_STEPS} steps, of which this task used 4. Real harnesses also cap time and cost, and report clearly when a cap is hit.`, () => {
+    s.step('Always set a budget', `Nothing forces a model to stop asking for tools. The harness caps the loop: here ${MAX_STEPS} steps, of which this task used 4. A harness should also cap time and cost, and report clearly when a cap is hit.`, () => {
       code.set({ hl: [1, 9] });
       note.hide();
       budget.set({ opacity: 1, label: `step budget: 4 of ${MAX_STEPS} used`, sub: 'when it runs out, stop and say so' });

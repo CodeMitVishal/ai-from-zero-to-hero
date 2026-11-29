@@ -57,7 +57,7 @@ export default {
   pipeline: {
     stages: ['Assemble prompt', 'Fit the window', 'Prefill (fills cache)', 'Decode step (reads cache)', 'Append token', 'Stop or window full'],
     active: 3,
-    note: 'The window constrains what can be assembled into a request; the cache is what makes the decode loop affordable. Both are properties of inference, not of training.',
+    note: 'The window constrains what can be assembled into a request; the cache is what makes the decode loop affordable. The window size is fixed when the model is trained; the cache exists only at inference.',
   },
 
   pitfalls: [

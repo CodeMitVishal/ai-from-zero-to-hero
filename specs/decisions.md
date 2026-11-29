@@ -1,0 +1,53 @@
+# Decisions
+
+Newest first. One entry per decision that someone might later want to undo: what, why, and what it costs.
+
+## 2026-11-29
+
+**D13. Counts shown to visitors are counts of published lessons; a lesson can be held back as a draft.**
+The curriculum lists lessons that are still being written, so "129 lessons" would overstate the site.
+`assets/js/published.js` derives every visitor-facing count from `ready.js`; `draft: true` in a lesson
+keeps it out of `ready.js`. Cost: titles and descriptions change as lessons ship, so rebuild after each one.
+
+**D12. All rights reserved; free to use, permission to copy.** The owner wants the course free for learners
+but not free to republish. `LICENSE` and the terms page say so. Cost: no outside contributions under an
+open licence; GitHub users can still view and fork inside GitHub under GitHub's terms.
+
+**D11. The live counter is opt-in, switched on in the Display panel.** It connects to a third-party relay
+that sees the visitor's IP address, so it needs consent under GDPR. There is no first-visit pop-up: the
+review found it covered the main buttons and keyboard focus, and since nothing is on by default there is
+nothing to ask about. Cost: few visitors will find the switch, so the number counts only those who did.
+
+**D10. Fonts are self-hosted.** Loading them from a font CDN sends every visitor's IP address to a third
+party. Cost: about 700 KB of font files in the repo; `tools/fetch-fonts.mjs` must be re-run to change fonts.
+
+**D9. No inline scripts; a content security policy in a meta tag.** GitHub Pages cannot send headers, so
+the policy lives in the page shell. Cost: the pre-paint script is a separate blocking file (`boot.js`).
+
+**D8. Display settings are data attributes on `<html>`, text size is a multiplier on every font size.**
+Keeps theming in CSS and avoids layout zoom, which breaks on phones. Cost: every font size must be written
+`calc(px * var(--fz))`.
+
+**D7. Diagrams keep one font (`--font-stage`).** Label widths are measured for it by the checker. Cost:
+the Font setting does not change text inside diagrams.
+
+**D6. Python is track 01 and part of every path.** Almost all AI work is done in Python and the course
+promises "from zero". Cost: a visitor who can already code sees Python first; paths let them skip ahead.
+
+**D5. Security and governance lessons state dates "as of" and are reviewed against official texts.**
+Laws change; a wrong date is worse than no date.
+
+## 2026-11-28 (first release)
+
+**D4. Real URLs with pre-rendered pages, not hash routes.** Search engines and AI assistants index real
+pages with real text. Cost: a build step and generated files in the repo.
+
+**D3. A declarative animation engine with a snapshot per step.** Lets playback tween between any two steps,
+go backwards and rebuild on a control change, and lets every lesson be validated in Node without a browser.
+Cost: lessons can only use the engine's element types.
+
+**D2. No backend. The live counter uses a public MQTT relay with a hand-written minimal client.** Keeps the
+site static and free to host. Cost: depends on a public relay being up.
+
+**D1. No framework, no bundler, no dependencies.** Nothing to update, nothing to break, readable source.
+Cost: more code written by hand.

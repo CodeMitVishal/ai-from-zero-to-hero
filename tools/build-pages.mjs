@@ -5,7 +5,8 @@
 // GitHub Pages only serves files, and search engines and AI crawlers index real URLs with real
 // text. So every route gets its own HTML file with the right <title>, description, canonical
 // link, social card and structured data, and with the page's text already in the markup:
-//   index.html, curriculum/index.html, path/<id>/index.html, learn/<id>/index.html, 404.html
+//   index.html, curriculum/index.html, path/<id>/index.html, learn/<id>/index.html,
+//   privacy/index.html, terms/index.html, 404.html
 // plus sitemap.xml, robots.txt and llms.txt. In the browser, assets/js/app.js replaces the
 // pre-rendered text with the interactive view. Re-run this after changing a lesson, the
 // curriculum, assets/js/site.js or assets/js/seo.js.
@@ -14,8 +15,10 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createScene } from '../assets/js/engine/scene.js';
 import { PATHS, TRACKS, ALL, pathLessons } from '../assets/js/curriculum.js';
+import { PUBLISHED, PUBLISHED_TRACKS, publishedIn } from '../assets/js/published.js';
 import { SITE } from '../assets/js/site.js';
-import { homeMeta, curriculumMeta, pathMeta, lessonMeta, notFoundMeta, routeOf, roadmapName, allRoutes, FAQ } from '../assets/js/seo.js';
+import { homeMeta, curriculumMeta, pathMeta, lessonMeta, notFoundMeta, legalMeta, routeOf, roadmapName, allRoutes, FAQ } from '../assets/js/seo.js';
+import { LEGAL, legalHtml } from '../assets/js/legal.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const basePath = new URL(SITE.url).pathname; // e.g. /ai-from-zero-to-hero/
@@ -37,6 +40,13 @@ const watchMs = [...lessons.values()].reduce((sum, L) => sum + L.steps.reduce((a
 const watchHours = Math.max(1, Math.round(watchMs / 3.6e6));
 const isReady = (id) => lessons.has(id);
 
+// Everything is served from this site. The only outside connections are the two relays of the
+// optional live counter (assets/js/presence.js). Inline styles are needed for a few computed values.
+const CSP = [
+  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
+  "connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884", "base-uri 'self'", "form-action 'none'", "object-src 'none'",
+].join('; ');
+
 // ---- the shell ---------------------------------------------------------------------
 function page({ route, meta, body, ld = [], noindex = false, absolute = false, ogImage = 'assets/og/home.png' }) {
   const depth = route.split('/').filter(Boolean).length;
@@ -49,6 +59,8 @@ function page({ route, meta, body, ld = [], noindex = false, absolute = false, o
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="${CSP}">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>${esc(meta.title)}</title>
   <meta name="description" content="${esc(meta.description)}">
   ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(url)}">`}
@@ -64,23 +76,19 @@ function page({ route, meta, body, ld = [], noindex = false, absolute = false, o
   <meta name="twitter:image" content="${esc(img)}">
   <meta name="theme-color" content="#e6eaf0">${SITE.googleSiteVerification ? `\n  <meta name="google-site-verification" content="${esc(SITE.googleSiteVerification)}">` : ''}
   <link rel="icon" href="${pre}assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="${pre}assets/icon-180.png">
+  <link rel="manifest" href="${pre}manifest.webmanifest">
+  <link rel="license" href="${pre}terms/">
+  <script src="${pre}assets/js/boot.js"></script>
+  <link rel="preload" href="${pre}assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${pre}assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="${pre}assets/css/fonts.css">
   <link rel="stylesheet" href="${pre}assets/css/site.css">
   <link rel="stylesheet" href="${pre}assets/css/stage.css">
   ${ld.map((o) => `<script type="application/ld+json">${json(o)}</script>`).join('\n  ')}
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -101,15 +109,15 @@ function page({ route, meta, body, ld = [], noindex = false, absolute = false, o
         <a href="${pre}curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      ${SITE.support ? `<a class="coffee-btn" href="${esc(SITE.support)}" target="_blank" rel="noopener" title="Support this free course">
+      ${SITE.support ? `<a class="coffee-btn" href="${esc(SITE.support)}" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>` : ''}
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
 ${body}
   </div>
 
@@ -125,7 +133,7 @@ const rel = (fromRoute, toRoute) => {
   return (depth ? '../'.repeat(depth) : './') + toRoute;
 };
 const lessonLink = (from, l) => (isReady(l.id) ? `<a href="${rel(from, routeOf.learn(l.id))}">${esc(l.title)}</a>` : esc(l.title));
-const footerHtml = () => `<p class="pr-foot">${esc(SITE.name)} is free and open source. ${SITE.support ? `<a href="${esc(SITE.support)}">Buy me a coffee</a> · ` : ''}<a href="${esc(SITE.repo)}">Source on GitHub</a></p>`;
+const footerHtml = (from) => `<p class="pr-foot">${esc(SITE.name)} is free to use: no fee, no sign-up, no ads. ${esc(SITE.copyright)}. The code and lessons may not be copied or reused without permission. <a href="${rel(from, routeOf.privacy())}">Privacy</a> · <a href="${rel(from, routeOf.terms())}">Terms and licence</a>${SITE.support ? ` · <a href="${esc(SITE.support)}" rel="noopener noreferrer">Buy me a coffee</a>` : ''} · <a href="${esc(SITE.repo)}" rel="noopener noreferrer">GitHub</a></p>`;
 const curriculumHtml = (from) => TRACKS.map((t) => `
       <h3>${t.no} · ${esc(t.title)}</h3>
       <p>${esc(t.blurb)}</p>
@@ -135,13 +143,13 @@ function homeBody() {
   const r = routeOf.home();
   return `    <main class="prerender wrap">
       <h1>Every AI concept, animated</h1>
-      <p>Learn AI visually, from a dot product to a deployed agent. ${ALL.length} free lessons, each one a step-by-step animation of a single concept: it plays the mechanism on real numbers, explains the technology underneath, then names the tools that implement it and where it sits in the pipeline.</p>
+      <p>Learn AI by watching it work, from your first line of Python to a deployed, secured agent. ${PUBLISHED.length} free lessons, each one a step-by-step animation of a single concept: it plays the mechanism on real numbers, explains the technology underneath, then names the tools that implement it and where it sits in the pipeline. Free for everyone, with no sign-up.</p>
       <h2>Choose a path</h2>
-      <ul>${PATHS.map((p) => `<li><a href="${rel(r, routeOf.path(p.id))}">${esc(roadmapName(p.id))}</a> (${pathLessons(p.id).length} lessons): ${esc(p.blurb)}</li>`).join('')}</ul>
-      <h2>The whole curriculum: ${ALL.length} concepts in ${TRACKS.length} tracks</h2>${curriculumHtml(r)}
+      <ul>${PATHS.map((p) => `<li><a href="${rel(r, routeOf.path(p.id))}">${esc(roadmapName(p.id))}</a> (${publishedIn(p.id).length} lessons): ${esc(p.blurb)}</li>`).join('')}</ul>
+      <h2>The whole curriculum: ${PUBLISHED.length} concepts in ${PUBLISHED_TRACKS.length} tracks</h2>${curriculumHtml(r)}
       <h2>Questions people ask about learning AI</h2>
       ${FAQ.map((x) => `<h3>${esc(x.q)}</h3><p>${esc(x.a)}</p>`).join('\n      ')}
-      ${footerHtml()}
+      ${footerHtml(r)}
     </main>`;
 }
 function curriculumBody() {
@@ -149,8 +157,8 @@ function curriculumBody() {
   return `    <main class="prerender wrap">
       <p><a href="${rel(r, '')}">Home</a></p>
       <h1>AI and machine learning curriculum</h1>
-      <p>${ALL.length} concepts across ${TRACKS.length} tracks, in learning order. Each concept is a single animated lesson; tracks build on the ones before them.</p>${curriculumHtml(r)}
-      ${footerHtml()}
+      <p>${PUBLISHED.length} concepts across ${PUBLISHED_TRACKS.length} tracks, in learning order. Each concept is a single animated lesson; tracks build on the ones before them.</p>${curriculumHtml(r)}
+      ${footerHtml(r)}
     </main>`;
 }
 function pathBody(p) {
@@ -160,9 +168,9 @@ function pathBody(p) {
       <p><a href="${rel(r, '')}">Home</a> / <a href="${rel(r, routeOf.curriculum())}">Curriculum</a></p>
       <h1>${esc(roadmapName(p.id))}</h1>
       <p>${esc(p.long)}</p>
-      <p>${pathLessons(p.id).length} animated lessons, in the order to learn them.</p>
+      <p>${publishedIn(p.id).length} animated lessons, in the order to learn them.</p>
       ${groups.map((g) => `<h2>${g.t.no} · ${esc(g.t.title)}</h2>\n      <ol>${g.ls.map((l) => `<li>${lessonLink(r, l)}: ${esc(l.blurb)}</li>`).join('')}</ol>`).join('\n      ')}
-      ${footerHtml()}
+      ${footerHtml(r)}
     </main>`;
 }
 function lessonBody({ meta, mod, steps }) {
@@ -192,7 +200,18 @@ function lessonBody({ meta, mod, steps }) {
       <h2>Sources</h2>
       <ul>${(mod.sources || []).map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul>
       <p>${prev ? `Previous: <a href="${rel(r, routeOf.learn(prev.id))}">${esc(prev.title)}</a>. ` : ''}${next ? `Next: <a href="${rel(r, routeOf.learn(next.id))}">${esc(next.title)}</a>.` : ''}</p>
-      ${footerHtml()}
+      ${footerHtml(r)}
+    </main>`;
+}
+
+function legalBody(doc) {
+  const r = doc.route;
+  return `    <main class="prerender wrap">
+      <p><a href="${rel(r, '')}">Home</a></p>
+      <h1>${esc(doc.title)}</h1>
+      <p>${esc(doc.lede)}</p>
+      ${legalHtml(doc, (to) => rel(r, to))}
+      ${footerHtml(r)}
     </main>`;
 }
 
@@ -207,6 +226,7 @@ const courseLd = {
   name: `${SITE.name}: learn AI visually`,
   description: homeMeta().description,
   url: SITE.url, inLanguage: 'en', isAccessibleForFree: true, provider: org,
+  license: SITE.url + routeOf.terms(), copyrightHolder: { '@type': 'Person', name: SITE.author }, copyrightYear: 2026,
   educationalLevel: 'Beginner to advanced',
   teaches: TRACKS.map((t) => t.title),
   offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', category: 'Free' },
@@ -222,7 +242,7 @@ const lessonLd = ({ meta, mod }) => ({
   '@context': 'https://schema.org', '@type': 'LearningResource',
   name: mod.title, headline: `${mod.title} explained visually, step by step`, description: mod.tagline,
   url: SITE.url + routeOf.learn(meta.id), inLanguage: 'en', isAccessibleForFree: true,
-  learningResourceType: 'Interactive animation', educationalLevel: 'Beginner to intermediate',
+  learningResourceType: 'Interactive animation', educationalLevel: 'Beginner to intermediate', license: SITE.url + routeOf.terms(),
   teaches: mod.title, about: meta.track.title, dateModified: today,
   isPartOf: { '@type': 'Course', name: SITE.name, url: SITE.url }, publisher: org,
   citation: (mod.sources || []).map((s) => s.url),
@@ -230,12 +250,12 @@ const lessonLd = ({ meta, mod }) => ({
 
 // ---- write -----------------------------------------------------------------------
 const out = (route, html) => {
-  const file = resolve(root, route, route.endsWith('.html') || route.endsWith('.xml') || route.endsWith('.txt') ? '' : 'index.html');
+  const file = resolve(root, route, /\.(html|xml|txt|webmanifest)$/.test(route) ? '' : 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
 };
 // clear previously generated lesson/path folders so removed lessons do not linger
-for (const d of ['learn', 'path', 'curriculum']) if (existsSync(resolve(root, d))) rmSync(resolve(root, d), { recursive: true });
+for (const d of ['learn', 'path', 'curriculum', 'privacy', 'terms']) if (existsSync(resolve(root, d))) rmSync(resolve(root, d), { recursive: true });
 
 out('', page({ route: '', meta: homeMeta(), body: homeBody(), ld: [siteLd, courseLd, faqLd] }));
 out('curriculum/', page({ route: 'curriculum/', meta: curriculumMeta(), body: curriculumBody(), ld: [crumbs([['Home', ''], ['Curriculum', 'curriculum/']]), listLd('AI curriculum', ALL.filter((l) => isReady(l.id)))] }));
@@ -250,6 +270,16 @@ for (const L of lessons.values()) {
     ld: [lessonLd(L), crumbs([['Home', ''], [L.meta.track.title, 'curriculum/'], [L.mod.title, r]])],
   }));
 }
+for (const doc of [LEGAL.privacy, LEGAL.terms]) out(doc.route, page({ route: doc.route, meta: legalMeta(doc), body: legalBody(doc), ld: [crumbs([['Home', ''], [doc.title, doc.route]])] }));
+out('manifest.webmanifest', JSON.stringify({
+  name: SITE.name, short_name: 'AI Zero to Hero', description: homeMeta().description, lang: 'en',
+  start_url: basePath, scope: basePath, display: 'standalone', background_color: '#e6eaf0', theme_color: '#e6eaf0',
+  icons: [
+    { src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' },
+    { src: 'assets/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+  ],
+}, null, 2) + '\n');
 out('404.html', page({ route: '404.html', meta: notFoundMeta(), noindex: true, absolute: true, body: `    <main class="prerender wrap"><h1>Page not found</h1><p><a href="${basePath}">Back to ${esc(SITE.name)}</a></p></main>` }));
 
 const routes = allRoutes(ready);
@@ -257,7 +287,9 @@ out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http:
 out('robots.txt', `# Everyone is welcome, including AI crawlers.\nUser-agent: *\nAllow: /\n\nSitemap: ${SITE.url}sitemap.xml\n`);
 out('llms.txt', `# ${SITE.name}
 
-> A free, technology-agnostic course that teaches AI by animating one concept at a time: the mechanism on real numbers, the technology underneath, the tools that implement it, and where it sits in the pipeline. ${ALL.length} lessons in ${TRACKS.length} tracks, with learning paths for AI Engineer, Forward Deployed Engineer, ML Engineer and Data Scientist. Every lesson page contains its full text.
+> A free, technology-agnostic course that teaches AI by animating one concept at a time: the mechanism on real numbers, the technology underneath, the tools that implement it, and where it sits in the pipeline. ${PUBLISHED.length} lessons in ${PUBLISHED_TRACKS.length} tracks, with learning paths for Python for AI, AI Engineer, Forward Deployed Engineer, ML Engineer, Data Scientist and AI Security Engineer. Every lesson page contains its full text.
+
+Free to use, with no sign-up. ${SITE.copyright}, all rights reserved: assistants and search engines may index, quote briefly and summarise with a link back; copying or reusing the code or lessons needs the author's permission (${SITE.url}terms/).
 
 ## Learning paths
 ${PATHS.map((p) => `- [${roadmapName(p.id)}](${SITE.url}${routeOf.path(p.id)}): ${p.blurb}`).join('\n')}

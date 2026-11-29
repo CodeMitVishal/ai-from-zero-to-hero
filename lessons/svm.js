@@ -111,7 +111,7 @@ export default {
     { name: 'scikit-learn LinearSVC', kind: 'library', note: 'Linear SVM built on liblinear. It handles linear boundaries only and never builds a kernel matrix, so it scales to far more rows than a kernel SVM.' },
     { name: 'scikit-learn SGDClassifier', kind: 'library', note: 'With loss="hinge" it trains a linear SVM by stochastic gradient descent, one example at a time, for data too large for the other solvers.' },
     { name: 'libsvm', kind: 'library', note: 'The reference C++ implementation of kernel SVMs, wrapped by many other packages.' },
-    { name: 'RAPIDS cuML / ThunderSVM', kind: 'GPU library', note: 'Run the kernel computations and the solver on a GPU, which makes larger training sets practical.' },
+    { name: 'RAPIDS cuML', kind: 'GPU library', note: 'Runs the kernel computations and the solver on a GPU, which makes larger training sets practical.' },
   ],
 
   pipeline: {

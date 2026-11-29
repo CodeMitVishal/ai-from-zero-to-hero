@@ -31,7 +31,7 @@ export default {
       h: 'Training by gradient descent',
       p: [
         'Unlike linear regression there is no formula that gives the best weights directly. But the gradient is remarkably simple: for each example it is the error (p − y) times the input. So the weights are found iteratively, by gradient descent or a faster relative such as L-BFGS or Newton\'s method.',
-        'The loss is convex, so there is one minimum and any sensible optimiser finds it.',
+        'The loss is convex, so as long as the classes overlap there is one minimum and any sensible optimiser finds it.',
       ],
       formula: '∂loss/∂w = (p − y) · x          ∂loss/∂b = (p − y)',
     },
@@ -79,7 +79,7 @@ export default {
     { title: 'Google ML Crash Course: Logistic regression', url: 'https://developers.google.com/machine-learning/crash-course/logistic-regression' },
     { title: 'Stanford CS229 syllabus and lecture notes (classification and logistic regression)', url: 'https://cs229.stanford.edu/syllabus-autumn2018.html' },
     { title: 'scikit-learn user guide: Logistic regression', url: 'https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression' },
-    { title: 'PyTorch docs: BCEWithLogitsLoss', url: 'https://pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html' },
+    { title: 'PyTorch docs: BCEWithLogitsLoss', url: 'https://docs.pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html' },
   ],
 
   build(s) {

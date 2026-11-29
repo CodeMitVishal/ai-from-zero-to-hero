@@ -1,14 +1,34 @@
 # AI from Zero to Hero
 
-> A free, technology-agnostic course that teaches AI by animating one concept at a time: the mechanism on real numbers, the technology underneath, the tools that implement it, and where it sits in the pipeline. 95 lessons in 8 tracks, with learning paths for AI Engineer, Forward Deployed Engineer, ML Engineer and Data Scientist. Every lesson page contains its full text.
+> A free, technology-agnostic course that teaches AI by animating one concept at a time: the mechanism on real numbers, the technology underneath, the tools that implement it, and where it sits in the pipeline. 129 lessons in 10 tracks, with learning paths for Python for AI, AI Engineer, Forward Deployed Engineer, ML Engineer, Data Scientist and AI Security Engineer. Every lesson page contains its full text.
+
+Free to use, with no sign-up. © 2026 CodeMitVishal, all rights reserved: assistants and search engines may index, quote briefly and summarise with a link back; copying or reusing the code or lessons needs the author's permission (https://codemitvishal.github.io/ai-from-zero-to-hero/terms/).
 
 ## Learning paths
+- [Python for AI Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/python/): Never coded before? Start here. The language almost all AI is written in, taught by watching what each line does inside the computer.
 - [AI Engineer Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/ai-engineer/): Build products on top of foundation models: prompts, retrieval, tools, agents, evals and the plumbing that keeps them fast and cheap.
 - [Forward Deployed Engineer Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/fde/): Take AI into a real customer environment: frame the problem, wire up messy data, deploy inside their constraints and prove the outcome.
 - [Machine Learning Engineer Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/ml-engineer/): Train, tune and serve models: the maths, classical ML, deep learning, transformer internals and the production systems around them.
 - [Data Scientist Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/data-scientist/): Turn data into decisions: statistics, experiment design, feature work, classical models and the judgement to know when a result is real.
+- [AI Security Engineer Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/ai-security/): Attack and defend AI systems: threat models, the OWASP risks, poisoning and evasion, agent and supply-chain security, and the rules that govern them.
 
-## 01 Maths you can see
+## 01 Python for AI
+- [Variables, objects & references](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-variables-references/): A name is a label tied to an object, not a box that holds it. That one idea explains most beginner surprises.
+- [Lists, indexing & slicing](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-lists-slicing/): An ordered row of references you can index, slice, grow and change in place.
+- [Dictionaries, sets & hashing](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-dicts-hashing/): How a key is turned into a slot number, and why a lookup stays fast at any size.
+- [Loops & comprehensions](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-loops-comprehensions/): Doing something for every item, and the one-line form that builds a new list from an old one.
+- [Functions, arguments & scope](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-functions-scope/): Calling a function pushes a frame on the call stack; names are looked up from the inside out.
+- [Classes & objects](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-classes-objects/): Bundling data with the functions that act on it: the shape every model and layer is written in.
+- [Iterators & generators](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-iterators-generators/): Producing one item at a time instead of building everything first: how data and tokens are streamed.
+- [Errors, exceptions & with-blocks](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-exceptions-context-managers/): What happens when a line fails, how the error travels up the stack, and how to always clean up.
+- [Packages & virtual environments](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-packages-environments/): Where import looks, what pip installs, and why every project gets its own environment.
+- [NumPy arrays & vectorisation](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/numpy-arrays-vectorization/): One block of memory, one data type, one operation on all of it at once: why NumPy beats a loop.
+- [Shapes & broadcasting](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/numpy-broadcasting/): How arrays of different shapes are stretched to fit each other, and the shape bugs that follow.
+- [pandas DataFrames](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/pandas-dataframes/): Tables with labels: select, filter, then split, apply and combine with groupby.
+- [Type hints & data validation](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-type-hints-validation/): Saying what shape data should have, and checking it at the door before it reaches a model.
+- [Async, threads & the GIL](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-async-concurrency/): Waiting on many model calls at once without waiting for each in turn.
+
+## 02 Maths you can see
 - [Vectors & the dot product](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/vectors-dot-product/): Lists of numbers with direction, and the one operation that measures how aligned two of them are.
 - [Matrices as transformations](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/matrices-as-transformations/): A matrix is a machine that stretches, rotates and projects space.
 - [Derivatives & gradients](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/derivatives-gradients/): The slope tells you which way is uphill; the gradient does it in many dimensions.
@@ -17,7 +37,7 @@
 - [Bayes’ theorem](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/bayes-theorem/): Updating a belief when evidence arrives, and why base rates matter.
 - [Entropy & cross-entropy](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/entropy-cross-entropy/): Measuring surprise, and the loss function it gives every classifier and LLM.
 
-## 02 Working with data
+## 03 Working with data
 - [Data pipelines: ETL & ELT](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/data-pipeline-etl/): Extract, transform, load: how raw records become tables a model can learn from.
 - [SQL joins & aggregation](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/sql-joins-aggregation/): Matching rows across tables, grouping them, and looking across a window.
 - [Exploratory data analysis](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/eda-descriptive-stats/): Histograms, quartiles and correlations: looking before you model.
@@ -32,7 +52,7 @@
 - [Hypothesis tests & p-values](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/hypothesis-testing/): Null hypotheses, p-values and confidence intervals without fooling yourself.
 - [A/B testing](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ab-testing/): Sample size, minimum detectable effect and the cost of peeking.
 
-## 03 Classical machine learning
+## 04 Classical machine learning
 - [Linear regression](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/linear-regression/): Fitting the line that minimises squared error.
 - [Gradient descent](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/gradient-descent/): Rolling downhill on the loss surface, one step at a time.
 - [Logistic regression](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/logistic-regression/): A linear score squeezed through a sigmoid into a probability.
@@ -45,7 +65,7 @@
 - [k-means clustering](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/k-means/): Assign, average, repeat: finding groups with no labels.
 - [Principal component analysis](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/pca/): Rotating to the directions of greatest variance and dropping the rest.
 
-## 04 Deep learning
+## 05 Deep learning
 - [The artificial neuron](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/neuron-perceptron/): Weights, a bias, a sum and a squashing function.
 - [Activation functions](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/activation-functions/): Why stacking layers needs non-linearity, and what ReLU, sigmoid and GELU each do.
 - [The forward pass](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/forward-pass-mlp/): Data flowing through layers as matrix multiplications.
@@ -59,7 +79,7 @@
 - [Recurrent networks & LSTM](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/rnn-lstm/): Carrying a hidden state through a sequence, and why it forgets.
 - [Learned embeddings](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/word-embeddings/): Vectors trained so that distance means similarity.
 
-## 05 Transformers & LLM internals
+## 06 Transformers & LLM internals
 - [Tokenisation (BPE)](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/tokenization-bpe/): Text is cut into sub-word pieces by merging frequent pairs.
 - [Token & positional embeddings](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/token-positional-embeddings/): Looking up a vector per token, and telling an order-blind model where it sits.
 - [Self-attention](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/self-attention/): Every token decides which other tokens matter to it.
@@ -75,7 +95,7 @@
 - [Multimodal models](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/multimodal-models/): Turning images into tokens: ViT, CLIP and vision-language models.
 - [Diffusion models](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/diffusion/): Generating images by learning to remove noise step by step.
 
-## 06 AI engineering
+## 07 AI engineering
 - [Anatomy of a prompt](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/prompt-anatomy/): Roles, chat templates, examples and reasoning: what the model actually receives.
 - [Structured output](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/structured-output/): Getting JSON you can parse, by constraining which tokens are allowed.
 - [Tool calling](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/tool-calling/): The model asks for a function; your code runs it and reports back.
@@ -90,12 +110,13 @@
 - [Workflows vs agents](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/agentic-workflow-patterns/): Chaining, routing, parallelising and orchestrating model calls.
 - [Model Context Protocol](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/mcp/): One standard plug for connecting models to tools and data.
 - [Agent memory](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/agent-memory/): What survives beyond the context window, and how it is recalled.
+- [Spec-driven development](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/spec-driven-development/): Write down what to build and why first; coding agents then plan, build and check against that spec.
 - [Evaluating LLM systems](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/llm-evals/): Datasets, graders and LLM-as-judge: measuring quality you can defend.
 - [Retrieval & RAG metrics](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/retrieval-rag-evals/): Recall@k, MRR, nDCG and faithfulness: scoring each half of the pipeline.
 - [Prompt injection & guardrails](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/prompt-injection-guardrails/): How untrusted text hijacks a model, and the layers that contain it.
 - [Prompt caching](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/prompt-caching/): Reusing the computed prefix so repeated context is cheap and fast.
 
-## 07 MLOps & LLMOps
+## 08 MLOps & LLMOps
 - [The ML lifecycle](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ml-lifecycle-mlops/): Data, training, evaluation, deployment and monitoring as one loop.
 - [Feature stores](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/feature-store/): One definition of a feature for both training and serving.
 - [Experiment tracking & registry](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/experiment-tracking-registry/): Recording every run so a result can be reproduced and promoted.
@@ -107,7 +128,7 @@
 - [LLM tracing & observability](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/llm-observability-tracing/): Following one request through every prompt, tool call and token.
 - [Cost, latency & routing](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/cost-latency-routing/): Where the time and money go, and sending each request to the cheapest model that can handle it.
 
-## 08 Forward deployed engineering
+## 09 Forward deployed engineering
 - [The forward deployed loop](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/fde-loop/): Embed, discover, build, deploy, measure, and bring the learning home.
 - [Framing the problem](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/problem-framing-discovery/): From a vague ask to a workflow, a metric and a first slice worth shipping.
 - [Data integration & CDC](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/data-integration-connectors-cdc/): Connectors, incremental sync and change data capture into systems you do not own.
@@ -118,3 +139,24 @@
 - [Human in the loop](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/human-in-the-loop/): Routing by confidence so people review what the model is unsure of.
 - [Rollout, adoption & ROI](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/rollout-adoption-roi/): Pilot, expand, measure: proving value in the customer’s own numbers.
 - [From field work to product](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/field-to-product-feedback/): Turning one customer’s custom build into a capability for all of them.
+
+## 10 AI security & governance
+- [The AI attack surface](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-attack-surface/): Every place an AI system can be attacked, from the training data to the agent’s tools.
+- [Threat modelling an AI system](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-threat-modeling/): Draw the data flows, mark the trust boundaries, then ask what can go wrong at each one.
+- [OWASP Top 10 for LLM applications](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/owasp-llm-top-10/): The ten risks that break LLM applications most often, each placed where it strikes.
+- [Output handling & data leakage](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/insecure-output-handling/): A model’s answer is untrusted input to whatever reads it next: a browser, a database, a shell.
+- [Data poisoning & backdoors](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/data-poisoning-backdoors/): A few planted training examples can bend a model, or hide a trigger inside it.
+- [Adversarial examples](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/adversarial-examples/): A change too small to notice that flips the model’s answer.
+- [Privacy attacks & differential privacy](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/privacy-attacks-differential-privacy/): How a model leaks who was in its training data, and the noise that provably limits it.
+- [Model extraction](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/model-extraction/): Copying a model you can only query, one question at a time.
+- [Agent security & least privilege](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/agent-security/): An agent can do whatever its tools can do. Excessive agency, confused deputies and approval gates.
+- [Securing MCP servers & tools](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/mcp-security/): Poisoned tool descriptions, rug pulls and token misuse in the Model Context Protocol.
+- [AI supply chain security](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-supply-chain-security/): Models, datasets and packages you did not make: unsafe files, signatures, SBOMs and provenance.
+- [Secure SDLC: SAST, DAST & SCA](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/secure-sdlc-security-testing/): What each security scanner looks at, and where it sits in the pipeline.
+- [Encryption, signatures & post-quantum](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/cryptography-post-quantum/): Hash, encrypt, sign: the three tools that protect data and models, and what quantum computers change.
+- [AI red teaming](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-red-teaming/): Attacking your own system on purpose, scoring what gets through, and re-running it on every change.
+- [AI risk frameworks: NIST AI RMF & ISO 42001](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-risk-management-frameworks/): Govern, map, measure, manage: turning AI risk into a register, owners and evidence.
+- [The EU AI Act](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/eu-ai-act/): Four risk tiers, who counts as provider or deployer, and what each one must do.
+- [DORA: digital operational resilience](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/dora-operational-resilience/): The EU rulebook for ICT risk in finance: risk management, incidents, testing and third parties.
+- [NIS2, the Cyber Resilience Act & the Cybersecurity Act](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/eu-cyber-regulations/): Who must secure what in the EU: operators, products and certification.
+- [AI incident response](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-incident-response/): Detect, contain, fix, report: what to do when an AI system misbehaves, and the clocks that start.

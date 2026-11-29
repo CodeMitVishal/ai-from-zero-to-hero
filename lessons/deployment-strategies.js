@@ -39,7 +39,7 @@ export default {
       h: 'A/B testing: measuring effect',
       p: [
         'An A/B test also splits traffic, but its purpose is measurement, not protection. Users are assigned at random to the old or the new version, usually half each, and one business metric is compared with a statistical test. Random assignment is what lets you say the version caused the difference.',
-        'The test needs enough users for the difference to stand out from chance. For two proportions the z-score below does the job; above about 1.96 the difference is significant at the usual 5% level.',
+        'The test needs enough users for the difference to stand out from chance, and that number is fixed before the test starts. For two proportions the z-score below does the job; above about 1.96 the difference is significant at the usual 5% level.',
       ],
       formula: 'z = (p_B − p_A) / √( p(1 − p)(1/n_A + 1/n_B) ),   p = pooled rate',
     },
@@ -71,6 +71,7 @@ export default {
   pitfalls: [
     'Treating a canary as an A/B test. A canary is for risk reduction and can stop after minutes; an A/B test is for measurement and needs a sample large enough for a statistical conclusion.',
     'Trusting shadow mode for user-facing quality. It shows crashes, latency and disagreement with the old model, but not how users respond to the new answers.',
+    'Peeking at an A/B test and stopping as soon as it looks significant. Every extra look is another chance for noise to cross the line, so false positives exceed the nominal 5%. Fix the sample size in advance, or use a sequential test built for repeated looks.',
     'Judging a 1% canary on a handful of requests. Small samples only reveal large regressions; widen the stage or wait longer before concluding a small difference is safe.',
     'Calling a hosted LLM through an unpinned alias. The provider can move the alias to a new model, which changes behaviour with no deployment on your side. Pin the version and roll it forward deliberately.',
     'Removing the old version straight after the switch. Rollback is only instant while the previous version is still running.',
@@ -88,6 +89,7 @@ export default {
     { title: 'Google Cloud, "MLOps: Continuous delivery and automation pipelines in machine learning"', url: 'https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning' },
     { title: 'Argo Rollouts documentation', url: 'https://argo-rollouts.readthedocs.io/en/stable/' },
     { title: 'Martin Fowler, "BlueGreenDeployment"', url: 'https://martinfowler.com/bliki/BlueGreenDeployment.html' },
+    { title: 'Johari, Pekelis, Walsh, "Always Valid Inference: Bringing Sequential Analysis to A/B Testing" (2015)', url: 'https://arxiv.org/abs/1512.04922' },
   ],
 
   build(s) {
@@ -229,7 +231,7 @@ export default {
       verdict.set({ opacity: 0 });
     });
 
-    s.step('Is the difference real?', `With ${nAB.toLocaleString('en-GB')} users per arm the gap has a z-score of ${zAB.toFixed(2)}. ${significant ? 'That is above 1.96, so chance is an unlikely explanation at the usual 5% level: B is better.' : 'That is below 1.96, so at the usual 5% level it could still be chance. Keep the test running; more users will settle it.'}`, () => {
+    s.step('Is the difference real?', `With ${nAB.toLocaleString('en-GB')} users per arm the gap has a z-score of ${zAB.toFixed(2)}. ${significant ? 'That is above 1.96, so chance is an unlikely explanation at the usual 5% level: B is better.' : 'That is below 1.96, so at the usual 5% level it could still be chance. Run to the sample size planned in advance before deciding.'}`, () => {
       verdict.set({ opacity: 1, text: `${kB} of ${nAB} vs ${kA} of ${nAB} · z = ${zAB.toFixed(2)} · ${significant ? 'significant' : 'not yet significant'}`, tone: significant ? 'green' : 'amber' });
       if (significant) v2.glow();
     });

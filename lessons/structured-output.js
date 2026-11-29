@@ -57,7 +57,7 @@ export default {
     {
       h: 'Weaker alternatives and limits',
       p: [
-        'JSON mode applies a grammar for JSON in general: the output is valid JSON, but keys, types and values are not checked against your schema. Prompt-then-validate uses no grammar at all: you parse the reply, validate it, and retry on failure.',
+        'JSON mode constrains the output to valid JSON in general: keys, types and values are not checked against your schema. Open runtimes such as llama.cpp do this with a generic JSON grammar, as the animation does; hosted providers do not all document how. Prompt-then-validate uses no grammar at all: you parse the reply, validate it, and retry on failure.',
         'The guarantee is about shape. A well-formed value can still be wrong. An output cut off by the token limit, or a refusal, may not match the schema, so check the stop reason before parsing. Providers support only a subset of JSON Schema, and the first request with a new schema is slower while its grammar is compiled.',
       ],
     },

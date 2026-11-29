@@ -162,7 +162,7 @@ export default {
       index.set({ marks: [{ x: QUERY.x, y: QUERY.y, tone: 'amber', r: 8, label: 'question', opacity: 1 }] });
     });
 
-    s.step(`Find the ${k} nearest`, `The index returns the ${k} chunk${k > 1 ? 's' : ''} closest to the question vector. Nothing is matched by keyword${hasTiming ? '; "how long" found "refund timing" by meaning.' : `. With k = ${k} the "refund timing" chunk is just outside the cut, so the model will not see it.`}`, () => {
+    s.step(`Find the ${k} nearest`, `The index returns the ${k} chunk${k > 1 ? 's' : ''} closest to the question vector. Nothing is matched by keyword${hasTiming ? '; "how long" found "refund timing" by meaning.' : `. With k = ${k} the "refund timing" chunk falls outside the cut, so the model will not see it.`}`, () => {
       index.set({
         points: pts((i) => (top.includes(i) ? { tone: 'amber', r: 8 } : { opacity: 0.35 })),
         lines: top.map((i) => ({ x1: QUERY.x, y1: QUERY.y, x2: CHUNKS[i].x, y2: CHUNKS[i].y, tone: 'amber', width: 2, opacity: 1 })),

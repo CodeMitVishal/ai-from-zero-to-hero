@@ -60,7 +60,7 @@ export default {
     { name: 'GitHub Actions · GitLab CI · Jenkins', kind: 'CI runner', note: 'Start a clean machine on every push, run the steps listed in a workflow file, and mark the commit red or green from their exit codes.' },
     { name: 'pytest', kind: 'test framework', note: 'Runs the unit tests for feature and model code; a failing assertion gives a non-zero exit code, which stops the pipeline.' },
     { name: 'Great Expectations', kind: 'data tests', note: 'Lets you declare expectations about a dataset (columns present, values in range, null share below a limit) and fails the run when a batch violates them.' },
-    { name: 'CML', kind: 'reporting', note: 'Runs training or evaluation inside the CI job and posts the metrics and plots as a comment on the pull request, so reviewers see model quality next to the code diff.' },
+    { name: 'CML', kind: 'reporting', note: 'Runs training or evaluation inside the CI job and posts the metrics and plots as a comment on the pull request, so reviewers see model quality next to the code diff. Its repository has had no commits since October 2024.' },
     { name: 'promptfoo', kind: 'LLM eval gate', note: 'Runs a file of test cases against prompts and models, scores each output with assertions, and returns a failing exit code when the pass rate is below the bar.' },
     { name: 'DVC · MLflow Model Registry', kind: 'versioning', note: 'Give datasets and model files version identifiers, so a pipeline run can say exactly which data and which model it tested and promoted.' },
     { name: 'Argo CD', kind: 'GitOps delivery', note: 'Watches a Git repository that describes the desired deployment and makes the cluster match it, so promotion is a reviewed commit and rollback is a revert.' },

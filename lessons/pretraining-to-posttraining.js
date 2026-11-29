@@ -40,7 +40,7 @@ export default {
       h: 'What the toy on stage computes',
       p: [
         'The animation treats the logits of four possible continuations as the trainable parameters. Stages 1 and 2 take gradient steps on cross-entropy, z ← z − η·(p − q), where q is the target distribution of that stage\'s data. Stage 3 takes gradient steps on the DPO loss above.',
-        'A real model has billions of weights and a vocabulary of tens of thousands of tokens, but each stage does what you see here: a different dataset and objective move the same weights.',
+        'A real model has billions of weights and a vocabulary of tens to hundreds of thousands of tokens, but each stage does what you see here: a different dataset and objective move the same weights.',
       ],
     },
   ],

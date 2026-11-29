@@ -69,7 +69,7 @@ export default {
 
   pitfalls: [
     'Treating a large dot product as high similarity when the vectors are not normalised. A long vector scores highly against everything. Compare cosines, or normalise first.',
-    'Assuming cosine, dot product and Euclidean distance always rank the same. They do for unit-length vectors only.',
+    'Assuming cosine, dot product and Euclidean distance always rank the same. That is guaranteed only when all the vectors have the same length, as unit-length vectors do.',
     'Taking the dot product of vectors from different spaces, for example embeddings from two different models. The arithmetic works and the answer means nothing.',
     'Forgetting that the result is a scalar. The dot product measures alignment; it does not return a direction.',
   ],

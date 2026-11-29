@@ -133,8 +133,12 @@ export default {
     const fy = 1 - K * eta, fx = 1 - eta;
     const Ls = loss(sgd[N]), Lm = loss(mom.path[N]), La = loss(adam.path[N]), Lsch = loss(adamS.path[N]);
     const diverges = Math.abs(fy) > 1;
+    const momLimit = (2 * (1 + beta)) / K; // momentum is stable only while η·K < 2(1 + β)
+    const atLimit = beta > 0 && eta > momLimit - 1e-9;
     const corr = [1, 2, 3, 5, 10, 20, 30].map((k) => 1 / (1 - B1 ** k));
     const a1 = adam.log[0];
+    const g2seen = mom.log.slice(0, 3).map((r) => r.g[1]); // the g₂ column of the table in the momentum step
+    const flips = Math.min(...g2seen) < 0 && Math.max(...g2seen) > 0;
 
     // ---- left: the surface (contours) and the paths
     const XR = [-4.7, 1.3], YR = [-1.5, 1.5];
@@ -198,13 +202,13 @@ export default {
       work.set({ title: 'why it is slow', lines: [`θ₂ ← (1 − ${K}η)·θ₂ = ${f(fy)}·θ₂`, `θ₁ ← (1 − η)·θ₁  = ${f(fx)}·θ₁`, `loss after ${N} steps: ${fl(Ls)}`] });
     });
 
-    s.step('Momentum: keep a velocity', `Momentum adds each gradient to a velocity that fades by β = ${beta} per step, and moves along the velocity. Along the valley (g₁) the gradients agree and v₁ builds up; across it (g₂) they change sign and partly cancel.`, () => {
+    s.step('Momentum: keep a velocity', `Momentum adds each gradient to a velocity that fades by β = ${beta} per step, and moves along the velocity. ${beta === 0 ? 'With β = 0 nothing is remembered: v equals g.' : `Along the valley (g₁) the gradients agree, so v₁ grows beyond g₁; across it (g₂) ${flips ? 'they change sign and partly cancel' : 'they keep their sign in these steps, so nothing cancels yet'}.`}`, () => {
       surf.set({ series: series({ sgd: { k: N, thin: true }, mom: { k: 3 } }), points: dots(mom.path, 3, 'teal') });
       rule.set({ title: 'momentum', lines: ['v ← β·v + g', 'θ ← θ − η·v', `β = ${beta}    η = ${eta}`] });
       only(momTab);
     });
 
-    s.step('Momentum: thirty steps', `After ${N} steps momentum reaches a loss of ${fl(Lm)}; plain SGD reached ${fl(Ls)}. ${beta === 0 ? 'With β = 0 the velocity is just the gradient, so the two are identical.' : diverges && Lm < 1 ? 'Averaging the alternating gradients keeps it stable at a learning rate where plain SGD blew up.' : Lm < Ls ? 'The built-up velocity carries it along the valley floor faster.' : 'Here the velocity overshoots: too much momentum for this learning rate.'}`, () => {
+    s.step('Momentum: thirty steps', `After ${N} steps momentum reaches a loss of ${fl(Lm)}; plain SGD reached ${fl(Ls)}. ${beta === 0 ? 'With β = 0 the velocity is just the gradient, so the two are identical.' : atLimit ? `This η is at momentum's own stability limit, 2(1 + β)/${K} = ${f(momLimit)}: θ₂ swings without settling, so the loss stays high.` : diverges && Lm < 1 ? 'Averaging the alternating gradients keeps it stable at a learning rate where plain SGD blew up.' : Lm < Ls ? 'The built-up velocity carries it along the valley floor faster.' : 'Here the velocity overshoots: too much momentum for this learning rate.'}`, () => {
       surf.set({ series: series({ sgd: { k: N, thin: true }, mom: { k: N } }), points: dots(mom.path, N, 'teal') });
       only(work, { sgd: 1, mom: 1 });
       work.set({ title: `after ${N} steps`, lines: [`SGD       loss ${fl(Ls)}`, `momentum  loss ${fl(Lm)}`, `steady gradient: v → g / (1 − β)`] });

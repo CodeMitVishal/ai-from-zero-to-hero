@@ -58,7 +58,7 @@ export default {
       h: 'Health checks and variance reduction',
       p: [
         'Before trusting any result, check the sample ratio. If the design was 50/50 and the logged counts differ by more than chance allows (a chi-squared test with a very small p-value), users are being lost or misassigned in one arm, and the comparison is biased.',
-        'Variance reduction gets the same power from fewer users. CUPED subtracts from each user\'s metric the part predicted by their own behaviour before the experiment. If that prediction has correlation ρ with the metric, the variance falls by the factor 1 − ρ², and the required sample falls with it. The unit you randomise (user, session, account) must also be the unit you analyse, or the standard errors will be wrong.',
+        'Variance reduction gets the same power from fewer users. CUPED subtracts from each user\'s metric the part predicted by their own behaviour before the experiment. If that prediction has correlation ρ with the metric, the variance is multiplied by 1 − ρ², and the required sample shrinks in the same proportion. The unit you randomise (user, session, account) must also be the unit you analyse, or the standard errors will be wrong.',
       ],
       formula: 'Y_cuped = Y − θ · (X_pre − mean(X_pre))        Var(Y_cuped) = Var(Y) · (1 − ρ²)',
     },
@@ -69,7 +69,7 @@ export default {
     { name: 'statsmodels', kind: 'library', note: 'In stats.power, NormalIndPower and TTestIndPower solve the sample-size equation for whichever of effect size, n, α or power you leave blank. In stats.proportion, proportions_ztest runs the final test on two conversion counts.' },
     { name: 'SciPy', kind: 'library', note: 'stats.norm gives the z quantiles in the formula, and stats.chisquare tests whether the observed split between arms matches the designed one.' },
     { name: 'GrowthBook', kind: 'open-source platform', note: 'Assigns users by hashing their id with the experiment key, computes metrics from your warehouse, and offers both Bayesian and frequentist analysis, with variance reduction and sequential testing available.' },
-    { name: 'Statsig · Datadog Experiments (formerly Eppo)', kind: 'platform', note: 'Managed experimentation services that compute metrics per arm, apply CUPED-style variance reduction and sequential tests, and flag sample-ratio mismatch automatically.' },
+    { name: 'Statsig (now run by Amplitude) · Datadog Experiments (formerly Eppo)', kind: 'platform', note: 'Managed experimentation services that compute metrics per arm, apply CUPED-style variance reduction and sequential tests, and flag sample-ratio mismatch automatically.' },
     { name: 'Optimizely', kind: 'platform', note: 'Its Stats Engine reports always-valid p-values built on sequential testing, so results can be monitored continuously without inflating false positives.' },
     { name: 'Feature flags', kind: 'infrastructure', note: 'The switch that serves version A or B per user. Every experiment platform is a feature-flag system plus logging plus statistics.' },
   ],
@@ -228,7 +228,7 @@ export default {
       note.set({ text: `sample-ratio check\nchi-squared ${chi2.toFixed(1)}, p ${srmP < 0.0001 ? 'below 0.0001' : `= ${srmP.toFixed(4)}`}` });
     });
 
-    s.step('Same power, fewer users', `CUPED subtracts the part of each user's metric that their pre-experiment behaviour predicts. If that prediction correlates ρ = ${RHO} with the metric, variance falls by 1 − ρ² = ${(1 - RHO * RHO).toFixed(2)}, and so does the sample: ${fmtN(nCuped)} per arm instead of ${fmtN(n)}.`, () => {
+    s.step('Same power, fewer users', `CUPED subtracts the part of each user's metric that their pre-experiment behaviour predicts. If that prediction correlates ρ = ${RHO} with the metric, variance is multiplied by 1 − ρ² = ${(1 - RHO * RHO).toFixed(2)}, and so is the sample: ${fmtN(nCuped)} per arm instead of ${fmtN(n)}.`, () => {
       rb.set({ labels: ['plain', 'CUPED'], values: [n, nCuped], max: n * 1.1, digits: 0, tone: 'violet', hl: 1, hlTone: 'green', title: 'users per arm, plain and with CUPED' });
       note.set({ text: `variance × (1 − ρ²) = variance × ${(1 - RHO * RHO).toFixed(2)}\nsame power from ${fmtN(n - nCuped)} fewer users per arm` });
     });

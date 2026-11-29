@@ -76,7 +76,7 @@ export default {
 
   sources: [
     { title: 'MLflow documentation (Tracking and Model Registry)', url: 'https://mlflow.org/docs/latest/index.html' },
-    { title: 'DVC documentation', url: 'https://dvc.org/doc' },
+    { title: 'DVC documentation', url: 'https://doc.dvc.org/' },
     { title: 'Chip Huyen, "Designing Machine Learning Systems" (2022), ch. 6: experiment tracking and versioning', url: 'https://github.com/chiphuyen/dmls-book' },
     { title: 'roadmap.sh: MLOps roadmap (experiment tracking, model registry, data lineage)', url: 'https://roadmap.sh/mlops' },
   ],

@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Human-in-the-loop design Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="Let low-risk actions run, pause the rest for a person, and turn every review into data that earns more autonomy. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/human-in-the-loop/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/human-in-the-loop.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Human-in-the-loop design","headline":"Human-in-the-loop design explained visually, step by step","description":"Let low-risk actions run, pause the rest for a person, and turn every review into data that earns more autonomy.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/human-in-the-loop/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Human-in-the-loop design","about":"Forward deployed engineering","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://www.anthropic.com/research/building-effective-agents","https://modelcontextprotocol.io/docs/learn/architecture","https://docs.temporal.io/workflows","https://roadmap.sh/ai-agents"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Human-in-the-loop design","headline":"Human-in-the-loop design explained visually, step by step","description":"Let low-risk actions run, pause the rest for a person, and turn every review into data that earns more autonomy.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/human-in-the-loop/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Human-in-the-loop design","about":"Forward deployed engineering","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://www.anthropic.com/research/building-effective-agents","https://modelcontextprotocol.io/docs/learn/architecture","https://docs.temporal.io/workflows","https://roadmap.sh/ai-agents"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Forward deployed engineering","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Human-in-the-loop design","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/human-in-the-loop/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,20 +55,20 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">08 Forward deployed engineering</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">09 Forward deployed engineering</a></p>
       <h1>Human-in-the-loop design</h1>
       <p>Let low-risk actions run, pause the rest for a person, and turn every review into data that earns more autonomy.</p>
-      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>.</p>
+      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ai-security/">AI Security Engineer Roadmap</a>.</p>
       <h2>How human-in-the-loop design works, step by step</h2>
       <ol><li><strong>An agent that acts.</strong> A support agent proposes refunds. Each point is one proposal: how confident the model is, and how much money it would send. The highlighted one is a £80 refund at confidence 0.91. Some of the twelve are wrong.</li><li><strong>Two questions per action.</strong> Before anything executes, ask two things. How sure is the system? How much is at stake if it is wrong? Bottom right is sure and cheap. Top left is unsure and expensive.</li><li><strong>A policy draws the line.</strong> The rule is ordinary code: execute only if confidence ≥ 0.85 and amount ≤ £150. The amount rule ignores confidence on purpose, because models are sometimes confidently wrong.</li><li><strong>Low risk runs alone.</strong> 4 of 12 proposals fall inside the zone and execute at once, with no person involved. These are the cases where a human check would add delay and little else.</li><li><strong>The rest pause.</strong> The other 8 are held. For each, the run's state is saved to storage and the flow stops. A reviewer may answer in a minute or tomorrow, so the pause must survive a restart.</li><li><strong>A reviewer decides.</strong> A person sees each held proposal with its evidence and approves, edits or rejects it. Here: 4 approved, 2 edited, 2 rejected. At 3 minutes each, that is 24 minutes of review.</li><li><strong>Resume from saved state.</strong> Approved and edited actions pick up from their saved state and execute: 6 more. Rejected ones stop. No wrong refund was executed at this setting.</li><li><strong>Every decision is a label.</strong> Each review is logged in structured form: the proposal, the decision and what was changed. That gives 8 labelled examples. The 4 corrections matter most, because they record the right answer where the agent was wrong.</li><li><strong>Move the threshold.</strong> Sweep τ and count both costs. At τ = 0.85: 8 reviews and 0 wrong actions executed. Lowering τ saves reviewer time and lets more errors through. There is no setting that minimises both.</li><li><strong>Both extremes fail.</strong> On the left, 2 wrong refunds run with nobody looking. On the right, people review 12 of 12, most of them fine, and soon approve without reading. Review has to be rare enough to stay careful.</li><li><strong>Autonomy is earned.</strong> The log also shows how often the agent was right, per category: damaged item 100%, late delivery 75%, duplicate charge 25%. Only damaged item clears the bar, so only that category gets a lower threshold. A real decision needs far more than four cases each.</li><li><strong>The whole loop.</strong> Propose, route by risk and confidence, pause what needs a person, resume from saved state, log the decision. At τ = 0.85: 4 ran alone, 8 went to a person, 0 wrong actions slipped through.</li></ol>
       <h2>Under the hood</h2>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener">Anthropic, &quot;Building effective agents&quot; (2024)</a></li><li><a href="https://modelcontextprotocol.io/docs/learn/architecture" rel="noopener">Model Context Protocol: Architecture overview (elicitation)</a></li><li><a href="https://docs.temporal.io/workflows" rel="noopener">Temporal documentation: Workflows</a></li><li><a href="https://roadmap.sh/ai-agents" rel="noopener">roadmap.sh: AI Agents roadmap</a></li></ul>
       <p>Previous: <a href="../../learn/customer-golden-set-evals/">Customer golden sets</a>. Next: <a href="../../learn/rollout-adoption-roi/">Rollout, adoption &amp; ROI</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

@@ -1,6 +1,8 @@
 // player.js — playback logic for a Stage: play / pause / step / seek / speed.
 // It owns no DOM; the page wires buttons to it and listens to the callbacks.
 
+import { motion } from './motion.js';
+
 export class Player {
   /**
    * @param {import('./render.js').Stage} stage
@@ -20,7 +22,7 @@ export class Player {
 
   dwellFor(i) {
     const st = this.stage.scene.steps[i];
-    return (1300 + (st.caption.length + st.title.length) * 45) / this.speed;
+    return ((1300 + (st.caption.length + st.title.length) * 45) * motion.dwell) / this.speed;
   }
 
   async seek(i, { animate = true } = {}) {
@@ -29,7 +31,7 @@ export class Player {
     i = Math.max(0, Math.min(this.count - 1, i));
     this.cb.onStep?.(i);
     this.cb.onDwell?.(0);
-    await this.stage.goto(i, { animate, duration: 720 / this.speed });
+    await this.stage.goto(i, { animate, duration: (720 * motion.tween) / this.speed });
     if (tk !== this._token) return;
     this._schedule();
   }

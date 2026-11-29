@@ -33,7 +33,7 @@ export default {
       h: 'Uniform affine quantisation',
       p: [
         'The simplest scheme spaces the levels evenly between the smallest and largest weight in a tensor. Two numbers describe the grid: the scale s, which is the gap between neighbouring levels, and the zero-point z, which is the integer that represents the real value 0.',
-        'To quantise, divide by the scale, round to the nearest integer and shift by the zero-point. To use the weight, reverse the steps. The integer codes are stored; s and z are stored once per tensor, or in practice once per channel or small block of weights.',
+        'To quantise, divide by the scale, round to the nearest integer and shift by the zero-point. Reversing the steps gives the value a code stands for. Some runtimes convert codes back to floats before computing; integer kernels work on the codes directly and fold s and z into the arithmetic. The integer codes are stored; s and z are stored once per tensor, or in practice once per channel or small block of weights.',
       ],
       formula: 's = (max − min) / (2ᵇ − 1)     q = round(x / s) + z     x̂ = s·(q − z)',
     },
@@ -81,7 +81,7 @@ export default {
 
   takeaways: [
     'Quantisation stores each weight as a b-bit integer code plus a shared scale and zero-point.',
-    'q = round(x / s) + z to store, x̂ = s·(q − z) to use; the error is at most s/2 per weight.',
+    'q = round(x / s) + z is stored, x̂ = s·(q − z) is the value it stands for; the error is at most s/2 per weight.',
     'Each bit removed roughly doubles the step size, so error grows fast at low bit widths.',
     'Memory falls in proportion to the bits: a 7-billion-parameter model at 4 bits is about 3.5 GB of weights.',
   ],
@@ -188,7 +188,7 @@ export default {
       tStore.show();
     });
 
-    s.step('Dequantise to compute', `When the model runs, each code is turned back into a number: x̂ = s × (q − z). For code ${Q.q[EX]}: ${sig(Q.scale)} × (${Q.q[EX]} − ${Q.zero}) = ${f2(Q.back[EX])}. The weight ${f2(flat[EX])} has moved onto its nearest level.`, () => {
+    s.step('What a code stands for', `Each code stands for the number x̂ = s × (q − z), whether the runtime converts it back to a float or computes on the integers directly. For code ${Q.q[EX]}: ${sig(Q.scale)} × (${Q.q[EX]} − ${Q.zero}) = ${f2(Q.back[EX])}. The weight ${f2(flat[EX])} has moved onto its nearest level.`, () => {
       mW.set({ opacity: 1 });
       mB.set({ opacity: 1, hl: [[0, EX]] });
       a2.set({ opacity: 1, progress: 1 });

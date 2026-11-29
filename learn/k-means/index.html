@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>k-means clustering Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="Assign each point to its nearest centre, move each centre to the mean of its points, repeat: groups with no labels. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/k-means/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/k-means.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"k-means clustering","headline":"k-means clustering explained visually, step by step","description":"Assign each point to its nearest centre, move each centre to the mean of its points, repeat: groups with no labels.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/k-means/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"k-means clustering","about":"Classical machine learning","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf","https://scikit-learn.org/stable/modules/clustering.html#k-means","https://cs229.stanford.edu/syllabus-autumn2018.html","https://github.com/facebookresearch/faiss/wiki"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"k-means clustering","headline":"k-means clustering explained visually, step by step","description":"Assign each point to its nearest centre, move each centre to the mean of its points, repeat: groups with no labels.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/k-means/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"k-means clustering","about":"Classical machine learning","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf","https://scikit-learn.org/stable/modules/clustering.html#k-means","https://cs229.stanford.edu/syllabus-autumn2018.html","https://github.com/facebookresearch/faiss/wiki"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Classical machine learning","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"k-means clustering","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/k-means/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,22 +55,22 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">03 Classical machine learning</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">04 Classical machine learning</a></p>
       <h1>k-means clustering</h1>
       <p>Assign each point to its nearest centre, move each centre to the mean of its points, repeat: groups with no labels.</p>
       <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
       <h2>How k-means clustering works, step by step</h2>
-      <ol><li><strong>Points, no labels.</strong> Eighteen points, two features, no labels. Clustering asks whether they fall into groups. k-means has to be told how many groups to look for: here k = 3.</li><li><strong>Choose starting centroids.</strong> Each cluster is represented by a centroid, one point that stands for the group. The simplest start: place the centroids on data points chosen at random.</li><li><strong>Assign.</strong> Every point joins its nearest centroid. The score to minimise is the inertia: the sum of squared distances from each point to its own centroid. Right now it is 128.8.</li><li><strong>Update.</strong> Move each centroid to the mean of the points assigned to it. The mean is the position that minimises squared distance to a set of points, so inertia falls from 128.8 to 62.2.</li><li><strong>Assign again.</strong> The centroids moved, so 3 points are now closer to a different centroid and switch cluster. Inertia: 51.7.</li><li><strong>Update again.</strong> Recompute the means for the new groups. The centroids shift a little further and inertia drops to 34.6. Neither step can ever raise it.</li><li><strong>Converged.</strong> After 3 rounds no point changes cluster, so the loop stops with inertia 26.7. Inertia can only fall and there are finitely many groupings, so k-means always ends. Where it ends is another matter.</li><li><strong>A different start.</strong> Final inertia from three starts with k = 3: 26.7, 26.7, 63.1. This run reached 26.7, the best found. k-means finds a local optimum, which is why libraries try several starts and keep the best.</li><li><strong>Choosing k.</strong> k is an input. Best inertia for k = 1 to 6: 180, 72, 27, 18, 15, 13. It always falls as k grows, so look for the elbow where the gains flatten: the big drops end at k = 3.</li><li><strong>Assign, average, repeat.</strong> The finished model is just 3 centroids: any new point belongs to the nearest one, which cuts the plane into 3 cells. The same partition, over embedding vectors and with many more centroids, is the first stage of an IVF vector index.</li></ol>
+      <ol><li><strong>Points, no labels.</strong> Eighteen points, two features, no labels. Clustering asks whether they fall into groups. k-means has to be told how many groups to look for: here k = 3.</li><li><strong>Choose starting centroids.</strong> Each cluster is represented by a centroid, one point that stands for the group. The simplest start: place the centroids on data points chosen at random.</li><li><strong>Assign.</strong> Every point joins its nearest centroid. The score to minimise is the inertia: the sum of squared distances from each point to its own centroid. Right now it is 128.8.</li><li><strong>Update.</strong> Move each centroid to the mean of the points assigned to it. The mean is the position that minimises squared distance to a set of points, so inertia falls from 128.8 to 62.2.</li><li><strong>Assign again.</strong> The centroids moved, so 3 points are now closer to a different centroid and switch cluster. Inertia: 51.7.</li><li><strong>Update again.</strong> Recompute the means for the new groups. The centroids shift a little further and inertia drops to 34.6. Neither step can ever raise it.</li><li><strong>Converged.</strong> After 3 rounds no point changes cluster, so the loop stops with inertia 26.7. Inertia can only fall and there are finitely many groupings, so k-means always ends. Where it ends is another matter.</li><li><strong>A different start.</strong> Final inertia from three starts with k = 3: 26.7, 26.7, 63.1. This run reached 26.7, the best found. k-means finds a local optimum, which is why libraries can run several starts and keep the best.</li><li><strong>Choosing k.</strong> k is an input. Best inertia found for k = 1 to 6: 180, 72, 27, 18, 15, 13. It always falls as k grows, so look for the elbow where the gains flatten: the big drops end at k = 3.</li><li><strong>Assign, average, repeat.</strong> The finished model is just 3 centroids: any new point belongs to the nearest one, which cuts the plane into 3 cells. The same partition, over embedding vectors and with many more centroids, is the first stage of an IVF vector index.</li></ol>
       <h2>Under the hood</h2>
       <h3>Clustering without labels</h3><p>k-means is unsupervised: it receives points and no answers. Its job is to split them into k groups so that points in the same group are close together. Each group is summarised by one point, its centroid, which is the mean of the group's members.</p><p>The quantity it tries to make small is the inertia: the sum, over all points, of the squared distance to the centroid of the point's own group.</p><pre>inertia J = Σᵢ ‖xᵢ − μ_c(i)‖²          μ_k = mean of the points assigned to cluster k</pre>
       <h3>Lloyd's algorithm: two alternating steps</h3><p>Start with k centroids. Assignment step: give every point to its nearest centroid. Update step: move every centroid to the mean of the points it was given. Repeat until no point changes group.</p><p>Each step can only lower the inertia or leave it unchanged. Assigning to the nearest centroid cannot increase any point's distance, and the mean is the point that minimises the summed squared distance to a set. There are finitely many ways to group the points, so the loop must stop.</p>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf" rel="noopener">Arthur and Vassilvitskii, &quot;k-means++: The Advantages of Careful Seeding&quot; (2007)</a></li><li><a href="https://scikit-learn.org/stable/modules/clustering.html#k-means" rel="noopener">scikit-learn user guide: Clustering, K-means</a></li><li><a href="https://cs229.stanford.edu/syllabus-autumn2018.html" rel="noopener">Stanford CS229 syllabus and lecture notes (the k-means clustering algorithm)</a></li><li><a href="https://github.com/facebookresearch/faiss/wiki" rel="noopener">FAISS wiki (k-means, IVF indexes, quantisation)</a></li></ul>
       <p>Previous: <a href="../../learn/svm/">Support vector machines</a>. Next: <a href="../../learn/pca/">Principal component analysis</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

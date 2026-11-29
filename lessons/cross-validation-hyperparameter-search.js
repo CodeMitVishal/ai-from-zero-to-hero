@@ -250,7 +250,7 @@ export default {
       info.set({ text: `degree ${rBest.degree}, λ ${fmtLam(rBest.lam)}\n${k}-fold CV error ${rBest.score.toFixed(3)}` });
     });
 
-    s.step('Confirm on fresh data', `The winning score, ${gBest.score.toFixed(3)}, is for choosing, not reporting: it was picked as the lowest of ${DEGREES.length * LAMBDAS.length}, and each fold's model saw only part of the data. Refit on all ${N} points and score once on ${N_TEST} fresh ones: ${testMse.toFixed(3)}. Report that number.`, () => {
+    s.step('Confirm on fresh data', `The winning score, ${gBest.score.toFixed(3)}, is for choosing, not reporting. Refit on all ${N} points and score on ${N_TEST} fresh ones: ${testMse.toFixed(3)}. ${testMse < gBest.score ? `Lower here: the final model learns from all ${N} points, each fold's model from fewer, and ${N_TEST} test points are a noisy sample` : `Higher, as expected of a score picked as the lowest of ${DEGREES.length * LAMBDAS.length}`}. Report the test score.`, () => {
       rs.hide(); note.hide();
       ft.show();
       dp.set(view({ tones: () => 'blue', w: wFinal, test: 1, title: `final model with ${N_TEST} test points (hollow)` }));

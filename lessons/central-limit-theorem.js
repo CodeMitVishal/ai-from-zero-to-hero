@@ -181,7 +181,7 @@ export default {
       draw({ h: h1, yTop: 4, title: 'means of samples · 1 sample so far' });
     });
 
-    s.step('Repeat thirty times', `Draw another ${n} values, average, record. And again. After 30 samples the means already cluster around ${pop.mu}, much more tightly than single values do.`, () => {
+    s.step('Repeat thirty times', `Draw another ${n} values, average, record. And again. After 30 samples the means already cluster around ${pop.mu}, ${n >= 4 ? 'much more tightly' : 'more tightly'} than single values do.`, () => {
       draw({ h: h30, yTop: top(h30), title: `means of samples · 30 samples of ${n}` });
     });
 

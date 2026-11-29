@@ -69,7 +69,7 @@ export default {
 
   pitfalls: [
     'Leaving a BatchNorm model in training mode at inference. It normalises with the statistics of whatever batch arrives, so one example\'s prediction depends on its batch mates.',
-    'Using BatchNorm with tiny batches. With two examples every feature normalises to +1 and −1, whatever the two values were.',
+    'Using BatchNorm with tiny batches. With two examples every feature normalises to +1 and −1, however far apart the two values were.',
     'Confusing the axes. BatchNorm: one feature, across examples. LayerNorm and RMSNorm: one example, across features.',
     'Repeating that BatchNorm works by reducing internal covariate shift as if it were settled. That explanation is disputed.',
   ],
@@ -144,7 +144,7 @@ export default {
       note.set({ title: 'normalise', lines: ['x̂ = (x − μ) / σ', `   = (${f(fc[0], 1)} − ${f(cs[FOCUS_F].mu)}) / ${f(cs[FOCUS_F].sd)}`, `   = ${f(BN[0][FOCUS_F])}`] });
     });
 
-    s.step('Every feature, separately', `Do the same for every column with its own μ and σ. Each feature now has mean 0 and variance 1 across the batch.${B === 2 ? ' With only 2 samples every value becomes +1 or −1: the statistics are too noisy to be useful.' : ' Note that each sample\'s result depends on the other samples in the batch.'}`, () => {
+    s.step('Every feature, separately', `Do the same for every column with its own μ and σ. Each feature now has mean 0 and variance 1 across the batch.${B === 2 ? ' With only 2 samples every value becomes +1 or −1 (0 where the two are equal): the statistics are too noisy to be useful.' : ' Note that each sample\'s result depends on the other samples in the batch.'}`, () => {
       mX.set({ hlCol: -1 }); colStats.set({ hlCol: -1 }); mOut.set({ hlCol: -1 });
       note.set({ title: 'batch statistics', lines: ['one μ and one σ per feature', `computed from these ${B} samples`, 'change the batch, change the result'] });
     });

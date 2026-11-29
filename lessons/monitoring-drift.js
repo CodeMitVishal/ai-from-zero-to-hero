@@ -61,9 +61,9 @@ export default {
 
   toolsNote: 'All of these compute statistics over two windows of logged data and compare them with thresholds. They differ in what they log and where the alert goes.',
   tools: [
-    { name: 'Evidently', kind: 'library', note: 'Takes a reference and a current dataframe, picks a drift statistic per column (PSI, Kolmogorov-Smirnov, Jensen-Shannon and others) and reports which columns crossed their threshold.' },
+    { name: 'Evidently', kind: 'library', note: 'Takes a reference and a current dataframe and picks a drift test per column: by default Kolmogorov-Smirnov or chi-squared on small samples, Wasserstein distance or Jensen-Shannon divergence on larger ones, with PSI and others selectable. It reports which columns crossed their threshold.' },
     { name: 'NannyML', kind: 'library', note: 'Estimates model performance before labels arrive, using the model\'s own confidence scores, and separately detects multivariate input drift.' },
-    { name: 'whylogs', kind: 'logging library', note: 'Builds compact statistical profiles of each batch (counts, quantile sketches, missing values) so windows can be compared without storing raw rows.' },
+    { name: 'whylogs', kind: 'logging library', note: 'Builds compact statistical profiles of each batch (counts, quantile sketches, missing values) so windows can be compared without storing raw rows. WhyLabs, the company behind it, has discontinued operations; the library stays open source, with no commits to its repository since January 2025.' },
     { name: 'Arize · Fiddler', kind: 'monitoring platform', note: 'Hosted services that ingest predictions, features and later labels, compute drift and performance per slice, and send alerts.' },
     { name: 'Prometheus + Grafana', kind: 'metrics and dashboards', note: 'Collect operational time series such as latency, error rate and throughput, and fire alerts on rules. Drift metrics can be exported to them as ordinary gauges.' },
   ],
@@ -92,8 +92,8 @@ export default {
   sources: [
     { title: 'Chip Huyen, "Designing Machine Learning Systems" (2022), ch. 8: data distribution shifts and monitoring', url: 'https://raw.githubusercontent.com/chiphuyen/dmls-book/main/summary.md' },
     { title: 'Google Cloud, "MLOps: Continuous delivery and automation pipelines in machine learning" (data validation: schema skew and value skew)', url: 'https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning' },
-    { title: 'Evidently documentation', url: 'https://docs.evidentlyai.com/' },
-    { title: 'NannyML documentation', url: 'https://nannyml.readthedocs.io/' },
+    { title: 'Evidently documentation', url: 'https://docs.evidentlyai.com/introduction' },
+    { title: 'NannyML documentation', url: 'https://nannyml.readthedocs.io/en/stable/' },
   ],
 
   build(s) {
@@ -114,6 +114,8 @@ export default {
     const psi = u.sum(t);
     const moved = psi > 1e-6;
     const top = moved ? t.indexOf(Math.max(...t)) : 4;
+    const ratios = now.map((a, i) => a / ref[i]);
+    const topGrow = ratios.indexOf(Math.max(...ratios)); // the bin whose share grew most in proportion
     const status = (v) => (v > 0.25 ? 'significant shift' : v >= 0.1 ? 'moderate: watch' : 'stable');
     const statusTone = (v) => (v > 0.25 ? 'rose' : v >= 0.1 ? 'amber' : 'green');
     const alertWeek = psiW.findIndex((v) => v > 0.25);
@@ -172,8 +174,8 @@ export default {
       nowBars.set({ opacity: 1, values: now });
     });
 
-    s.step('Compare bin by bin', `Put the shares side by side: e is the expected share from the reference, a the actual share now. ${moved ? `The bin ${BINS[top]} changed most, from ${ref[top].toFixed(3)} to ${now[top].toFixed(3)}.` : 'Every bin is unchanged.'}`, () => {
-      shareM.set({ opacity: 1, hlRow: moved ? top : -1 });
+    s.step('Compare bin by bin', `Put the shares side by side: e is the expected share from the reference, a the actual share now. ${moved ? `In proportion the bin ${BINS[topGrow]} grew most, from ${ref[topGrow].toFixed(3)} to ${now[topGrow].toFixed(3)}.` : 'Every bin is unchanged.'}`, () => {
+      shareM.set({ opacity: 1, hlRow: moved ? topGrow : -1 });
     });
 
     s.step('One term per bin', `Each bin contributes (a − e) × ln(a / e). For ${BINS[top]}: (${now[top].toFixed(3)} − ${ref[top].toFixed(3)}) × ln(${(now[top] / ref[top]).toFixed(2)}) = ${t[top].toFixed(3)}. A term is zero when the shares match and positive whether the bin grew or shrank.`, () => {

@@ -88,7 +88,7 @@ export default {
     'The headline numbers in the LoRA paper (10,000 times fewer trainable parameters, 3 times less GPU memory) describe GPT-3 175B in one configuration. They are not constants that hold for every model.',
     'The rank r and the choice of which matrices get adapters are hyperparameters. Too low a rank cannot express the update; a higher rank than the task needs only adds parameters.',
     'Fewer trainable parameters does not mean a smaller model at inference. The frozen base is still fully there; LoRA saves training memory and storage per task.',
-    'A merged adapter cannot be swapped out again without keeping the original weights. Decide whether you need one fast model or one base with many adapters.',
+    'A merged adapter can only be taken out again if you kept the original weights, or the adapter itself so that B·A can be subtracted. Decide whether you need one fast model or one base with many adapters.',
   ],
 
   takeaways: [

@@ -186,7 +186,7 @@ export default {
     });
 
     s.step(allowed ? 'The rules pass' : 'The rules refuse', allowed
-      ? `Order #${pick} is paid and ${target.rfnd} + ${REFUND} does not exceed ${target.amt}, so the refund is applied and logged. ${layer ? `Net revenue is recomputed from the same objects: ${net} becomes ${netAfter} for every consumer at once.` : 'The three home-made numbers move apart in their own ways.'}`
+      ? `Order #${pick} is paid and ${target.rfnd} + ${REFUND} does not exceed ${target.amt}, so the refund is applied and logged. ${layer ? `Net revenue is recomputed from the same objects: ${net} becomes ${netAfter} for every consumer at once.` : `The home-made queries now return ${answers(after).slice(0, -1).join(', ')} and ${answers(after).at(-1)}: only the one that subtracts refunds noticed.`}`
       : `${paid ? `Order #${pick} is worth ${target.amt}, so refunding ${target.rfnd ? `${target.rfnd} + ${REFUND}` : REFUND} breaks the amount rule` : `Order #${pick} is cancelled, so the status rule fails`}. Nothing is written and the agent gets a clear refusal. The rule lives in the action, not in the prompt, so it holds whatever the model was told.`, () => {
       action.set({ lines: rules(true), hl: allowed ? [5] : [paid ? 3 : 2, 5] });
       call.set({ label: allowed ? 'applied' : 'rejected', tone: allowed ? 'green' : 'rose' });

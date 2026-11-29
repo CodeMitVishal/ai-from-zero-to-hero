@@ -80,7 +80,7 @@ export default {
     {
       h: 'How the database finds the matches',
       p: [
-        'Comparing every pair would cost rows-in-A times rows-in-B. Engines avoid that. A hash join builds a hash table of one side\'s keys and probes it with each row of the other. A merge join sorts both sides by key and walks them together. A nested-loop join looks each row up in an index. The query planner picks one from table sizes and available indexes; the result is the same.',
+        'Comparing every pair would cost rows-in-A times rows-in-B. Engines avoid that. A hash join builds a hash table of one side\'s keys and probes it with each row of the other. A merge join sorts both sides by key and walks them together. A nested-loop join takes each row of one side and scans the other for matches, or looks them up in an index. The query planner picks one from table sizes and available indexes; the result is the same.',
         'NULL means unknown, and unknown is never equal to anything, including another NULL. So a row whose key is NULL matches nothing in a join.',
       ],
     },

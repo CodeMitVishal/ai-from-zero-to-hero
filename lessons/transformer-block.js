@@ -57,7 +57,7 @@ export default {
       h: 'Where the normalisation goes',
       p: [
         'Layer normalisation rescales each token\'s vector to mean 0 and standard deviation 1, then applies a learned gain and bias. It keeps the numbers flowing through a deep stack in a stable range.',
-        'The 2017 Transformer normalised after each addition (post-norm). GPT-2 and nearly every model since normalise the input of each sub-layer instead (pre-norm) and add one final norm after the last block. In pre-norm the stream itself is never normalised inside the stack, so the skip path stays a plain sum and deep models train more stably.',
+        'The 2017 Transformer normalised after each addition (post-norm). GPT-2 and nearly every large language model since normalise the input of each sub-layer instead (pre-norm) and add one final norm after the last block. In pre-norm the stream itself is never normalised inside the stack, so the skip path stays a plain sum and deep models train more stably.',
       ],
       formula: 'post-norm:  x ← Norm( x + Sublayer(x) )        pre-norm:  x ← x + Sublayer( Norm(x) )',
     },

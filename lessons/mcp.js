@@ -4,12 +4,13 @@ const APPS = ['Chat app', 'IDE assistant', 'Support bot', 'CLI agent', 'Voice ag
 const TOOLS = ['Files', 'Git', 'Database', 'Tickets', 'Calendar', 'Web search'];
 const ROWS = 42 * 30; // the number the example query returns
 
-// JSON-RPC messages, simplified: real requests also carry metadata such as the protocol version.
+// JSON-RPC messages, simplified. The per-request _meta (protocol version, client capabilities) is shown once,
+// on tools/list; every real request carries it, and real results also carry fields such as resultType.
 const WIRE = {
   list: [
-    '→ {"jsonrpc":"2.0","id":1,"method":"tools/list"}',
-    '← {"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"run_query",',
-    '      "description":"Run a read-only SQL query",',
+    '→ {"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{',
+    '      "io.modelcontextprotocol/protocolVersion":"2026-07-28","…/clientCapabilities":{}}}}',
+    '← {"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"run_query","description":"Run a read-only SQL query",',
     '      "inputSchema":{"type":"object","properties":{"sql":{"type":"string"}}}}]}}',
   ],
   call: [
@@ -50,7 +51,7 @@ export default {
       h: 'Host, client, server',
       p: [
         'The host is the AI application the user runs, for example a chat app or a coding assistant. It contains the model loop. For every server it connects to, the host creates one MCP client, which holds that connection. A server is a separate program that exposes capabilities of one system.',
-        'Messages are JSON-RPC 2.0: a request names a method and carries parameters; a response carries a result or an error with the same id. They travel over one of two transports: stdio, where the host starts the server as a local subprocess and they talk over its standard input and output, or Streamable HTTP for remote servers, with OAuth-based authorisation.',
+        'Messages are JSON-RPC 2.0: a request names a method and carries parameters; a response carries a result or an error with the same id. They travel over one of two standard transports: stdio, where the host starts the server as a local subprocess and they talk over its standard input and output, or Streamable HTTP for remote servers, with optional OAuth-based authorisation.',
       ],
     },
     {
@@ -102,7 +103,7 @@ export default {
 
   sources: [
     { title: 'Model Context Protocol: Architecture overview', url: 'https://modelcontextprotocol.io/docs/learn/architecture' },
-    { title: 'Model Context Protocol: specification and schema (repository)', url: 'https://github.com/modelcontextprotocol/modelcontextprotocol' },
+    { title: 'Model Context Protocol: Specification, revision 2026-07-28', url: 'https://modelcontextprotocol.io/specification/2026-07-28' },
     { title: 'Anthropic: Introducing the Model Context Protocol (2024)', url: 'https://www.anthropic.com/news/model-context-protocol' },
     { title: 'JSON-RPC 2.0 Specification', url: 'https://www.jsonrpc.org/specification' },
     { title: 'MCP reference servers', url: 'https://github.com/modelcontextprotocol/servers' },
@@ -168,7 +169,7 @@ export default {
       [...conn, ...inner].forEach((a) => a.set({ opacity: 1, progress: 1 }));
     });
 
-    s.step('Two transports', 'A local server is started by the host as a subprocess and they talk over its standard input and output: stdio. A remote server is reached over Streamable HTTP, with OAuth-based authorisation. The messages are the same.', () => {
+    s.step('Two transports', 'A local server is started by the host as a subprocess and they talk over its standard input and output: stdio. A remote server is reached over Streamable HTTP, with optional OAuth-based authorisation. The messages are the same.', () => {
       conn[0].set({ label: 'stdio' });
       conn[1].set({ label: 'Streamable HTTP' });
       server[0].set({ sub: 'local subprocess' });
@@ -181,7 +182,7 @@ export default {
       prim.forEach((p) => p.pulse());
     });
 
-    s.step('Discover the tools', 'The client asks the server what it offers with a tools/list request. The answer describes each tool: a name, a description written for the model, and a JSON Schema for its arguments.', () => {
+    s.step('Discover the tools', 'The client asks the server what it offers with a tools/list request. The answer describes each tool: a name, a description written for the model, and a JSON Schema for its arguments. Every request carries _meta like this; the later panels leave it out.', () => {
       hint.hide();
       wire.show();
       flow(1, true);

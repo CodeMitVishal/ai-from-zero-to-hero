@@ -1,4 +1,5 @@
-// manifest.mjs — write assets/js/ready.js: the ids of lessons that exist and build without throwing.
+// manifest.mjs — write assets/js/ready.js: the ids of lessons that exist, build without throwing,
+// and are not marked `draft: true` (a draft stays in the repo but is not published).
 import { readdirSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -13,6 +14,7 @@ for (const l of ALL) {
   try {
     const lesson = (await import(pathToFileURL(resolve(root, 'lessons', `${l.id}.js`)).href)).default;
     createScene(lesson.build, {});
+    if (lesson.draft) { console.warn(`draft, not published: ${l.id}`); continue; }
     ready.push(l.id);
   } catch (e) { console.warn(`skipped ${l.id}: ${e.message}`); }
 }

@@ -112,7 +112,7 @@ export default {
     { title: 'James, Witten, Hastie, Tibshirani, "An Introduction to Statistical Learning", ch. 8: Tree-based methods', url: 'https://www.statlearning.com/' },
     { title: 'scikit-learn user guide: Decision trees', url: 'https://scikit-learn.org/stable/modules/tree.html' },
     { title: 'Google Machine Learning: Decision forests course', url: 'https://developers.google.com/machine-learning/decision-forests' },
-    { title: 'DeepLearning.AI Machine Learning Specialization (decision trees)', url: 'https://www.deeplearning.ai/courses/machine-learning-specialization/' },
+    { title: 'DeepLearning.AI Machine Learning Specialization (decision trees)', url: 'https://www.deeplearning.ai/specializations/machine-learning' },
   ],
 
   build(s) {

@@ -70,7 +70,7 @@ export default {
   tools: [
     { name: 'NVIDIA Triton Inference Server', kind: 'model server', note: 'Its dynamic batcher is configured per model with a maximum batch size and a maximum queue delay, and it runs models from several frameworks side by side.' },
     { name: 'Ray Serve', kind: 'framework', note: 'A Python decorator turns a function that takes a list into a batched endpoint, with a maximum batch size and a wait timeout. Replicas scale across a cluster.' },
-    { name: 'BentoML', kind: 'framework', note: 'Packages model and serving code into one deployable unit and offers adaptive batching that tunes the wait to keep latency within a target.' },
+    { name: 'BentoML', kind: 'framework', note: 'Packages model and serving code into one deployable unit and offers adaptive batching, which keeps adjusting batch size and wait window to the traffic within a maximum batch size and latency you set.' },
     { name: 'KServe', kind: 'Kubernetes platform', note: 'Describes a served model as a Kubernetes resource and handles replicas, autoscaling (including to zero) and traffic splitting between versions.' },
     { name: 'TorchServe · TensorFlow Serving', kind: 'model server', note: 'Framework-specific servers that load saved models, expose REST and gRPC endpoints, and batch requests using a batch size and a maximum delay. TorchServe was archived in 2025 and is no longer maintained.' },
     { name: 'FastAPI', kind: 'web framework', note: 'A general Python web framework. You load the model at start-up and write the endpoint yourself; simple and common, with no batching unless you build it.' },
@@ -114,6 +114,7 @@ export default {
     const dyn = simulate(maxBatch, wait);
     const b0 = dyn.batches[0];
     const sizes = [1, 2, 4, 8];
+    const moved = (a, b) => (a === b ? `stays at ${a} ms` : `went from ${a} to ${b} ms`);
 
     // ---- step 1: the two kinds of prediction
     const kinds = [
@@ -183,12 +184,12 @@ export default {
       tl.set(view(dyn, { mark: 0 }));
     });
 
-    s.step('Percentiles, not the mean', `Latency is reported as percentiles. The median (p50) went from ${solo.p50} to ${dyn.p50} ms and p95, which only one request in twenty exceeds, from ${solo.p95} to ${dyn.p95} ms. A mean would hide the tail that users notice.`, () => {
+    s.step('Percentiles, not the mean', `Latency is reported as percentiles. The median (p50) ${moved(solo.p50, dyn.p50)} and p95, which only one request in twenty exceeds, ${moved(solo.p95, dyn.p95)}. A mean would hide the tail that users notice.`, () => {
       tl.set(view(dyn));
       lat.show();
     });
 
-    s.step('Throughput and the trade-off', `The GPU was busy for ${dyn.busy} ms instead of ${solo.busy}, so it could sustain about ${Math.round(dyn.capacity)} requests per second against ${Math.round(solo.capacity)}. A longer wait fills batches further, but adds latency, and in light traffic buys nothing.`, () => {
+    s.step('Throughput and the trade-off', `${dyn.busy === solo.busy ? `The GPU was busy for ${solo.busy} ms either way, so capacity stays at about ${Math.round(solo.capacity)} requests per second.` : `The GPU was busy for ${dyn.busy} ms instead of ${solo.busy}, so it could sustain about ${Math.round(dyn.capacity)} requests per second against ${Math.round(solo.capacity)}.`} A longer wait fills batches further, but adds latency, and in light traffic buys nothing.`, () => {
       thr.show();
     });
 

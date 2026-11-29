@@ -45,7 +45,7 @@ export default {
     },
   ],
 
-  toolsNote: 'No library has a "neuron" you call one at a time. Frameworks compute a whole layer of neurons as one matrix multiplication.',
+  toolsNote: 'Production frameworks have no "neuron" you call one at a time. They compute a whole layer of neurons as one matrix multiplication.',
   tools: [
     { name: 'PyTorch nn.Linear', kind: 'framework', note: 'Linear(in, out) stores an out × in weight matrix and a bias vector and computes x·Wᵀ + b. Each row of W is one neuron. The activation is a separate call.' },
     { name: 'Keras Dense', kind: 'framework', note: 'Dense(units, activation=...) is the same weighted sum plus bias, with the activation folded into the layer.' },
@@ -177,7 +177,7 @@ export default {
       formula.set({ text: 'a = step( w₁·x₁ + w₂·x₂ + b )' });
     });
 
-    s.step('Try every input', `Two binary inputs give four cases. With b = ${f(b)} the outputs are ${a.join(', ')}; ${gate} wants ${want.join(', ')}. ${right === 4 ? 'All four match.' : `${4 - right} do not match (ringed).`}`, () => {
+    s.step('Try every input', `Two binary inputs give four cases. With b = ${f(b)} the outputs are ${a.join(', ')}; ${gate} wants ${want.join(', ')}. ${right === 4 ? 'All four match.' : `${4 - right} ${4 - right === 1 ? 'does' : 'do'} not match (ringed).`}`, () => {
       out.glow(false);
       compact();
       tbl.set({ opacity: 1, hl: wrongCells(want) });

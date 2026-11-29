@@ -47,7 +47,7 @@ export default {
     {
       h: 'Top-k and top-p cut the tail',
       p: [
-        'A vocabulary has tens of thousands of tokens, most of them wrong in any given context. Each has a tiny probability, but together they add up, and one bad draw can derail a sentence. Truncation removes that tail.',
+        'A vocabulary has tens to hundreds of thousands of tokens, most of them wrong in any given context. Each has a tiny probability, but together they add up, and one bad draw can derail a sentence. Truncation removes that tail.',
         'Top-k keeps the k most probable tokens. Top-p, also called nucleus sampling, sorts tokens by probability and keeps the smallest set whose probabilities sum to at least p. Top-k keeps a fixed number; top-p keeps few tokens when the model is confident and many when it is not. In both cases the survivors are rescaled to sum to 1.',
       ],
       formula: 'top-p: keep the smallest set V with  Σ_{i ∈ V} p_i ≥ p,  then renormalise',
@@ -131,7 +131,7 @@ export default {
 
     const bars = s.bars({ x: 262, y: 338, w: 470, h: 384, horizontal: true, labels: TOK, values: LOGITS, max: 4.5, digits: 1, labelW: 72, tone: 'violet', hlTone: 'amber', title: 'logit for each candidate token' });
     const RX = 748, RY = 338;
-    const note = s.text({ x: RX, y: RY, text: 'eight candidates shown\n\na real vocabulary has\ntens of thousands of tokens,\neach with its own logit', size: 21, tone: 'muted' });
+    const note = s.text({ x: RX, y: RY, text: 'eight candidates shown\n\na real vocabulary has\ntens to hundreds of thousands\nof tokens, each with its own logit', size: 21, tone: 'muted' });
 
     const top4 = [0, 1, 2, 3], t4 = ['amber', 'violet', 'teal', 'blue'];
     const plotT = s.plot({
@@ -187,7 +187,7 @@ export default {
 
     s.step(`Top-k: keep the ${K} best`, droppedK > 0
       ? `Top-k keeps the ${K} most probable token${K > 1 ? 's' : ''} and discards the rest, however close they were. The ${droppedK} dropped token${droppedK > 1 ? 's' : ''} held ${pct(massK)} of the probability; the survivors are rescaled to sum to 1.`
-      : `Top-k keeps the ${K} most probable tokens. With only eight candidates on screen and k = ${K}, nothing is removed. In a real vocabulary of tens of thousands, k cuts off almost everything.`, () => {
+      : `Top-k keeps the ${K} most probable tokens. With only eight candidates on screen and k = ${K}, nothing is removed. In a real vocabulary of tens to hundreds of thousands, k cuts off almost everything.`, () => {
       glow(2, 4);
       plotT.hide();
       plotC.set({ opacity: 1, lines: [{ x1: K + 0.5, y1: 0, x2: K + 0.5, y2: 1.05, tone: 'rose', width: 2.5, dashed: true, opacity: 1 }, { x1: 0, y1: topP, x2: 8, y2: topP, tone: 'rose', width: 2.5, dashed: true, opacity: 0 }] });

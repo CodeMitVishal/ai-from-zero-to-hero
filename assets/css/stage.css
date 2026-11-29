@@ -13,7 +13,7 @@
   display: block;
   width: 100%;
   height: auto;
-  font-family: var(--font-ui);
+  font-family: var(--font-stage, var(--font-ui));
   --tone: var(--c-ink);
   user-select: none;
 }

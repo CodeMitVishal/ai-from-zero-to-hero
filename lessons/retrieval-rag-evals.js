@@ -48,6 +48,7 @@ export default {
       p: [
         'Recall and precision ignore order inside the top k. Two rank-aware metrics fix that. The reciprocal rank is 1 divided by the position of the first relevant result; its mean over many queries is MRR.',
         'nDCG gives every relevant result a gain that shrinks with its position, 1 ÷ log₂(rank + 1), and adds them up (DCG). Dividing by the DCG of a perfect ordering gives a value between 0 and 1 that can be compared across queries. With graded labels the 1 is replaced by the relevance grade.',
+        'That is the variant shown here and the one most tools compute: linear gain with a log₂(rank + 1) discount. The original 2002 definition divides by log₂(rank) and leaves the first ranks undiscounted, and another common variant uses a gain of 2^grade − 1. With pass or fail labels both gain choices give the same number.',
       ],
       formula: 'DCG@k = Σᵢ relᵢ ÷ log₂(i + 1)          nDCG@k = DCG@k ÷ ideal DCG@k',
     },
@@ -93,7 +94,8 @@ export default {
 
   sources: [
     { title: 'Es et al., "RAGAS: Automated Evaluation of Retrieval Augmented Generation" (2023)', url: 'https://arxiv.org/abs/2309.15217' },
-    { title: 'Manning, Raghavan, Schütze, "Introduction to Information Retrieval", ch. 8: Evaluation in information retrieval', url: 'https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-in-information-retrieval-1.html' },
+    { title: 'Järvelin & Kekäläinen, "Cumulated gain-based evaluation of IR techniques" (2002)', url: 'https://doi.org/10.1145/582415.582418' },
+    { title: 'Manning, Raghavan, Schütze, "Introduction to Information Retrieval" (2008), ch. 8: Evaluation in information retrieval', url: 'https://www.cambridge.org/highereducation/books/introduction-to-information-retrieval/669D108D20F556C5C30957D63B5AB65C' },
     { title: 'Thakur et al., "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models" (2021)', url: 'https://arxiv.org/abs/2104.08663' },
     { title: 'Anthropic: Contextual Retrieval (reports retrieval failure rate at top 20)', url: 'https://www.anthropic.com/news/contextual-retrieval' },
   ],
@@ -139,7 +141,7 @@ export default {
     const metric = (y, title, tone) => s.bars({ x: RX, y, w: 560, h: 58, horizontal: true, labelW: 6, labels: [''], values: [0], max: 1, tone, title, opacity: 0 });
     const bRecall = metric(104, `recall@${k} · how much of the relevant text was found`, 'blue');
     const bPrec = metric(174, `precision@${k} · how much of the context is relevant`, 'blue');
-    const bRR = metric(244, 'reciprocal rank · how high the first relevant chunk sits', 'violet');
+    const bRR = metric(244, 'reciprocal rank · first relevant chunk, over the full ranking', 'violet');
     const bNdcg = metric(314, `nDCG@${k} · relevant chunks, weighted by position`, 'violet');
     const bFaith = metric(376, 'faithfulness · claims supported by the retrieved context', 'teal');
     const calc = s.text({ x: RX, y: 430, text: '', size: 19, mono: true, tone: 'ink', opacity: 0 });
@@ -176,7 +178,7 @@ export default {
       calc.set({ text: `precision@${k} = ${relIn} / ${k} = ${f2(precision)}` });
     });
 
-    s.step('Reciprocal rank', `The first relevant chunk sits at rank ${first}, so the reciprocal rank is 1 ÷ ${first} = ${f2(rr)}. Averaged over many queries this becomes MRR: how far down the list the first useful hit usually is.`, () => {
+    s.step('Reciprocal rank', `Over the full ranking, not only the top ${k}, the first relevant chunk sits at rank ${first}, so the reciprocal rank is 1 ÷ ${first} = ${f2(rr)}. Averaged over many queries this becomes MRR: how far down the list the first useful hit usually is.`, () => {
       bRR.set({ opacity: 1, values: [rr] });
       chunks[first - 1].glow();
       calc.set({ text: `reciprocal rank = 1 / ${first} = ${f2(rr)}` });

@@ -203,7 +203,7 @@ export default {
       code.set({ hl: [0, 1] });
     });
 
-    s.step('The average is preserved', `Over 1000 random masks the rescaled sum averages ${f(avg)}, against ${f(total, 1)} with no dropout. The next layer sees noisier inputs during training, but not systematically larger or smaller ones.`, () => {
+    s.step('The average is preserved', `Over 1000 random masks the rescaled sum averages ${f(avg)}, against ${f(total, 1)} with no dropout. ${p === 0 ? 'With p = 0 no unit is ever dropped, so there is no noise at all.' : 'The next layer sees noisier inputs during training, but not systematically larger or smaller ones.'}`, () => {
       bars.set({ values: [total, masked, scaled, avg], hl: 3 });
     });
 

@@ -95,6 +95,7 @@ export default {
     const pE = sens * prev + fpr * (1 - prev);
     const post = bayes(prev);
     const post2 = bayes(post);
+    const other = Math.round(prev * 100) === 30 ? 0.01 : 0.3; // a second base rate to compare with in step 9
 
     // people are laid out in reading order: true positives, missed cases, false positives, everyone else
     const cellValue = (i, stage) => {
@@ -163,7 +164,7 @@ export default {
       cmp.show();
     });
 
-    s.step('The base rate drives it', `Hold the test fixed and vary only how common the condition is. At a base rate of ${pc(prev, 0)} a positive means ${pc(post)}; at 30% the same test gives ${pc(bayes(0.3))}. Move the base-rate slider to travel along the curve.`, () => {
+    s.step('The base rate drives it', `Hold the test fixed and vary only how common the condition is. At a base rate of ${pc(prev, 0)} a positive means ${pc(post)}; at ${pc(other, 0)} the same test gives ${pc(bayes(other))}. Move the base-rate slider to travel along the curve.`, () => {
       cmp.hide();
       curve.show();
     });

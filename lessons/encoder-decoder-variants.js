@@ -28,14 +28,14 @@ export default {
       h: 'Encoder-only: read everything, predict the blanks',
       p: [
         'An encoder uses no mask between tokens: every position attends to every other, left and right. It is pretrained by masked language modelling. In BERT, 15% of the tokens are selected; of those, 80% are replaced by a [MASK] token, 10% by a random token and 10% are left unchanged, and the model must recover the originals.',
-        'The output is one contextual vector per input token. A small head on top turns those vectors into a class label, a tag per token, a single embedding for the passage, or a relevance score. An encoder cannot generate text by itself.',
+        'The output is one contextual vector per input token. A small head on top turns those vectors into a class label, a tag per token, a single embedding for the passage, or a relevance score. It has no next-token output, so it is not used to write text.',
       ],
     },
     {
       h: 'Decoder-only: see the past, predict the next token',
       p: [
         'A decoder applies a causal mask: position i may attend to positions 1 to i and nothing later. It is pretrained on next-token prediction at every position in parallel. Because of the mask, no position can see the token it is being asked to predict.',
-        'The output at the last position is a probability distribution over the next token. Sampling a token, appending it and running again produces text. Chat LLMs are decoder-only: the prompt and the answer are one continuous sequence.',
+        'The output at the last position is a probability distribution over the next token. Sampling a token, appending it and running again produces text. Nearly all chat LLMs are decoder-only: the prompt and the answer are one continuous sequence.',
       ],
       formula: 'encoder:  mask[i][j] = 1 for all i, j        decoder:  mask[i][j] = 1 only if j ≤ i',
     },
@@ -66,13 +66,13 @@ export default {
   pitfalls: [
     'An embedding model is not the chat model with a different setting. It is usually a separate encoder, or a decoder adapted with pooling, trained for a different objective.',
     'The names are confusing: a "decoder-only" model still reads its prompt. It reads and writes with the same causal stack.',
-    'An encoder cannot see more than its fixed maximum input and cannot generate. Asking BERT to write a sentence is a category error, not a prompt problem.',
+    'An encoder cannot see more than its fixed maximum input and is not built to generate. Asking BERT to write a sentence is a category error, not a prompt problem.',
     'Bidirectional attention is why encoders are strong at understanding tasks for their size: every token sees its full context. A causal model sees only the left side at each position.',
   ],
 
   takeaways: [
     'Encoder-only: full attention, masked-token pretraining, outputs one vector per token. Used for classification, embeddings and reranking.',
-    'Decoder-only: causal mask, next-token pretraining, outputs the next-token distribution. Used for generation; chat LLMs are this.',
+    'Decoder-only: causal mask, next-token pretraining, outputs the next-token distribution. Used for generation; nearly all chat LLMs are this.',
     'Encoder-decoder: a full-attention encoder plus a causal decoder joined by cross-attention. Used when one sequence is turned into another.',
     'The attention mask and the training objective, not the block, are what differ.',
   ],
@@ -152,7 +152,7 @@ export default {
       p1.show();
     });
 
-    s.step('Out: one vector per token', 'The result is one context-aware vector per token, and no way to write text. A small head uses those vectors: a classifier, a pooling step that makes one embedding for the passage, or a relevance score in a reranker.', () => {
+    s.step('Out: one vector per token', 'The result is one context-aware vector per token, with no next-token output for writing text. A small head uses those vectors: a classifier, a pooling step that makes one embedding for the passage, or a relevance score in a reranker.', () => {
       o1.show().pulse();
     });
 
@@ -187,7 +187,7 @@ export default {
       cross.set({ hlRow: -1 });
     });
 
-    s.step('Pick by the job', 'Need vectors for search or classification: an encoder. Need text written: a decoder, which is what every chat LLM is. Need one sequence turned into another, such as speech into text: an encoder-decoder.', () => {
+    s.step('Pick by the job', 'Need vectors for search or classification: an encoder. Need text written: a decoder, which is what nearly every chat LLM is. Need one sequence turned into another, such as speech into text: an encoder-decoder.', () => {
       m1.set({ hlRow: -1 });
       m2.set({ hlRow: -1 });
       mlm[fi].glow(false);

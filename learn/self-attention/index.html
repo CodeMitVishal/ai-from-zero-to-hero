@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Self-attention Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="Every token asks a question of every other token, and rebuilds itself from the answers. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/self-attention/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/self-attention.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Self-attention","headline":"Self-attention explained visually, step by step","description":"Every token asks a question of every other token, and rebuilds itself from the answers.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/self-attention/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Self-attention","about":"Transformers & LLM internals","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://arxiv.org/abs/1706.03762","https://jalammar.github.io/illustrated-transformer/","https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html","https://arxiv.org/abs/2205.14135"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Self-attention","headline":"Self-attention explained visually, step by step","description":"Every token asks a question of every other token, and rebuilds itself from the answers.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/self-attention/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Self-attention","about":"Transformers & LLM internals","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://arxiv.org/abs/1706.03762","https://jalammar.github.io/illustrated-transformer/","https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html","https://arxiv.org/abs/2205.14135"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Transformers & LLM internals","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Self-attention","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/self-attention/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,20 +55,20 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">05 Transformers &amp; LLM internals</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">06 Transformers &amp; LLM internals</a></p>
       <h1>Self-attention</h1>
       <p>Every token asks a question of every other token, and rebuilds itself from the answers.</p>
-      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
+      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>, <a href="../../path/ai-security/">AI Security Engineer Roadmap</a>.</p>
       <h2>How self-attention works, step by step</h2>
       <ol><li><strong>Four tokens, four vectors.</strong> Each token enters as its own vector. On its own, “it” carries no information about the rest of the sentence.</li><li><strong>Make a query.</strong> “it” is projected by a learned matrix into a query vector: a description of what it is looking for. The numbers in this lesson are hand-picked so the arithmetic is easy to follow.</li><li><strong>Everyone offers a key.</strong> Every token, including the one asking, is projected by a second matrix into a key: a description of what it contains.</li><li><strong>Score every pair.</strong> Take the dot product of the query with each key. For “cat”: 1.8×1.6 + 0.2×0.4 = 2.96. A bigger number is a better match.</li><li><strong>Scale by √d.</strong> Divide each score by √d_k = √2 ≈ 1.41. With hundreds of dimensions, raw dot products get large and would saturate the softmax.</li><li><strong>Softmax into weights.</strong> Softmax makes the scores positive and sum to 1. “it” now puts 62% of its attention on “cat”.</li><li><strong>Blend the values.</strong> Each token also has a value vector: what it passes on. Multiply every value by its weight and add them up. The result is the new vector for “it”.</li><li><strong>Now do it for every token at once.</strong> Stack all the queries into a matrix and one matrix multiplication gives every token's weights together. Each row sums to 1.</li><li><strong>Read the pattern.</strong> Bright cells show where information flows. This grid is n × n, which is why attention cost grows with the square of the sequence length.</li><li><strong>Causal mask.</strong> A model that predicts the next token must not look ahead. Scores above the diagonal are set to −∞ before softmax, so those weights become exactly 0 and each row still sums to 1.</li><li><strong>Same shape out as in.</strong> Four vectors went in and four come out, each now mixed with context. That is why attention layers can be stacked dozens of times.</li></ol>
       <h2>Under the hood</h2>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://arxiv.org/abs/1706.03762" rel="noopener">Vaswani et al., &quot;Attention Is All You Need&quot; (2017)</a></li><li><a href="https://jalammar.github.io/illustrated-transformer/" rel="noopener">Jay Alammar, &quot;The Illustrated Transformer&quot;</a></li><li><a href="https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html" rel="noopener">PyTorch docs: scaled_dot_product_attention</a></li><li><a href="https://arxiv.org/abs/2205.14135" rel="noopener">Dao et al., &quot;FlashAttention&quot; (2022)</a></li></ul>
       <p>Previous: <a href="../../learn/token-positional-embeddings/">Token &amp; positional embeddings</a>. Next: <a href="../../learn/multi-head-attention/">Multi-head attention</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

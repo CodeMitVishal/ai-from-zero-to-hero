@@ -61,7 +61,7 @@ export default {
     {
       h: 'word2vec: learn from neighbours',
       p: [
-        'word2vec (2013) trains the table with a simple self-supervised task. Slide a window over text. For each centre word and each word near it, form a (centre, context) pair. The skip-gram model scores a pair with the dot product of the centre word\'s vector v and the context word\'s vector u, and turns the score into a probability with a sigmoid.',
+        'word2vec (2013) trains the table with a simple self-supervised task. Slide a window over text. For each centre word and each word near it, form a (centre, context) pair. Skip-gram with negative sampling scores a pair with the dot product of the centre word\'s vector v and the context word\'s vector u, and turns the score into a probability with a sigmoid.',
         'Training raises that probability for real pairs. To stop every vector collapsing to the same point, it also draws a few random words as "negative samples" and lowers the probability for those. Each update nudges the centre vector towards the vectors of words it appears with and away from words it does not.',
       ],
       formula: 'maximise   log σ(u_context · v_centre)  +  Σ_negatives  log σ(−u_neg · v_centre)',
@@ -135,6 +135,9 @@ export default {
     const simsOf = (tab) => WORDS.map((w, i) => ({ w, s: u.cosine(tab[wi], tab[i]) })).filter((r) => r.w !== word).sort((a, b) => b.s - a.s);
     const sims0 = simsOf(E0), sims = simsOf(E);
     const { pos, neg } = firsts;
+    // the word that occurs in exactly the same contexts as the selected one
+    const ctxOf = (w) => SENTENCES.filter((p) => p.includes(w)).map((p) => p.find((x) => x !== w)).sort().join();
+    const mate = WORDS.find((w) => w !== word && ctxOf(w) === ctxOf(word));
     // analogy on the hand-placed vectors
     const target = HAND.king.map((x, k) => x - HAND.man[k] + HAND.woman[k]);
     const cands = Object.keys(HAND).filter((w) => !['king', 'man', 'woman'].includes(w)).map((w) => ({ w, s: u.cosine(target, HAND[w]) })).sort((a, b) => b.s - a.s);
@@ -219,7 +222,7 @@ export default {
       info.set({ title: `after ${epoch} epochs`, lines: [`${PAIRS.length} pairs, ${NEG} negatives each`, `cos(cat, dog) = ${f(cosAt(E, 'cat', 'dog'))}`, `cos(cat, car) = ${f(cosAt(E, 'cat', 'car'))}`, `cos(car, bus) = ${f(cosAt(E, 'car', 'bus'))}`] });
     });
 
-    s.step('Same contexts, same place', `Words that appear with the same neighbours receive the same pushes, so they drift together. After ${epoch} epochs the word nearest to “${word}” by cosine similarity is “${sims[0].w}” (${f(sims[0].s)}).${epoch === 0 ? ' Nothing is trained yet, so that is chance.' : ' Distance now reflects usage.'}`, () => {
+    s.step('Same contexts, same place', `Words that appear with the same neighbours receive the same pushes, so they drift together. After ${epoch} epochs the word nearest to “${word}” by cosine similarity is “${sims[0].w}” (${f(sims[0].s)}).${epoch === 0 ? ' Nothing is trained yet, so that is chance.' : sims[0].w === mate ? ' Distance now reflects usage.' : ` Too early: “${mate}”, used the same way, is not nearest yet.`}`, () => {
       bars.pulse();
       table.set({ hlRow: wi });
       space.set({ title: 'words used alike sit together' });

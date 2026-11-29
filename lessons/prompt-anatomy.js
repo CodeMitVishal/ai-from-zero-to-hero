@@ -72,7 +72,7 @@ export default {
     {
       h: 'Stateless by design',
       p: [
-        'The model keeps nothing between requests. A conversation feels continuous only because the application sends the whole history again on every turn, so the input grows with each exchange and so does its cost.',
+        'The model keeps nothing between requests. A conversation feels continuous only because the whole history is fed to the model again on every turn, sent by the application or kept and replayed by an API that stores it for you, so the input grows with each exchange and so does its cost.',
         'Because instructions and data end up in the same token stream, text inside a user message or a retrieved document can try to countermand the system prompt. This is prompt injection, and no template prevents it. Controls that matter must live in code outside the model.',
       ],
     },
@@ -80,8 +80,8 @@ export default {
 
   toolsNote: 'APIs take the message list and apply the template for you. With open-weight models you apply it yourself, and using the wrong one quietly degrades the output.',
   tools: [
-    { name: 'Anthropic Messages API', kind: 'API', note: 'Takes a system parameter plus a list of user and assistant messages. The provider serialises them into the token format the model was trained on.' },
-    { name: 'OpenAI Responses · Chat Completions', kind: 'API', note: 'Take a list of messages with developer or system, user, assistant and tool roles, rendered server-side into the model\'s own turn format.' },
+    { name: 'Anthropic Messages API', kind: 'API', note: 'Takes a system parameter plus a list of user and assistant messages; newer models also accept a system message partway through the conversation. The provider serialises them into the token format the model was trained on.' },
+    { name: 'OpenAI Responses · Chat Completions', kind: 'API', note: 'Take a list of messages with developer or system, user and assistant roles, plus tool results (a tool role in Chat Completions, a function call output item in Responses), rendered server-side into the model\'s own turn format.' },
     { name: 'Hugging Face chat templates', kind: 'library', note: 'tokenizer.apply_chat_template runs a Jinja template stored with the model to produce exactly the string shown in this lesson; add_generation_prompt=True appends the open assistant turn.' },
     { name: 'promptfoo', kind: 'testing', note: 'Runs a matrix of prompt variants against test inputs and assertions, so a prompt change is checked like a code change.' },
     { name: 'DSPy', kind: 'framework', note: 'Treats instructions and few-shot examples as parameters and searches for the combination that scores best on a metric you define.' },
@@ -95,7 +95,7 @@ export default {
   },
 
   pitfalls: [
-    'Believing the model remembers. It is stateless; if the application does not re-send something, the model has never seen it.',
+    'Believing the model remembers. It is stateless; whatever is not sent again with the request, by your application or by an API that stores the history for you, the model has never seen.',
     'Treating the system prompt as a security boundary. It is strong guidance that crafted input can override. Enforce permissions in code.',
     'Few-shot examples that all share an accidental pattern, such as the same label or length. The model copies patterns you did not intend as readily as those you did.',
     'Hand-writing a template for an open model. A missing special token or newline changes the token sequence from what the model was trained on. Use the template shipped with the model.',
@@ -114,7 +114,7 @@ export default {
     { title: 'Hugging Face Agents Course: messages and special tokens', url: 'https://huggingface.co/learn/agents-course/unit1/messages-and-special-tokens' },
     { title: 'Anthropic documentation: Prompting best practices', url: 'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices' },
     { title: 'Wei et al., "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models" (2022)', url: 'https://arxiv.org/abs/2201.11903' },
-    { title: 'roadmap.sh: Prompt Engineering roadmap', url: 'https://roadmap.sh/prompt-engineering' },
+    { title: 'roadmap.sh: Prompt & Context Engineering roadmap', url: 'https://roadmap.sh/prompt-engineering' },
   ],
 
   build(s) {

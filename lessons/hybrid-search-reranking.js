@@ -62,7 +62,7 @@ export default {
       h: 'BM25: keyword scoring',
       p: [
         'BM25 scores a document by adding up a contribution for each query term it contains. Three ideas shape that contribution. Rare terms count more: inverse document frequency (idf) is high for a term found in few documents. Repetition saturates: the tenth occurrence adds much less than the first, controlled by k1. Long documents are discounted: a match in a short document means more, controlled by b.',
-        'It needs no model and no training, only an inverted index from each term to the documents that contain it.',
+        'It needs no model and no training, only an inverted index from each term to the documents that contain it. The idf in this lesson is the Lucene form, ln(1 + (N − df + 0.5) / (df + 0.5)), which Elasticsearch and OpenSearch use and which is never negative; N is the number of documents and df the number that contain the term.',
       ],
       formula: 'BM25(q, d) = Σ_t idf(t) · tf · (k1 + 1) / ( tf + k1 · (1 − b + b · |d| / avgdl) )',
     },
@@ -116,6 +116,7 @@ export default {
   sources: [
     { title: 'Anthropic: Introducing Contextual Retrieval (2024)', url: 'https://www.anthropic.com/news/contextual-retrieval' },
     { title: 'Cormack, Clarke & Büttcher, "Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods" (SIGIR 2009)', url: 'https://dl.acm.org/doi/10.1145/1571941.1572114' },
+    { title: 'Robertson & Zaragoza, "The Probabilistic Relevance Framework: BM25 and Beyond" (2009)', url: 'https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf' },
     { title: 'Nogueira & Cho, "Passage Re-ranking with BERT" (2019)', url: 'https://arxiv.org/abs/1901.04085' },
     { title: 'roadmap.sh: AI Engineer roadmap (Retrieval process)', url: 'https://roadmap.sh/ai-engineer' },
   ],

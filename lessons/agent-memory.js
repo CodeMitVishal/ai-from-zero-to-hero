@@ -187,7 +187,7 @@ export default {
       sim.set({ opacity: 1, values: scores, hl: best });
     });
 
-    s.step(`Insert the top ${k}`, `The ${k === 1 ? 'best match is' : `${k} best matches are`} pasted into the prompt as plain text. ${scores[lastIn] < 0.3 ? `The last one scores only ${scores[lastIn].toFixed(2)} and has nothing to do with the question: recalling more is not always better.` : 'To the model they are just more context; it cannot tell that they came from a database.'}`, () => {
+    s.step(`Insert the top ${k}`, `The ${k === 1 ? 'best match is' : `${k} best matches are`} pasted into the prompt as plain text. ${scores[lastIn] < 0.3 ? `The last one scores only ${scores[lastIn].toFixed(2)} and has nothing to do with the question: recalling more is not always better.` : k === 1 ? 'To the model it is just more context; it cannot tell that it came from a database.' : 'To the model they are just more context; it cannot tell that they came from a database.'}`, () => {
       sim.set({ hl: top });
       top.forEach((idx, slot) => {
         const m = SEARCHABLE[idx];

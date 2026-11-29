@@ -55,8 +55,8 @@ export default {
     { name: 'scikit-learn RobustScaler', kind: 'transformer', note: 'fit stores the median and the 25th and 75th percentiles; transform computes (x − median) / IQR.' },
     { name: 'scikit-learn Pipeline', kind: 'composition', note: 'Chains the scaler and the model so that fit learns the statistics from training rows only, including inside every cross-validation fold.' },
     { name: 'Keras Normalization layer', kind: 'layer', note: 'adapt() computes mean and variance from a dataset; the layer then standardises inputs inside the model, so the statistics ship with it.' },
-    { name: 'Spark MLlib scalers', kind: 'distributed', note: 'StandardScaler and MinMaxScaler compute the same statistics in one pass over a distributed table.' },
-    { name: 'Feast · Tecton', kind: 'feature store', note: 'Serve the same feature transformation to training jobs and to the live service, so both see identically scaled values.' },
+    { name: 'Spark MLlib scalers', kind: 'distributed', note: 'StandardScaler and MinMaxScaler compute the same kind of statistics in one pass over a distributed table. By default its StandardScaler divides by the n − 1 standard deviation and does not subtract the mean unless withMean is set.' },
+    { name: 'Feast · Databricks Feature Store', kind: 'feature store', note: 'Serve the same feature transformation to training jobs and to the live service, so both see identically scaled values.' },
   ],
 
   pipeline: {

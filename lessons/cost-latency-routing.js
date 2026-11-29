@@ -175,7 +175,7 @@ export default {
       tokBars.set({ hl: [0] });
     });
 
-    s.step('Latency has two parts', `The wait for the first token, then generation. At an example ${LARGE.tps} tokens per second, ${out} output tokens take ${gen.toFixed(1)} s after a ${LARGE.ttft} s wait: ${(LARGE.ttft + gen).toFixed(1)} s in all. Output length drives the wait and much of the bill.`, () => {
+    s.step('Latency has two parts', `The wait for the first token, then generation. At an example ${LARGE.tps} tokens per second, ${out} output tokens take ${gen.toFixed(1)} s after a ${LARGE.ttft} s wait: ${(LARGE.ttft + gen).toFixed(1)} s in all. Output length drives the wait.`, () => {
       tokBars.set({ hl: [3], y: 176, h: 232 });
       costBars.set({ y: 176, h: 232 });
       f1.moveTo(500, 326);

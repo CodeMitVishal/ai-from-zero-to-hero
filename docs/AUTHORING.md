@@ -5,6 +5,9 @@ Read `lessons/self-attention.js` (matrices, bars, a select control), `lessons/gr
 (plots, code panel, sliders, a loop of steps) and `lessons/rag-pipeline.js` (boxes, arrows, frames,
 a pipeline) before writing one. They are the reference for tone, depth and layout.
 
+This guide is the detailed half of `specs/content.md`, which lists the rules every lesson must meet and the
+independent review each one gets before it ships.
+
 ## What a lesson is for
 
 Each lesson teaches **the underlying mechanism** of one concept, then names the tools that implement it.
@@ -139,6 +142,8 @@ none needs a reason.
 
 - Plain, direct, British spelling (tokenise, normalise, optimiser). No hype, no filler, no rhetorical
   questions. No em dashes; use commas, colons or full stops.
+- Write for every age and background. Short sentences. Define a term the first time it appears. A reader
+  with no technical training should be able to follow the captions on their own.
 - Explain the mechanism before naming any tool. Never say "use X" without saying what X does.
 - Every factual claim must be one you can stand behind. Read your concept's entry in
   `docs/curriculum-research.md`, including its "Watch out" line, and follow it. Prefer the original paper
@@ -161,6 +166,14 @@ The screenshot tool needs the dev server running (`python -m http.server 8123` f
 **Look at the image.** The checker catches off-stage elements and overflowing labels; only your eyes catch
 an ugly layout, a crossing arrow, or a step where nothing seems to happen.
 
+The viewer can change theme, text size and animation speed (the Display panel). You do not need to do
+anything for that: use tones, never hard-coded colours, and the diagram follows the theme. Text inside the
+diagram keeps one font and does not grow with the text-size setting, which is why 13 px is the minimum.
+
 To publish a new or changed lesson run `npm run build` (the manifest, then the static pages and sitemap) and
 `node tools/og.mjs <id>` for its social card. The lesson's page title for search comes from
 `assets/js/seo.js`; add an entry to `SEARCH_NAME` there if people search for the concept by an abbreviation.
+
+To keep a lesson in the repo without publishing it (for example while it waits for review), add
+`draft: true` to its default export. The manifest skips it, so it gets no page, no sitemap entry and is
+not counted anywhere on the site.

@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Loss functions Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="A loss turns &quot;how wrong was that prediction?&quot; into one number. Training is nothing but making that number smaller. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/loss-functions/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/loss-functions.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Loss functions","headline":"Loss functions explained visually, step by step","description":"A loss turns \"how wrong was that prediction?\" into one number. Training is nothing but making that number smaller.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/loss-functions/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Loss functions","about":"Deep learning","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html","https://pytorch.org/docs/stable/generated/torch.nn.HuberLoss.html","https://developers.google.com/machine-learning/crash-course/linear-regression/loss","https://www.deeplearningbook.org/","https://scikit-learn.org/stable/modules/generated/sklearn.metrics.log_loss.html"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Loss functions","headline":"Loss functions explained visually, step by step","description":"A loss turns \"how wrong was that prediction?\" into one number. Training is nothing but making that number smaller.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/loss-functions/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Loss functions","about":"Deep learning","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html","https://pytorch.org/docs/stable/generated/torch.nn.HuberLoss.html","https://developers.google.com/machine-learning/crash-course/linear-regression/loss","https://www.deeplearningbook.org/","https://scikit-learn.org/stable/modules/generated/sklearn.metrics.log_loss.html"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Deep learning","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Loss functions","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/loss-functions/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,22 +55,22 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">04 Deep learning</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">05 Deep learning</a></p>
       <h1>Loss functions</h1>
       <p>A loss turns &quot;how wrong was that prediction?&quot; into one number. Training is nothing but making that number smaller.</p>
-      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
+      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>, <a href="../../path/ai-security/">AI Security Engineer Roadmap</a>.</p>
       <h2>How loss functions works, step by step</h2>
-      <ol><li><strong>How wrong was that?.</strong> One example: the correct answer is 3 and the model predicted 5.0, so it is off by 2.0. A loss function turns that gap into one number that training will try to shrink.</li><li><strong>Squared error.</strong> Square the error: (2.0)² = 4.00. The curve is a bowl with its lowest point at the target. Averaged over all examples this is mean squared error, MSE.</li><li><strong>Absolute error.</strong> Or take the size of the error without squaring: |2.0| = 2.00. Every extra unit of error costs the same, so the curve is a V. The average is mean absolute error, MAE.</li><li><strong>Huber: a mix.</strong> Huber loss is quadratic while the error is within δ = 1 of the target and a straight line beyond it. Here it gives 1.50: smooth at the bottom like MSE, calm in the tails like MAE.</li><li><strong>Outliers and squaring.</strong> Put this example in a batch with three small errors (0.5, −1, 0.5). It supplies 73% of the squared total but 50% of the absolute total. Squaring lets the largest errors dominate training.</li><li><strong>Classification is different.</strong> A classifier outputs a logit per class and softmax turns them into probabilities: (0.67, 0.24, 0.09). The true class is cat. The loss should depend on how much probability landed there.</li><li><strong>Minus log of the right one.</strong> Cross-entropy loss is −ln of the probability given to the correct class: −ln 0.67 = 0.41. Probability 1 would cost 0. The other classes enter only through softmax.</li><li><strong>Confidently wrong costs most.</strong> The curve climbs steeply as p approaches 0. Probability 0.9 costs 0.11, 0.5 costs 0.69, 0.1 costs 2.30. A confident wrong answer is punished far more than an unsure one.</li><li><strong>Binary cross-entropy.</strong> With two classes one sigmoid output p is enough. If the label is 1 the loss is −ln p (solid); if it is 0 the loss is −ln(1 − p) (dashed). It is the same idea with the two cases written in one formula.</li><li><strong>A language model's loss.</strong> A language model classifies the next token at every position. Take −ln of the probability it gave each true next token and average: 0.67. Its exponential, 1.96, is the perplexity.</li><li><strong>Optimise the loss, report the metric.</strong> Regression uses MSE, MAE or Huber; classification and language modelling use cross-entropy. A loss must give a useful gradient. Accuracy and F1 do not, so they are for reporting, not for training.</li></ol>
+      <ol><li><strong>How wrong was that?.</strong> One example: the correct answer is 3 and the model predicted 5.0, so it is off by 2.0. A loss function turns that gap into one number that training will try to shrink.</li><li><strong>Squared error.</strong> Square the error: (2.0)² = 4.00. The curve is a bowl with its lowest point at the target. Averaged over all examples this is mean squared error, MSE.</li><li><strong>Absolute error.</strong> Or take the size of the error without squaring: |2.0| = 2.00. Every extra unit of error costs the same, so the curve is a V. The average is mean absolute error, MAE.</li><li><strong>Huber: a mix.</strong> Huber loss is quadratic while the error is within δ = 1 of the target and a straight line beyond it. Here it gives 1.50: smooth at the bottom like MSE, calm in the tails like MAE.</li><li><strong>Outliers and squaring.</strong> Put this example in a batch with three small errors (0.5, −1, 0.5). It supplies 73% of the squared total but 50% of the absolute total. Squaring lets the largest errors dominate training.</li><li><strong>Classification is different.</strong> A classifier outputs a logit per class and softmax turns them into probabilities: (0.67, 0.24, 0.09). The true class is cat. The loss should depend on how much probability landed there.</li><li><strong>Minus log of the right one.</strong> Cross-entropy loss is −ln of the probability given to the correct class: −ln 0.6652 = 0.41. Probability 1 would cost 0. The other classes enter only through softmax.</li><li><strong>Confidently wrong costs most.</strong> The curve climbs steeply as p approaches 0. Probability 0.9 costs 0.11, 0.5 costs 0.69, 0.1 costs 2.30. A confident wrong answer is punished far more than an unsure one.</li><li><strong>Binary cross-entropy.</strong> With two classes one sigmoid output p is enough. If the label is 1 the loss is −ln p (solid); if it is 0 the loss is −ln(1 − p) (dashed). It is the same idea with the two cases written in one formula.</li><li><strong>A language model's loss.</strong> A language model classifies the next token at every position. Take −ln of the probability it gave each true next token and average: 0.6726. Its exponential, 1.96, is the perplexity.</li><li><strong>Optimise the loss, report the metric.</strong> Regression uses MSE, MAE or Huber; classification and language modelling use cross-entropy. A loss must give a useful gradient. Accuracy and F1 do not, so they are for reporting, not for training.</li></ol>
       <h2>Under the hood</h2>
       <h3>One number to minimise</h3><p>A loss function takes the model's prediction and the correct answer and returns a single non-negative number: small when they agree, large when they do not. Averaged over a batch, it is the quantity gradient descent pushes down.</p><p>The choice of loss decides what &quot;wrong&quot; means. It must also be smooth enough to have a useful gradient, because the gradient of the loss is the only signal the weights ever receive.</p>
       <h3>Regression: MSE, MAE, Huber</h3><p>For a numeric target the error is e = ŷ − y. Mean squared error averages e². Squaring makes big errors count far more than small ones, and its gradient, 2e, shrinks smoothly as the prediction improves. Mean absolute error averages |e|; every unit of error costs the same, so one outlier cannot dominate, but its gradient has constant size.</p><p>Huber loss combines them: quadratic for small errors, linear for large ones, switching at a threshold δ.</p><pre>MSE = mean (ŷ − y)²      MAE = mean |ŷ − y|      Huber = ½e² if |e| ≤ δ, else δ(|e| − ½δ)</pre>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html" rel="noopener">PyTorch docs: CrossEntropyLoss</a></li><li><a href="https://pytorch.org/docs/stable/generated/torch.nn.HuberLoss.html" rel="noopener">PyTorch docs: HuberLoss</a></li><li><a href="https://developers.google.com/machine-learning/crash-course/linear-regression/loss" rel="noopener">Google ML Crash Course: Linear regression, loss</a></li><li><a href="https://www.deeplearningbook.org/" rel="noopener">Goodfellow, Bengio, Courville, &quot;Deep Learning&quot;, ch. 5.5 and 6.2</a></li><li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.log_loss.html" rel="noopener">scikit-learn docs: log_loss</a></li></ul>
       <p>Previous: <a href="../../learn/forward-pass-mlp/">The forward pass</a>. Next: <a href="../../learn/backpropagation/">Backpropagation</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

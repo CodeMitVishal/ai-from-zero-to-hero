@@ -44,7 +44,8 @@ export default {
       p: [
         'Storing state takes memory on the provider\'s side, so entries expire when they are not used for a while, and very short prompts may not be cached at all. Some providers charge a premium for the tokens written to the cache; others do not. Reading from the cache is billed at a fraction of the normal input price.',
         'The arithmetic for one request: cached tokens times the read rate, plus newly cached tokens times the write rate, plus the rest at the normal rate. With a stable prefix the write is paid once and every later request reads. With a prefix that keeps changing, every request writes and nothing is ever read.',
-        'The multipliers in this lesson are sliders, not quotes. Rates, lifetimes and minimum lengths differ by provider and model and change over time: check the current documentation.',
+        'The multipliers in this lesson are sliders, not quotes. Rates, lifetimes and minimum lengths differ by provider and model and change over time: check the current documentation. As an example, in late 2026 the published read rates of the large providers ran from about 0.025 to 0.5 times the input price and write rates from 1 to 2 times, which is the range the sliders cover.',
+        'The block sizes are illustrative too. Providers cache a prefix only above a minimum length, at that time between roughly five hundred and four thousand tokens depending on the model, so a real 300-token block would not be cached alone. The arithmetic is the same at any size.',
       ],
       formula: 'cost = hit tokens × read rate + newly cached tokens × write rate + remaining tokens × 1',
     },
@@ -59,7 +60,7 @@ export default {
 
   toolsNote: 'All of these store per-token model state keyed by the exact token prefix. They differ in whether you mark the boundaries or the server finds them.',
   tools: [
-    { name: 'Anthropic prompt caching', kind: 'API feature', note: 'cache_control markers in the request say where a cacheable prefix ends. The response usage reports tokens written to and read from the cache separately.' },
+    { name: 'Anthropic prompt caching', kind: 'API feature', note: 'cache_control markers on content blocks say where a cacheable prefix ends, or a single top-level cache_control lets the server place the breakpoint. The response usage reports tokens written to and read from the cache separately.' },
     { name: 'OpenAI prompt caching', kind: 'API feature', note: 'Applied automatically to long enough prompts: the server matches the longest prefix it has seen recently and reports cached_tokens in the usage.' },
     { name: 'Gemini context caching', kind: 'API feature', note: 'Repeated prefixes are cached implicitly, with nothing to configure. Some models and endpoints also support explicit caching: you create a cached-content object from a large shared context and reference it in later requests.' },
     { name: 'vLLM', kind: 'inference server', note: 'Automatic prefix caching: KV-cache blocks are hashed by the tokens that lead up to them, so any request sharing a prefix reuses those blocks.' },
@@ -101,7 +102,7 @@ export default {
       options: Object.entries(CHANGES).map(([value, c]) => ({ value, label: c.label })),
       value: 'question',
     });
-    const r = s.slider('read', { label: 'Read rate (× normal input price)', min: 0.1, max: 0.5, step: 0.05, value: 0.1 });
+    const r = s.slider('read', { label: 'Read rate (× normal input price)', min: 0.025, max: 0.5, step: 0.025, value: 0.1 });
     const w = s.slider('write', { label: 'Write rate (× normal input price)', min: 1, max: 2, step: 0.25, value: 1.25 });
 
     // ---- the real arithmetic

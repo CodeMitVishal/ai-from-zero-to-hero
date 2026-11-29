@@ -82,7 +82,7 @@ export default {
   ],
 
   sources: [
-    { title: 'Anthropic documentation: Tool use overview', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview' },
+    { title: 'Anthropic documentation: Tool use with Claude', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview' },
     { title: 'OpenAI documentation: Function calling', url: 'https://developers.openai.com/api/docs/guides/function-calling' },
     { title: 'Google documentation: Function calling with the Gemini API', url: 'https://aistudio.google.com/docs/function-calling' },
   ],

@@ -81,12 +81,12 @@ export default {
     },
   ],
 
-  toolsNote: 'Frameworks apply a sensible initialisation by default; these are the pieces you reach for when a deep model will not train.',
+  toolsNote: 'Frameworks initialise for you, but not always with these rules: PyTorch\'s nn.Linear draws weights uniformly from ±1/√fan_in, a variance of 1 / (3 · fan_in). These are the pieces you reach for when a deep model will not train.',
   tools: [
     { name: 'torch.nn.init', kind: 'framework', note: 'kaiming_normal_ and kaiming_uniform_ draw weights with variance 2 / fan_in (He); xavier_uniform_ and xavier_normal_ use 2 / (fan_in + fan_out).' },
     { name: 'torch.nn.utils.clip_grad_norm_', kind: 'framework', note: 'Computes the norm of all gradients together and, if it is above max_norm, multiplies every gradient by max_norm / norm. Called between backward() and optimizer.step().' },
     { name: 'Keras initializers', kind: 'framework', note: 'HeNormal and GlorotUniform implement the same two variance rules; GlorotUniform is the default for Dense layers.' },
-    { name: 'torchvision ResNet / timm', kind: 'model library', note: 'Reference implementations of residual networks: each block computes F(x) with a few convolutions and returns x + F(x).' },
+    { name: 'torchvision ResNet / timm', kind: 'model library', note: 'Reference implementations of residual networks: each block computes F(x) with a few convolutions and adds x back. The original design then applies a ReLU to the sum.' },
     { name: 'TensorBoard / Weights & Biases', kind: 'monitoring', note: 'Log a histogram or norm of the gradient for every layer during training. Vanishing or exploding gradients show up as layers whose values collapse to zero or shoot upwards.' },
   ],
 

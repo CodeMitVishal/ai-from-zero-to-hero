@@ -103,6 +103,8 @@ export default {
     const win = p[0] >= p[1] ? 0 : 1;
     const off = h.filter((v) => v === 0).length;
     const col = (v) => v.map((n) => [n]);
+    const fp = (v) => f(v, 3); // probabilities: 3 decimals, so a near-certain class never shows as exactly 1
+    const pct = (v) => (Number(v.toFixed(3)) * 100).toFixed(1);
 
     // ---- left: the network
     const iy = [200, 340], hy = [130, 270, 410], oy = [200, 340];
@@ -134,7 +136,7 @@ export default {
     const mH2 = M({ x: 708, y: Y2, values: col(h), tone: 'blue', title: 'h', opacity: 0 });
     const mB2 = M({ x: 788, y: Y2, values: col(B2), tone: 'violet', title: 'b₂' });
     const mL = M({ x: 868, y: Y2, values: col(logits), tone: 'blue', title: 'logits', opacity: 0 });
-    const mP = M({ x: 951, y: Y2, values: col(p), range: [0, 1], diverging: false, tone: 'green', title: 'probs', opacity: 0 });
+    const mP = M({ x: 951, y: Y2, values: col(p), range: [0, 1], diverging: false, digits: 3, tone: 'green', title: 'probs', opacity: 0 });
     const o2 = [op(668, Y2, '·'), op(748, Y2, '+'), op(828, Y2, '='), op(910, Y2, '→')];
     const single = [hdr1, mW1, mX, mB1, mZ, mH, ...o1, hdr2, mW2, mH2, mB2, mL, mP, ...o2];
 
@@ -192,12 +194,12 @@ export default {
       calc.set({ text: `logits = W₂·h + b₂ = (${logits.map((v) => f(v)).join(', ')})` });
     });
 
-    s.step('Softmax into probabilities', `Softmax exponentiates the logits and divides by their sum: (${p.map((v) => f(v)).join(', ')}). The network gives class ${'AB'[win]} a probability of ${(p[win] * 100).toFixed(0)}%.`, () => {
+    s.step('Softmax into probabilities', `Softmax exponentiates the logits and divides by their sum: (${p.map(fp).join(', ')}). The network gives class ${'AB'[win]} a probability of ${pct(p[win])}%.`, () => {
       a1.flat().forEach((a) => a.dim(false));
-      outC.forEach((c, k) => c.set({ label: f(p[k]), sub: `p(${'AB'[k]})` }).glow(k === win));
+      outC.forEach((c, k) => c.set({ label: fp(p[k]), sub: `p(${'AB'[k]})` }).glow(k === win));
       mP.show().pulse(); o2[3].show();
       hdr2.set({ text: 'layer 2:  logits = W₂·h + b₂,  softmax' });
-      calc.set({ text: `softmax(logits) = (${p.map((v) => f(v)).join(', ')})` });
+      calc.set({ text: `softmax(logits) = (${p.map(fp).join(', ')})` });
     });
 
     s.step('Shapes and parameter count', 'A weight matrix is (units out × units in). Layer 1 is 3 × 2 with 3 biases: 9 parameters. Layer 2 is 2 × 3 with 2 biases: 8. Each layer\'s input width must match the previous layer\'s output width.', () => {

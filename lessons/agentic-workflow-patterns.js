@@ -33,7 +33,7 @@ export default {
     {
       h: 'Agents and multi-agent systems',
       p: [
-        'An agent removes the fixed path altogether: one model, a set of tools and a loop. A multi-agent system is the orchestrator-workers pattern in which each worker is itself an agent with its own context window and tools, so that long explorations do not fill the lead agent\'s context.',
+        'An agent removes the fixed path altogether: one model, a set of tools and a loop. The most common multi-agent system is the orchestrator-workers pattern in which each worker is itself an agent with its own context window and tools, so that long explorations do not fill the lead agent\'s context.',
         'The practical advice is to start with a single call, add a workflow when one call demonstrably fails, and use an agent only when the path truly cannot be fixed in advance. Each step up must be justified by your evaluations.',
       ],
     },

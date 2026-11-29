@@ -119,10 +119,11 @@ export default {
     const aSE = s.arrow({ from: nS, to: nE });
     const aT = s.arrow({ from: nT, to: nE });
     const aEL = s.arrow({ from: nE, to: nL });
-    const aWR = s.arrow({ from: nW, to: nR, toSide: 'left', opacity: 0, progress: 0 });
-    const aRJ = s.arrow({ from: nR, to: nJ, toSide: 'left', opacity: 0, progress: 0 });
-    const aLJ = s.arrow({ from: nL, to: nJ, fromSide: 'top', toSide: 'bottom', opacity: 0, progress: 0 });
     const fwd = [aW, aX, aPS, aB, aSE, aT, aEL];
+    // The same edges drawn the other way for the backward pass: gradients travel from the output towards the inputs.
+    const rev = (from, to, sides = {}) => s.arrow({ from, to, ...sides, tone: 'rose', width: 3, opacity: 0, progress: 0 });
+    const bW = rev(nP, nW), bX = rev(nP, nX), bPS = rev(nS, nP), bB = rev(nS, nB), bSE = rev(nE, nS), bEL = rev(nL, nE);
+    const bWR = rev(nR, nW, { fromSide: 'left' }), bRJ = rev(nJ, nR, { fromSide: 'left' }), bLJ = rev(nJ, nL, { fromSide: 'bottom', toSide: 'top' });
 
     const gt = (x0, y0, text, anchor = 'middle') => s.text({ x: x0, y: y0, text, anchor, mono: true, size: 16, tone: 'rose', weight: 600, opacity: 0 });
     const gL = gt(822, 324, '∂L/∂L = 1');
@@ -134,7 +135,7 @@ export default {
     const gX = gt(24, 420, `∂L/∂x = ${g(dX)}`, 'start');
     const note = s.text({ x: 500, y: 534, text: '', size: 19, opacity: 0 });
     const note2 = s.text({ x: 790, y: 430, text: '', mono: true, size: 19, opacity: 0 });
-    const back = (arrow, label) => arrow.set({ tone: 'rose', width: 3, label });
+    const back = (forward, reversed, label) => { if (forward) forward.hide(); reversed.set({ opacity: 1, progress: 1, label }); };
 
     s.step('A chain of small steps', `A loss is built from simple operations in sequence: multiply, add, subtract, square. Here w and b are weights the model can change; x = ${g(x)} is an input and t = ${TARGET} is the target.`, () => {});
 
@@ -153,30 +154,30 @@ export default {
       s.spotlight();
       nW.glow(false); nL.glow(false);
       s.show(gL, gE);
-      back(aEL, `×${pn(dE)}`);
+      back(aEL, bEL, `×${pn(dE)}`);
       nE.pulse();
     });
 
     s.step('One link back', `e = s − t, so raising s by 1 raises e by 1: the local slope is 1. Multiply by what we already have: ∂L/∂s = ${pn(dE)} × 1 = ${g(dS)}.`, () => {
       gS.show();
-      back(aSE, '×1');
+      back(aSE, bSE, '×1');
       nS.pulse();
     });
 
     s.step('Addition passes it on', `s = p + b. Each input of an addition has local slope 1, so both receive the gradient unchanged: ∂L/∂p = ${g(dP)} and ∂L/∂b = ${g(dB)}.`, () => {
       s.show(gP, gB);
-      back(aPS, '×1'); back(aB, '×1');
+      back(aPS, bPS, '×1'); back(aB, bB, '×1');
       nP.pulse();
     });
 
     s.step('Multiplication swaps inputs', `p = w · x. The slope with respect to w is x = ${g(x)}, and with respect to x it is w = ${g(w)}. So ∂L/∂w = ${pn(dP)} × ${g(x)} = ${g(dW)} and ∂L/∂x = ${pn(dP)} × ${pn(w)} = ${g(dX)}.`, () => {
       s.show(gW, gX);
-      back(aW, `×${pn(x)}`); back(aX, `×${pn(w)}`);
+      back(aW, bW, `×${pn(x)}`); back(aX, bX, `×${pn(w)}`);
       nW.pulse();
     });
 
     s.step('Multiply along the path', `Read the route from L back to w and multiply every link: ${pn(dE)} × 1 × 1 × ${g(x)} = ${g(dW)}. That product is the chain rule. Each operation only had to know its own local slope.`, () => {
-      s.spotlight(nW, nP, nS, nE, nL, aW, aPS, aSE, aEL, gW, gP, gS, gE, gL, note, head);
+      s.spotlight(nW, nP, nS, nE, nL, bW, bPS, bSE, bEL, gW, gP, gS, gE, gL, note, head);
       note.set({ opacity: 1, text: `∂L/∂w = ∂L/∂e · ∂e/∂s · ∂s/∂p · ∂p/∂w = ${pn(dE)} · 1 · 1 · ${g(x)} = ${g(dW)}` });
     });
 
@@ -191,9 +192,9 @@ export default {
       nW.glow(false);
       note2.hide();
       s.show(nR, nJ);
-      aWR.set({ opacity: 1, progress: 1, tone: 'rose', width: 3, label: `×${pn(dWr)}` });
-      aRJ.set({ opacity: 1, progress: 1, tone: 'rose', width: 3, label: '×1' });
-      aLJ.set({ opacity: 1, progress: 1, tone: 'rose', width: 3, label: '×1' });
+      back(null, bWR, `×${pn(dWr)}`);
+      back(null, bRJ, '×1');
+      back(null, bLJ, '×1');
       gL.set({ text: '∂J/∂L = 1' });
       gW.set({ text: `∂J/∂w = ${g(dWJ)}` }).pulse();
       note.set({ text: `∂J/∂w = (path through L) + (path through r) = ${g(dW)} + ${pn(dWr)} = ${g(dWJ)}` });

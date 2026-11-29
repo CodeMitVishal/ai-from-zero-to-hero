@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Exploratory data analysis Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="Before you model, look: summarise each column, draw its shape, and plot relationships. The picture catches what the summary hides. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/eda-descriptive-stats/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/eda-descriptive-stats.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Exploratory data analysis","headline":"Exploratory data analysis explained visually, step by step","description":"Before you model, look: summarise each column, draw its shape, and plot relationships. The picture catches what the summary hides.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/eda-descriptive-stats/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Exploratory data analysis","about":"Working with data","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://www.tandfonline.com/doi/abs/10.1080/00031305.1973.10478966","https://www.itl.nist.gov/div898/handbook/eda/eda.htm","https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html","https://seaborn.pydata.org/generated/seaborn.boxplot.html","https://roadmap.sh/ai-data-scientist"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Exploratory data analysis","headline":"Exploratory data analysis explained visually, step by step","description":"Before you model, look: summarise each column, draw its shape, and plot relationships. The picture catches what the summary hides.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/eda-descriptive-stats/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Exploratory data analysis","about":"Working with data","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://www.tandfonline.com/doi/abs/10.1080/00031305.1973.10478966","https://www.itl.nist.gov/div898/handbook/eda/eda.htm","https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html","https://seaborn.pydata.org/generated/seaborn.boxplot.html","https://roadmap.sh/ai-data-scientist"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Working with data","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Exploratory data analysis","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/eda-descriptive-stats/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,20 +55,20 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">02 Working with data</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">03 Working with data</a></p>
       <h1>Exploratory data analysis</h1>
       <p>Before you model, look: summarise each column, draw its shape, and plot relationships. The picture catches what the summary hides.</p>
-      <p>Part of: <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
+      <p>Part of: <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>, <a href="../../path/python/">Python for AI Roadmap</a>.</p>
       <h2>How exploratory data analysis works, step by step</h2>
       <ol><li><strong>A raw column.</strong> Before any modelling, look at the data. This column holds 12 delivery times in minutes, one dot per order. Most sit between 12 and 30. The slowest is 60.</li><li><strong>Centre: mean and median.</strong> The mean adds every value and divides by 12: 24.1. The median is the middle of the sorted values: 21.5. Only 4 of 12 orders took longer than the mean. One slow delivery drags the mean up; the median hardly moves.</li><li><strong>Spread: standard deviation.</strong> The standard deviation is the typical distance of a value from the mean: 12.5 minutes, shown as the shaded band. Like the mean it is pulled by extremes. Without the 60-minute order it would be 5.5.</li><li><strong>Quartiles and the box.</strong> Sort the values and cut them into quarters. A quarter lie below Q1 = 17.25, half below the median, three quarters below Q3 = 25.5. The box spans the middle half. Its width, the IQR, is 8.25 and ignores extremes.</li><li><strong>Whiskers and outliers.</strong> Whiskers reach to the furthest values within 1.5 × IQR of the box: 12 and 30. The 60-minute order lies beyond the fence at 37.9, so it is drawn alone as a suspected outlier. That is a flag to investigate, not a licence to delete.</li><li><strong>Histogram: the shape.</strong> Drop each value into a bin 10 minutes wide and stack them. Now the shape is visible: a peak at 20 to 30 minutes and a lone value far to the right. This is a right-skewed column, where the median is the more honest centre.</li><li><strong>Two columns: scatter plot.</strong> Now a relationship between two columns. This is dataset I of Anscombe's quartet: 11 pairs of numbers. Plot one column against the other before computing anything.</li><li><strong>Pearson correlation.</strong> Pearson's r is the covariance divided by both standard deviations: 5.50 / (3.32 × 2.03) = 0.816. It runs from −1 to 1 and measures how closely the points follow a straight line, here y = 3.00 + 0.50x.</li><li><strong>Same summary, different data.</strong> All four datasets have nearly identical means and variances, an r between 0.816 and 0.817, and the same fitted line. Yet one is a noisy line, one a curve, and two hinge on a single point. The numbers cannot tell them apart.</li><li><strong>Look before you model.</strong> EDA ends with a list, not a model: a suspect value to check, a skewed column where the median is the honest centre, and relationships that need a plot beside their correlation. Summaries compress. Pictures reveal.</li></ol>
       <h2>Under the hood</h2>
@@ -80,7 +78,7 @@
       <h3>Relationships: scatter plots and correlation</h3><p>For two numeric columns, plot one against the other. Pearson's correlation coefficient r condenses the plot to one number between −1 and 1: the covariance of the two columns divided by the product of their standard deviations. It measures how closely the points follow a straight line.</p><p>That is all it measures. A strong curved relationship can have r near 0, a single outlier can create or destroy a correlation, and r says nothing about cause. Anscombe's quartet makes the point with four datasets that share almost identical means, variances, correlation and fitted line, and look nothing alike.</p><pre>r = cov(X, Y) / (s_X · s_Y)        −1 ≤ r ≤ 1</pre>
       <h2>Tools that implement it</h2>
       <p>EDA tools compute the same few statistics and draw the same few charts. The skill is in reading them.</p>
-      <ul><li><strong>pandas</strong> (library): df.describe() returns count, mean, sample standard deviation, min, the 25%, 50% and 75% quantiles and max for each numeric column. value_counts() tallies categories; isna().mean() gives the share missing.</li><li><strong>Matplotlib / seaborn</strong> (plotting): seaborn's histplot bins and counts, boxplot computes quartiles and 1.5 × IQR whiskers, scatterplot and pairplot draw relationships. All of them render through Matplotlib.</li><li><strong>Plotly</strong> (plotting): The same charts as interactive graphics: hover to read exact values, zoom into a suspicious cluster.</li><li><strong>ydata-profiling</strong> (automated report): One call produces an HTML report with per-column statistics, histograms, missing-value patterns, correlations and warnings such as high cardinality or constant columns.</li><li><strong>Tableau / Power BI</strong> (BI tool): Drag-and-drop aggregation and charting on top of a database connection, for exploring with people who do not write code.</li></ul>
+      <ul><li><strong>pandas</strong> (library): df.describe() returns count, mean, sample standard deviation, min, the 25%, 50% and 75% quantiles and max for each numeric column. value_counts() tallies categories; isna().mean() gives the share missing.</li><li><strong>Matplotlib / seaborn</strong> (plotting): seaborn's histplot bins and counts, boxplot computes quartiles and 1.5 × IQR whiskers, scatterplot and pairplot draw relationships. All of them render through Matplotlib.</li><li><strong>Plotly</strong> (plotting): The same charts as interactive graphics: hover to read exact values, zoom into a suspicious cluster.</li><li><strong>fg-data-profiling (formerly ydata-profiling)</strong> (automated report): One call produces an HTML report with per-column statistics, histograms, missing-value patterns, correlations and warnings such as high cardinality or constant columns.</li><li><strong>Tableau / Power BI</strong> (BI tool): Drag-and-drop aggregation and charting on top of a database connection, for exploring with people who do not write code.</li></ul>
       <h2>Where it sits in the pipeline</h2>
       <p>Collect data → <strong>Explore (EDA)</strong> → Clean → Engineer features → Model → Evaluate</p>
       <p>EDA produces no model. Its output is a list: data-quality problems to fix, features worth trying and hypotheses to test. Skipping it moves those discoveries to after deployment.</p>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://www.tandfonline.com/doi/abs/10.1080/00031305.1973.10478966" rel="noopener">Anscombe, &quot;Graphs in Statistical Analysis&quot;, The American Statistician (1973)</a></li><li><a href="https://www.itl.nist.gov/div898/handbook/eda/eda.htm" rel="noopener">NIST/SEMATECH e-Handbook of Statistical Methods, ch. 1: Exploratory Data Analysis</a></li><li><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html" rel="noopener">pandas documentation: DataFrame.describe</a></li><li><a href="https://seaborn.pydata.org/generated/seaborn.boxplot.html" rel="noopener">seaborn documentation: boxplot</a></li><li><a href="https://roadmap.sh/ai-data-scientist" rel="noopener">roadmap.sh: AI and Data Scientist roadmap</a></li></ul>
       <p>Previous: <a href="../../learn/sql-joins-aggregation/">SQL joins &amp; aggregation</a>. Next: <a href="../../learn/data-cleaning-missing-values/">Cleaning &amp; missing values</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

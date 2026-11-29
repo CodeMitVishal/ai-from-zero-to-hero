@@ -158,13 +158,13 @@ export default {
 
     s.step('Now do it for every token at once', 'Stack all the queries into a matrix and one matrix multiplication gives every token\'s weights together. Each row sums to 1.', () => {
       s.hide(phase1);
-      att.set({ opacity: 1, hlRow: qi });
+      att.set({ opacity: 1 }); // every row at full strength: the caption is about all of them
       toks[qi].glow(false);
       formula.set({ text: 'Attention(Q, K, V) = softmax( Q·Kᵀ / √d ) · V' });
     });
 
-    s.step('Read the pattern', 'Bright cells show where information flows. This grid is n × n, which is why attention cost grows with the square of the sequence length.', () => {
-      att.set({ hlRow: -1 });
+    s.step('Read the pattern', 'Bright cells show where information flows; the ringed cell in each row is where that token looks most. This grid is n × n, which is why attention cost grows with the square of the sequence length.', () => {
+      att.set({ hl: full.map((r, i) => [i, r.indexOf(Math.max(...r))]) });
     });
 
     s.step('Causal mask', 'A model that predicts the next token must not look ahead. Scores above the diagonal are set to −∞ before softmax, so those weights become exactly 0 and each row still sums to 1.', () => {

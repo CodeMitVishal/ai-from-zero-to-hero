@@ -4,16 +4,23 @@ import READY from './ready.js';
 import { createScene } from './engine/scene.js';
 import { Stage } from './engine/render.js';
 import { Player } from './engine/player.js';
+import { motion } from './engine/motion.js';
 import { startPresence } from './presence.js';
-import heroBuild from './hero-scene.js';
 import { SITE } from './site.js';
-import { homeMeta, curriculumMeta, pathMeta, lessonMeta, notFoundMeta, routeOf, roadmapName, FAQ } from './seo.js';
+import { SHOWCASE, REEL } from './showcase.js';
+import { PUBLISHED, PUBLISHED_TRACKS } from './published.js';
+import { LEGAL, legalHtml } from './legal.js';
+import * as prefs from './prefs.js';
+import { homeMeta, curriculumMeta, pathMeta, lessonMeta, notFoundMeta, legalMeta, routeOf, roadmapName, FAQ } from './seo.js';
 
 const ready = new Set(READY);
 const app = document.getElementById('app');
 const menuBtn = document.getElementById('menu');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const word = (n) => NUM[n] || String(n);
+const Word = (n) => word(n).replace(/^./, (c) => c.toUpperCase());
+const lessonModule = (id) => import(new URL(`../../lessons/${id}.js`, import.meta.url).href).then((m) => m.default);
 
 // The site may live under a sub-path (a GitHub Pages project site), so every link is built from BASE.
 const BASE = new URL('../../', import.meta.url).pathname;
@@ -36,6 +43,8 @@ const ICON = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   coffee: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.2a2.3 2.3 0 0 1 0 4.6H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.500-3.200 7.700-8 9-4.800-1.300-8-4.500-8-9V6z"/><path d="M9 12l2.200 2.200L15 10"/>',
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12.500 15H17"/>',
   // path glyphs
   braces: '<path d="M9 4c-2.2 0-3 1-3 3v2.5c0 1.400-.8 2.500-2.200 2.500C5.200 12 6 13.100 6 14.500V17c0 2 .8 3 3 3"/><path d="M15 4c2.200 0 3 1 3 3v2.500c0 1.400.8 2.500 2.200 2.500-1.400 0-2.200 1.100-2.200 2.500V17c0 2-.8 3-3 3"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
@@ -54,29 +63,37 @@ const readyAll = () => ALL.filter((l) => ready.has(l.id));
 /** First lesson in a sequence that is published and not yet finished (else the first published). */
 const nextUp = (seq) => { const done = store.done; const r = seq.filter((l) => ready.has(l.id)); return r.find((l) => !done.has(l.id)) || r[0]; };
 
-// ---- theme ---------------------------------------------------------------------
-const themeBtn = document.getElementById('theme');
-function setTheme(t, save) {
-  document.documentElement.dataset.theme = t;
-  themeBtn.innerHTML = ic(t === 'dark' ? 'sun' : 'moon');
-  themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-  if (save) try { localStorage.setItem('azh:theme', t); } catch { /* private mode */ }
-}
-setTheme(document.documentElement.dataset.theme || 'light');
-themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true));
+// ---- display settings + the privacy choice ------------------------------------------
+prefs.mountDisplay(document.getElementById('display-btn'), href(routeOf.privacy()));
 
 // ---- live counter ----------------------------------------------------------------
+// Off until the visitor turns it on: it connects to a third-party relay (see legal.js).
 const liveEl = document.getElementById('live');
-startPresence(({ state, count }) => {
+let stopPresence = null;
+function showLive({ state, count }) {
   liveEl.dataset.state = state;
   liveEl.querySelector('b').textContent = state === 'on' ? count.toLocaleString('en') : '–';
   liveEl.querySelector('span').textContent = state === 'on' ? 'online now' : state === 'off' ? 'live count offline' : 'connecting';
-  const tip = state === 'on'
-    ? `${count} open ${count === 1 ? 'tab' : 'tabs'} on this site right now, including yours. Counted through a public MQTT relay; only a random tab id is sent. No cookies.`
+  liveEl.title = state === 'on'
+    ? `${count} open ${count === 1 ? 'tab' : 'tabs'} with the counter on right now, including yours. Select to change the setting.`
     : 'The live counter could not reach its relay.';
-  liveEl.title = tip;
-  liveEl.setAttribute('aria-label', state === 'on' ? `${count} online now` : 'Live count unavailable');
-});
+  liveEl.setAttribute('aria-label', state === 'on' ? `${count} online now. Live counter settings` : 'Live count offline. Live counter settings');
+}
+function syncLive() {
+  const on = prefs.get('live') === true;
+  if (on && !stopPresence) stopPresence = startPresence(showLive);
+  if (!on) {
+    stopPresence?.(); stopPresence = null;
+    liveEl.dataset.state = 'idle';
+    liveEl.querySelector('b').textContent = '';
+    liveEl.querySelector('span').textContent = 'Live count off';
+    liveEl.title = 'The live visitor counter is off. Select to turn it on.';
+    liveEl.setAttribute('aria-label', 'Live count off. Turn on the visitor counter');
+  }
+}
+liveEl.addEventListener('click', () => prefs.open('live'));
+prefs.onChange((k) => { if (k === 'live') syncLive(); });
+syncLive();
 
 // ---- shared fragments ----------------------------------------------------------
 const lessonHref = (id) => href(routeOf.learn(id));
@@ -94,8 +111,8 @@ function trackMap() {
 }
 const footer = (cls = 'footer wrap') => `
   <footer class="${cls}">
-    <span>${SITE.name} · free and open source · every animation is plain SVG you can read.</span>
-    <span>${SITE.support ? `<a href="${SITE.support}" target="_blank" rel="noopener">Buy me a coffee</a> · ` : ''}<a href="${SITE.repo}" rel="noopener">Source on GitHub</a></span>
+    <p><b>${SITE.name}</b> is free to use: no fee, no sign-up, no ads. ${SITE.copyright}. The code and lessons may not be copied or reused without permission.</p>
+    <nav aria-label="Site"><a href="${href(routeOf.privacy())}">Privacy</a><a href="${href(routeOf.terms())}">Terms &amp; licence</a>${SITE.support ? `<a href="${SITE.support}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>` : ''}<a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
   </footer>`;
 const anyComing = () => ALL.some((l) => !ready.has(l.id));
 
@@ -117,29 +134,56 @@ function home() {
   const done = store.done;
   const first = nextUp(ALL);
   const started = readyAll().some((l) => done.has(l.id));
+  const reel = REEL.map(byId).filter((l) => l && ready.has(l.id));
   app.innerHTML = `
   <main class="view">
     <section class="hero wrap">
       <div>
-        <span class="eyebrow">Learn AI from scratch, for free</span>
+        <span class="eyebrow">Learn AI from scratch · free for everyone</span>
         <h1 style="margin-top:18px">Every AI concept,<br><em>animated.</em></h1>
-        <p class="lede">Learn AI visually, from a dot product to a deployed agent. Each lesson plays the mechanism step by step, explains the technology underneath, then names the tools that implement it and where it sits in the pipeline.</p>
+        <p class="lede">Learn AI by watching it work, from your first line of Python to a deployed, secured agent. Each lesson plays one idea step by step, explains the technology underneath, then names the tools that implement it.</p>
         <div class="cta">
-          ${first ? `<a class="btn primary" href="${lessonHref(first.id)}">${started ? 'Continue' : 'Start with lesson one'} ${ic('arrow')}</a>` : ''}
+          ${first ? `<a class="btn primary" href="${lessonHref(first.id)}">${started ? 'Continue where you stopped' : 'Start with lesson one'} ${ic('arrow')}</a>` : ''}
           <a class="btn" href="#paths">Choose a path</a>
         </div>
-        <p class="scope">${ALL.length} concepts · ${TRACKS.length} tracks · ${PATHS.length} career paths · free, no sign-up</p>
+        <p class="scope">${PUBLISHED.length} lessons · ${PUBLISHED_TRACKS.length} tracks · ${PATHS.length} paths · free, no sign-up</p>
+        <p class="comfort">Prefer larger text, more contrast or slower animation? <button type="button" class="text-btn" id="open-display">Open Display settings</button></p>
       </div>
-      <div class="showcase" aria-hidden="true">
-        <div class="well"><svg id="hero-stage"></svg></div>
-        <div class="cap"><b id="hero-title"></b><span id="hero-cap"></span></div>
-      </div>
+      <section class="showcase" id="showcase" aria-roledescription="carousel" aria-label="Lessons in motion">
+        <div class="show-head">
+          <div><span class="eyebrow" id="show-track">&nbsp;</span><h2 id="show-title">&nbsp;</h2></div>
+          <a class="show-open" id="show-open" href="${href(routeOf.curriculum())}">Open this lesson ${ic('arrow')}</a>
+        </div>
+        <div class="well" id="show-well"></div>
+        <div class="show-cap"><b id="show-step"></b><span id="show-cap"></span></div>
+        <div class="show-nav">
+          <button type="button" class="pbtn" id="show-prev" aria-label="Previous lesson">${ic('prev')}</button>
+          <div class="show-dots" id="show-dots" role="group" aria-label="Choose a lesson to preview"></div>
+          <button type="button" class="pbtn" id="show-play" aria-label="Pause the slideshow">${ic('pause')}</button>
+          <button type="button" class="pbtn" id="show-next" aria-label="Next lesson">${ic('next')}</button>
+        </div>
+      </section>
     </section>
+
+    ${reel.length ? `<section class="section wrap" id="inside">
+      <div class="section-head">
+        <div><span class="eyebrow">A look inside</span><h2>Every idea is a picture you can play.</h2></div>
+        <div class="reel-nav"><button type="button" class="pbtn" id="reel-prev" aria-label="Scroll the pictures back">${ic('prev')}</button><button type="button" class="pbtn" id="reel-next" aria-label="Scroll the pictures forward">${ic('next')}</button></div>
+      </div>
+      <ul class="reel" id="reel-row" aria-label="Sample lessons">
+        ${reel.map((l) => `<li><a class="reel-card" href="${lessonHref(l.id)}">
+          <div class="well"><svg data-lesson="${l.id}" aria-hidden="true"></svg></div>
+          <span class="track-no">${l.track.no} · ${esc(l.track.title)}</span>
+          <h3>${esc(l.title)}</h3>
+          <p>${esc(l.blurb)}</p>
+        </a></li>`).join('')}
+      </ul>
+    </section>` : ''}
 
     <section class="section wrap" id="paths">
       <div class="section-head">
-        <div><span class="eyebrow">Four ways through</span><h2>Pick the job you are aiming at.</h2></div>
-        <p>The lessons are shared; a path is the order and the subset that role needs. Progress is saved in your browser.</p>
+        <div><span class="eyebrow">${Word(PATHS.length)} ways through</span><h2>Pick where you are heading.</h2></div>
+        <p>The lessons are shared; a path is the order and the subset that goal needs. Your progress is saved in your browser.</p>
       </div>
       <div class="paths">
         ${PATHS.map((p) => {
@@ -162,17 +206,17 @@ function home() {
         <p>Tools change every year. The mechanism underneath does not. Learn that, and any tool is a weekend.</p>
       </div>
       <ol class="anatomy">
-        <li><span class="n">01</span><h4>Watch it run</h4><p>A step-by-step animation with real numbers. Pause, scrub, slow it down, or drag a slider and watch the result change.</p></li>
-        <li><span class="n">02</span><h4>Under the hood</h4><p>The underlying technology in plain language: the algorithm, the maths, and why it was designed that way.</p></li>
-        <li><span class="n">03</span><h4>The tools</h4><p>Which libraries and services implement it, and what each one is actually doing for you.</p></li>
-        <li><span class="n">04</span><h4>The pipeline</h4><p>Where the concept sits end to end, so every piece connects to the system it belongs to.</p></li>
+        <li><span class="n">01</span><h3>Watch it run</h3><p>A step-by-step animation with real numbers. Press Play, or go one step at a time. Drag a slider and watch the result change.</p></li>
+        <li><span class="n">02</span><h3>Under the hood</h3><p>The underlying technology in plain language: the algorithm, the maths, and why it was designed that way.</p></li>
+        <li><span class="n">03</span><h3>The tools</h3><p>Which libraries and services implement it, and what each one is actually doing for you.</p></li>
+        <li><span class="n">04</span><h3>The pipeline</h3><p>Where the concept sits end to end, so every piece connects to the system it belongs to.</p></li>
       </ol>
     </section>
 
     <section class="section wrap" id="map">
       <div class="section-head">
-        <div><span class="eyebrow">The whole map</span><h2>Eight tracks, in order.</h2></div>
-        <p>Start anywhere; each track builds on the ones before it.${anyComing() ? ' Dashed lessons are still in production.' : ''}</p>
+        <div><span class="eyebrow">The whole map</span><h2>${Word(TRACKS.length)} tracks, in order.</h2></div>
+        <p>Start anywhere; each track builds on the ones before it.${anyComing() ? ' Dashed lessons are still being written.' : ''}</p>
       </div>
       ${trackMap()}
     </section>
@@ -186,24 +230,106 @@ function home() {
     ${footer()}
   </main>`;
 
-  // looping showcase
-  const stage = new Stage(document.getElementById('hero-stage'));
-  const scene = createScene(heroBuild);
-  stage.setScene(scene);
-  const tEl = document.getElementById('hero-title'), cEl = document.getElementById('hero-cap');
-  let timer = 0;
-  const player = new Player(stage, {
-    onStep: (i) => { tEl.textContent = scene.steps[i].title; cEl.textContent = scene.steps[i].caption; },
-    onEnd: () => { timer = setTimeout(() => { player.seek(0); player.play(); }, 2600); },
+  document.getElementById('open-display').addEventListener('click', () => prefs.open('size'));
+  const stopShow = mountShowcase();
+  const stopReel = mountReel();
+  cleanup = () => { stopShow(); stopReel(); };
+}
+
+/** The hero carousel: plays the first few steps of several real lessons, one after another.
+ *  It pauses on hover, on keyboard focus, when off screen, and for good when the visitor presses pause.
+ *  With animation set to Still it does not move at all: it shows one finished picture per lesson. */
+function mountShowcase() {
+  const $ = (x) => document.getElementById(x);
+  const slides = SHOWCASE.filter((x) => ready.has(x.id)).map((x) => ({ ...x, meta: byId(x.id) }));
+  const root = $('showcase'), well = $('show-well');
+  if (!slides.length) { root.hidden = true; return () => {}; }
+  let cur = 0, token = 0, stage = null, alive = true;
+  let userPaused = motion.off, hover = false, visible = true;
+  const paused = () => userPaused || hover || root.matches(':focus-within') || !visible || document.hidden;
+  $('show-dots').innerHTML = slides.map((x, i) => `<button type="button" data-i="${i}" aria-label="${esc(x.meta.title)}"><i></i></button>`).join('');
+  const dots = [...$('show-dots').children];
+  const paintPlay = () => { $('show-play').innerHTML = ic(userPaused ? 'play' : 'pause'); $('show-play').setAttribute('aria-label', userPaused ? 'Play the slideshow' : 'Pause the slideshow'); };
+  // Wait for ms of un-paused time; resolves false if the slide changed or the page went away.
+  const sleep = (ms, tk) => new Promise((res) => {
+    let left = ms;
+    const t = setInterval(() => {
+      if (tk !== token || !alive) { clearInterval(t); res(false); } else if (!paused() && (left -= 100) <= 0) { clearInterval(t); res(true); }
+    }, 100);
   });
-  let io = null;
-  if (reducedMotion) player.seek(scene.steps.length - 1, { animate: false }); // no autoplay: show the finished picture
-  else {
-    player.seek(0).then(() => player.play());
-    io = new IntersectionObserver(([e]) => (e.isIntersecting ? player.play() : player.pause()));
-    io.observe(stage.svg);
+  async function show(i) {
+    const tk = ++token;
+    cur = (i + slides.length) % slides.length;
+    const x = slides[cur];
+    dots.forEach((b, k) => { if (k === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    $('show-track').textContent = `${x.meta.track.no} · ${x.meta.track.title}`;
+    $('show-title').textContent = x.meta.title;
+    $('show-open').href = lessonHref(x.id);
+    let lesson;
+    try { lesson = await lessonModule(x.id); } catch (err) { console.error(err); return; }
+    if (tk !== token || !alive) return;
+    stage?.destroy();
+    well.innerHTML = '<svg aria-hidden="true"></svg>';
+    stage = new Stage(well.firstElementChild);
+    const scene = createScene(lesson.build, {});
+    stage.setScene(scene);
+    const last = Math.min(scene.steps.length, x.steps || 6) - 1;
+    const caption = (k) => { $('show-step').textContent = scene.steps[k].title; $('show-cap').textContent = scene.steps[k].caption; };
+    if (userPaused) { caption(last); stage.goto(last, { animate: false }); return; }
+    for (let k = 0; k <= last; k++) {
+      caption(k);
+      await stage.goto(k, { duration: 720 * motion.tween });
+      if (tk !== token || !alive) return;
+      const st = scene.steps[k];
+      if (!(await sleep(Math.min(5200, 1300 + (st.title.length + st.caption.length) * 40) * motion.dwell, tk))) return;
+    }
+    lessonModule(slides[(cur + 1) % slides.length].id).catch(() => {}); // warm the next one
+    show(cur + 1);
   }
-  cleanup = () => { clearTimeout(timer); io?.disconnect(); player.destroy(); stage.destroy(); };
+  $('show-prev').addEventListener('click', () => show(cur - 1));
+  $('show-next').addEventListener('click', () => show(cur + 1));
+  $('show-dots').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) show(+b.dataset.i); });
+  $('show-play').addEventListener('click', () => { userPaused = !userPaused; paintPlay(); show(cur); });
+  root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
+  root.addEventListener('pointerleave', () => { hover = false; });
+  let downX = null;
+  well.addEventListener('pointerdown', (e) => { downX = e.clientX; });
+  well.addEventListener('pointerup', (e) => { if (downX != null && Math.abs(e.clientX - downX) > 44) show(cur + (e.clientX < downX ? 1 : -1)); downX = null; });
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+  io.observe(root);
+  const off = prefs.onChange((k, v) => { if (k === 'motion') { userPaused = v === 'off'; paintPlay(); show(cur); } });
+  paintPlay();
+  show(0);
+  return () => { alive = false; token++; io.disconnect(); off(); stage?.destroy(); };
+}
+
+/** The picture reel: one still frame per sample lesson, drawn only when its card scrolls near the screen. */
+function mountReel() {
+  const row = document.getElementById('reel-row');
+  if (!row) return () => {};
+  const stages = [];
+  const io = new IntersectionObserver((entries) => entries.forEach(async (e) => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const svg = e.target.querySelector('svg');
+    try {
+      const lesson = await lessonModule(svg.dataset.lesson);
+      if (!svg.isConnected) return;
+      const scene = createScene(lesson.build, {});
+      // show the busiest step: the one with the most visible elements
+      let best = 0, max = -1;
+      scene.steps.forEach((st, i) => { const n = st.snap.filter((p) => p.opacity > 0.05 && !p.dim).length; if (n >= max) { max = n; best = i; } });
+      const stage = new Stage(svg);
+      stage.setScene(scene);
+      stage.goto(best, { animate: false });
+      stages.push(stage);
+    } catch (err) { console.error(err); }
+  }), { rootMargin: '240px' });
+  row.querySelectorAll('.reel-card').forEach((c) => io.observe(c));
+  const by = (dir) => row.scrollBy({ left: dir * Math.max(280, row.clientWidth * 0.8), behavior: motion.off ? 'auto' : 'smooth' });
+  document.getElementById('reel-prev').addEventListener('click', () => by(-1));
+  document.getElementById('reel-next').addEventListener('click', () => by(1));
+  return () => { io.disconnect(); stages.forEach((st) => st.destroy()); };
 }
 
 // ---- curriculum ------------------------------------------------------------------
@@ -211,7 +337,7 @@ function curriculum() {
   setMeta(curriculumMeta(), routeOf.curriculum());
   app.innerHTML = `<main class="view">
     <header class="page-head wrap"><span class="eyebrow">The whole map</span><h1>AI &amp; machine learning curriculum</h1>
-    <p>${ALL.length} concepts across ${TRACKS.length} tracks. Each one is a single animated lesson; tracks build on the ones before them.</p></header>
+    <p>${PUBLISHED.length} concepts across ${PUBLISHED_TRACKS.length} tracks. Each one is a single animated lesson; tracks build on the ones before them.${anyComing() ? ' Dashed lessons are still being written.' : ''}</p></header>
     <div class="wrap">${trackMap()}</div>${footer()}</main>`;
 }
 
@@ -228,7 +354,7 @@ function pathView(id) {
   const groups = TRACKS.map((t) => ({ t, ls: t.lessons.filter((l) => l.paths.includes(id)) })).filter((g) => g.ls.length);
   app.innerHTML = `<main class="view">
     <header class="page-head wrap" style="--pc:${p.color}">
-      <span class="eyebrow">Career path · learn in this order</span><h1>${esc(roadmapName(id))}</h1><p>${esc(p.long)}</p>
+      <span class="eyebrow">Learning path · in this order</span><h1>${esc(roadmapName(id))}</h1><p>${esc(p.long)}</p>
       <div class="cta">
         ${up ? `<a class="btn primary" href="${lessonHref(up.id)}?path=${id}">${nDone ? 'Continue' : 'Start here'}: ${esc(up.title)} ${ic('arrow')}</a>` : ''}
         <span>${seq.length} lessons · ${nDone} done</span>
@@ -281,7 +407,7 @@ async function lessonView(id, query, tk) {
   <div class="scrim" id="scrim"></div>
   <aside class="side" id="side" aria-label="Lesson list">
     <div class="side-links"><a href="${href()}">Home</a><a href="${href()}#paths">Paths</a><a href="${href(routeOf.curriculum())}">Curriculum</a></div>
-    <h4 class="eyebrow">${pathId ? esc(PATHS.find((p) => p.id === pathId).title) + ' path' : 'All lessons'}</h4>
+    <p class="eyebrow side-title">${pathId ? esc(PATHS.find((p) => p.id === pathId).title) + ' path' : 'All lessons'}</p>
     ${TRACKS.map((t) => {
       const ls = t.lessons.filter((l) => !pathId || l.paths.includes(pathId));
       if (!ls.length) return '';
@@ -306,26 +432,27 @@ async function lessonView(id, query, tk) {
     <div class="bench">
       <section class="stage-card" id="stage-card" aria-label="Animation">
         <div class="well"><svg id="stage" role="img" aria-label="${esc(meta.title)} animation"></svg></div>
-        <div class="caption" id="caption" aria-live="polite"><span class="count" id="count"></span><h3 id="cap-title"></h3><p id="cap-text"></p></div>
+        <div class="caption" id="caption" aria-live="polite"><span class="count" id="count"></span><h2 id="cap-title"></h2><p id="cap-text"></p></div>
         <div class="dock">
           <button class="pbtn" id="b-restart" title="Restart (R)" aria-label="Restart">${ic('restart')}</button>
-          <button class="pbtn" id="b-prev" title="Previous step (←)" aria-label="Previous step">${ic('prev')}</button>
-          <button class="pbtn play" id="b-play" title="Play / pause (Space)" aria-label="Play">${ic('play')}</button>
-          <button class="pbtn" id="b-next" title="Next step (→)" aria-label="Next step">${ic('next')}</button>
+          <button class="pbtn wide" id="b-prev" title="Previous step (←)" aria-label="Back">${ic('prev')}<span>Back</span></button>
+          <button class="pbtn play wide" id="b-play" title="Play / pause (Space)" aria-label="Play">${ic('play')}<span>Play</span></button>
+          <button class="pbtn wide" id="b-next" title="Next step (→)" aria-label="Next">${ic('next')}<span>Next</span></button>
           <div class="scrub" id="scrub" role="group" aria-label="Steps"></div>
           <button class="speed" id="b-speed" title="Playback speed" aria-label="Playback speed">1×</button>
           <button class="pbtn" id="b-full" title="Fullscreen (F)" aria-label="Fullscreen">${ic('expand')}</button>
         </div>
+        <p class="hint">Press <b>Play</b> to watch, or <b>Next</b> to go one step at a time.${scene.controls.length ? ' Change the inputs next to or below the picture and the numbers update.' : ''}<span class="swipe-hint"> On a small screen, swipe the picture sideways or turn your phone.</span></p>
       </section>
 
       <div class="rail">
-        <section class="panel" id="controls" hidden><h4 class="eyebrow">Try it: change the inputs</h4><div id="ctrl-body"></div></section>
-        <section class="panel"><h4 class="eyebrow">Steps</h4><div class="outline" id="outline"></div></section>
+        <section class="panel" id="controls" hidden><h2 class="eyebrow">Try it: change the inputs</h2><div id="ctrl-body"></div></section>
+        <section class="panel"><h2 class="eyebrow">Steps</h2><div class="outline" id="outline"></div></section>
       </div>
     </div>
 
     ${pl.stages.length ? `<section class="pipe" aria-label="Pipeline">
-      <h4 class="eyebrow">Where this sits in the pipeline</h4>
+      <h2 class="eyebrow">Where this sits in the pipeline</h2>
       <div class="pipe-row">${pl.stages.map((s, i) => `${i ? ic('next') : ''}<span class="${i === pl.active ? 'on' : ''}">${esc(s)}</span>`).join('')}</div>
       ${pl.note ? `<p>${esc(pl.note)}</p>` : ''}
     </section>` : ''}
@@ -337,7 +464,7 @@ async function lessonView(id, query, tk) {
 
     ${SITE.support ? `<aside class="support">
       <div><b>Did this lesson help?</b><span>The course is free, with no ads and no sign-up. If it saved you time, you can buy me a coffee.</span></div>
-      <a class="btn coffee" href="${SITE.support}" target="_blank" rel="noopener">${ic('coffee')} Buy me a coffee</a>
+      <a class="btn coffee" href="${SITE.support}" target="_blank" rel="noopener noreferrer">${ic('coffee')} Buy me a coffee</a>
     </aside>` : ''}
 
     <nav class="pager" aria-label="Lesson navigation">
@@ -346,6 +473,7 @@ async function lessonView(id, query, tk) {
     </nav>
     ${footer('footer')}
   </main>`;
+  focusHeading();
 
   const $ = (x) => document.getElementById(x);
 
@@ -358,7 +486,7 @@ async function lessonView(id, query, tk) {
     if (k === 'tools') panel.innerHTML = `${lesson.toolsNote ? `<p class="tools-note">${esc(lesson.toolsNote)}</p>` : ''}<div class="tools">${(lesson.tools || []).map((t) => `<article class="tool"><header><h3>${esc(t.name)}</h3><span>${esc(t.kind || '')}</span></header><p>${esc(t.note)}</p></article>`).join('')}</div>`;
     if (k === 'pitfalls') panel.innerHTML = `<ol class="list warn">${lesson.pitfalls.map((t) => `<li><span aria-hidden="true">!</span><div>${esc(t)}</div></li>`).join('')}</ol>`;
     if (k === 'takeaways') panel.innerHTML = `<ol class="list">${lesson.takeaways.map((t, i) => `<li><span>${i + 1}</span><div>${esc(t)}</div></li>`).join('')}</ol>`;
-    if (k === 'sources') panel.innerHTML = `<ol class="list sources">${(lesson.sources || []).map((s, i) => `<li><span>${i + 1}</span><div><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a><small>${esc(s.url)}</small></div></li>`).join('')}</ol>`;
+    if (k === 'sources') panel.innerHTML = `<ol class="list sources">${(lesson.sources || []).map((s, i) => `<li><span>${i + 1}</span><div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a><small>${esc(s.url)}</small></div></li>`).join('')}</ol>`;
   };
   const tabBtns = [...document.querySelectorAll('.tablist button')];
   const selectTab = (b, focus) => {
@@ -380,9 +508,17 @@ async function lessonView(id, query, tk) {
   const setDrawer = (open) => {
     side.classList.toggle('open', open); scrim.classList.toggle('open', open);
     menuBtn.setAttribute('aria-expanded', open);
-    if (open) side.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'center' });
+    if (open) {
+      const cur = side.querySelector('[aria-current="page"]') || side.querySelector('a, button');
+      cur?.scrollIntoView({ block: 'center' });
+      cur?.focus({ preventScroll: true });
+    }
   };
-  const onMenu = () => setDrawer(!side.classList.contains('open'));
+  // keep keyboard focus inside the open drawer; leaving it closes it and returns focus to the button
+  side.addEventListener('focusout', (e) => {
+    if (side.classList.contains('open') && e.relatedTarget && !side.contains(e.relatedTarget) && e.relatedTarget !== menuBtn) { setDrawer(false); menuBtn.focus(); }
+  });
+  const onMenu = () => { const open = !side.classList.contains('open'); setDrawer(open); if (!open) menuBtn.focus(); };
   menuBtn.addEventListener('click', onMenu);
   scrim.addEventListener('click', () => setDrawer(false));
   side.querySelectorAll('.side-track > button').forEach((b) => b.addEventListener('click', () => {
@@ -397,7 +533,7 @@ async function lessonView(id, query, tk) {
   let dwellAnim = null;
 
   const buildNav = () => {
-    scrub.innerHTML = scene.steps.map((s, i) => `<button type="button" title="${i + 1}. ${esc(s.title)}" aria-label="Step ${i + 1}: ${esc(s.title)}" data-i="${i}"><i></i></button>`).join('');
+    scrub.innerHTML = scene.steps.map((s, i) => `<button type="button" tabindex="-1" title="${i + 1}. ${esc(s.title)}" aria-label="Step ${i + 1}: ${esc(s.title)}" data-i="${i}"><i></i></button>`).join('');
     outline.innerHTML = scene.steps.map((s, i) => `<button type="button" data-i="${i}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(s.title)}</button>`).join('');
   };
   const showStep = (i, swap = true) => {
@@ -418,7 +554,7 @@ async function lessonView(id, query, tk) {
   };
   const player = new Player(stage, {
     onStep: (i) => showStep(i),
-    onState: (playing) => { $('b-play').innerHTML = ic(playing ? 'pause' : 'play'); $('b-play').setAttribute('aria-label', playing ? 'Pause' : 'Play'); },
+    onState: (playing) => { $('b-play').innerHTML = `${ic(playing ? 'pause' : 'play')}<span>${playing ? 'Pause' : 'Play'}</span>`; $('b-play').setAttribute('aria-label', playing ? 'Pause' : 'Play'); },
     onDwell: (ms) => {
       dwellAnim?.cancel(); dwellAnim = null;
       const bar = scrub.querySelector('button.now i');
@@ -433,12 +569,17 @@ async function lessonView(id, query, tk) {
   $('b-next').addEventListener('click', () => player.next());
   $('b-prev').addEventListener('click', () => player.prev());
   $('b-restart').addEventListener('click', () => player.restart());
-  const speeds = [1, 1.5, 2, 0.5];
+  const speeds = [1, 1.25, 1.5, 2, 0.5, 0.75];
   $('b-speed').addEventListener('click', (e) => { const s = speeds[(speeds.indexOf(player.speed) + 1) % speeds.length]; player.setSpeed(s); e.currentTarget.textContent = `${s}×`; });
   const card = $('stage-card');
   const canFull = !!(document.fullscreenEnabled && card.requestFullscreen);
   if (!canFull) $('b-full').hidden = true;
-  const full = () => { if (!canFull) return; if (document.fullscreenElement) document.exitFullscreen(); else card.requestFullscreen(); };
+  const full = () => {
+    if (!canFull) return;
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    // On a phone, full screen is most useful sideways. Not every browser allows locking; that is fine.
+    card.requestFullscreen().then(() => { if (matchMedia('(pointer: coarse)').matches) screen.orientation?.lock?.('landscape').catch(() => {}); }).catch(() => {});
+  };
   $('b-full').addEventListener('click', full);
   const jump = (e) => { const b = e.target.closest('button[data-i]'); if (b) { player.pause(); player.seek(+b.dataset.i); b.blur(); } };
   scrub.addEventListener('click', jump);
@@ -501,6 +642,25 @@ async function lessonView(id, query, tk) {
   };
 }
 
+// ---- privacy notice / terms ----------------------------------------------------------
+function legalView(key) {
+  const doc = LEGAL[key];
+  setMeta(legalMeta(doc), doc.route);
+  app.innerHTML = `<main class="view">
+    <header class="page-head wrap"><span class="eyebrow">${esc(SITE.name)}</span><h1>${esc(doc.title)}</h1><p>${esc(doc.lede)}</p></header>
+    <div class="wrap"><div class="doc">
+      ${legalHtml(doc, (r) => href(r))}
+      ${key === 'privacy' ? `<section><h2>Delete what this site saved on your device</h2>
+        <p>This removes your lesson progress and your display settings from this browser, and switches the live counter off.</p>
+        <p><button type="button" class="btn" id="clear-data">Delete my saved data</button> <span id="clear-done" role="status"></span></p></section>` : ''}
+    </div></div>${footer()}</main>`;
+  document.getElementById('clear-data')?.addEventListener('click', () => {
+    prefs.clearAll();
+    syncLive();
+    document.getElementById('clear-done').textContent = 'Done. Nothing from this site is stored on this device now.';
+  });
+}
+
 function notFound(msg = 'That page is not on the map.') {
   setMeta(notFoundMeta());
   app.innerHTML = `<main class="empty wrap view"><h1>Off the map</h1><p>${esc(msg)}</p><p style="margin-top:24px"><a class="btn" href="${href()}">Back to the start</a></p></main>`;
@@ -510,8 +670,20 @@ function notFound(msg = 'That page is not on the map.') {
 // Real URLs (learn/<id>/, path/<id>/, curriculum/) so every page can be indexed and shared.
 // Each one also exists as a static, pre-rendered HTML file (tools/build-pages.mjs); the app
 // takes over on load and handles later navigation with the History API.
-const scrollToId = (id) => document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+const scrollToId = (id) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: motion.off ? 'auto' : 'smooth', block: 'start' });
+  if (el.tabIndex === -1) el.focus({ preventScroll: true }); // the skip link lands keyboard focus in the content
+};
 let lastKey = null;
+let navCount = 0;
+/** After in-app navigation, move keyboard and screen-reader focus to the new page's heading. */
+function focusHeading() {
+  if (navCount < 2) return; // first load: leave focus where the browser put it
+  const h = app.querySelector('h1');
+  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
 
 function route() {
   // Links from before the site had real URLs looked like #/learn/<id>.
@@ -521,6 +693,7 @@ function route() {
     history.replaceState(null, '', href(clean ? `${clean}/` : '', qs ? `?${qs}` : ''));
   }
   const tk = ++navToken;
+  navCount++;
   lastKey = location.pathname + location.search;
   const rest = location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length).replace(/index\.html$/, '') : '';
   const parts = rest.split('/').filter(Boolean);
@@ -532,7 +705,10 @@ function route() {
   else if (parts[0] === 'curriculum' && parts.length === 1) curriculum();
   else if (parts[0] === 'path' && parts.length === 2) pathView(parts[1]);
   else if (parts[0] === 'learn' && parts.length === 2) lessonView(parts[1], query, tk);
+  else if (parts[0] === 'privacy' && parts.length === 1) legalView('privacy');
+  else if (parts[0] === 'terms' && parts.length === 1) legalView('terms');
   else notFound();
+  if (parts[0] !== 'learn') focusHeading();
   setNav(parts[0] || (anchor === 'paths' ? 'path' : ''));
   if (anchor && !parts.length) requestAnimationFrame(() => scrollToId(anchor));
   else window.scrollTo({ top: 0, behavior: 'instant' });
@@ -557,7 +733,7 @@ document.addEventListener('click', (e) => {
   if (url.href !== location.href) history.pushState(null, '', url.href);
   if (samePage) {
     if (url.hash) { scrollToId(url.hash.slice(1)); setNav(url.hash === '#paths' ? 'path' : ''); }
-    else window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    else window.scrollTo({ top: 0, behavior: motion.off ? 'auto' : 'smooth' });
     return;
   }
   route();

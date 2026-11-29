@@ -5,6 +5,7 @@ const DRAWN = 12;        // individual trees drawn as thin lines
 const SHOWN = 6;         // bootstrap samples shown in the table
 const GRID = 121;        // x positions used to draw and score a curve
 const P_FEAT = 9, M_FEAT = 3;
+const NOISE_SD = 0.9;    // standard deviation of the noise added to the true curve
 const truth = (x) => 5 + 3 * Math.sin(0.8 * x);
 
 // A regression tree on one feature: greedy splits that minimise the squared error, to a depth limit.
@@ -116,7 +117,7 @@ export default {
     // ---- data: noisy samples of a known curve (synthetic, so the truth is available for scoring)
     const rnd = u.rng(11);
     const xs = u.range(N, (i) => u.round(0.6 + i * 0.8 + (rnd() - 0.5) * 0.4, 2));
-    const ys = xs.map((x) => u.round(u.clamp(truth(x) + u.gauss(rnd) * 0.9, 0.3, 9.7), 2));
+    const ys = xs.map((x) => u.round(u.clamp(truth(x) + u.gauss(rnd) * NOISE_SD, 0.3, 9.7), 2));
     const gx = u.range(GRID, (i) => (10 * i) / (GRID - 1));
     const gt = gx.map(truth);
     const mse = (pred) => u.mean(pred.map((p, i) => (p - gt[i]) ** 2));
@@ -143,6 +144,12 @@ export default {
     const oobRows = oob.map((p, i) => (p.length ? (u.mean(p) - ys[i]) ** 2 : null)).filter((v) => v != null);
     const oobMse = oobRows.length ? u.mean(oobRows) : 0;
     const inBagMse = u.mean(xs.map((x, i) => (u.mean(forest.slice(0, B).map((t) => t.f(x))) - ys[i]) ** 2));
+    // what a fresh noisy row would cost on average: error against the curve plus the noise variance
+    const oobWord = oobMse > ensMse + NOISE_SD ** 2 ? 'a leak-free, here pessimistic, error estimate' : 'a leak-free error estimate';
+    // does the error curve settle? compare its range from ten trees on with the drop from one tree
+    const tail = forestMse.slice(9);
+    const tailLo = Math.min(...tail), tailHi = Math.max(...tail);
+    const settles = forestMse[0] > tailHi && tailHi - tailLo < 0.25 * (forestMse[0] - tailLo);
     const left1 = forest[0].count.filter((c) => c === 0).length;
     const oobShare = u.mean(forest.slice(0, B).map((t) => t.count.filter((c) => c === 0).length / N));
     const expectOob = (1 - 1 / N) ** N;
@@ -191,7 +198,7 @@ export default {
 
     s.step('Noisy data, hidden curve', 'Twelve training rows scattered around a smooth curve. The data is synthetic, so we know the true curve and can measure how far any model is from it. A real model sees only the dots.', () => {});
 
-    s.step('One deep tree', `A single regression tree${depth >= 4 ? ', grown deep,' : ` of depth ${depth}`} predicts in flat steps. ${singleTrain < 0.005 ? 'It passes through every dot: training error 0. It has memorised the noise along with the signal.' : `Its training error is ${f2(singleTrain)}: at this depth it cannot follow every dot.`} Against the true curve its error is ${f2(mse(singleCurve))}.`, () => {
+    s.step(depth >= 4 ? 'One deep tree' : `One tree of depth ${depth}`, `A single regression tree${depth >= 4 ? ', grown deep,' : ` of depth ${depth}`} predicts in flat steps. ${singleTrain < 0.005 ? 'It passes through every dot: training error 0. It has memorised the noise along with the signal.' : `Its training error is ${f2(singleTrain)}: at this depth it cannot follow every dot.`} Against the true curve its error is ${f2(mse(singleCurve))}.`, () => {
       main.set({ series: lines({ one: 1 }) });
     });
 
@@ -221,7 +228,7 @@ export default {
       errBars.set({ values: [mse(singleCurve), meanTreeMse, ensMse], hl: 2 });
     });
 
-    s.step('More trees: a plateau',`Error of the average as trees are added, from 1 to ${MAX_TREES}. It falls quickly, then levels off. Extra trees do not overfit; they only stop helping. The slider sets B.`, () => {
+    s.step('More trees: a plateau',`Error of the average as trees are added, from 1 to ${MAX_TREES}. ${settles ? 'It falls quickly, then levels off. Extra trees do not overfit; they only stop helping.' : `It is ${f2(forestMse[0])} with one tree and stays between ${f2(tailLo)} and ${f2(tailHi)} from ten trees on: a noisy plateau, not a steady fall. Extra trees do not overfit.`} The slider sets B.`, () => {
       errBars.hide();
       errPlot.show();
     });
@@ -231,7 +238,7 @@ export default {
       feats.show();
     });
 
-    s.step('Out-of-bag rows', `Each tree left out about a third of the rows (${(oobShare * 100).toFixed(0)}% here; ${(expectOob * 100).toFixed(0)}% expected for n = 12, tending to 36.8%). Scoring each row only with trees that never saw it gives an honest error of ${f2(oobMse)}, against ${f2(inBagMse)} if every tree scores every row.`, () => {
+    s.step('Out-of-bag rows', `Each tree left out about a third of the rows (${(oobShare * 100).toFixed(0)}% here; ${(expectOob * 100).toFixed(0)}% expected for n = 12, tending to 36.8%). Scoring each row only with trees that never saw it gives ${oobWord} of ${f2(oobMse)}, against ${f2(inBagMse)} if every tree scores every row.`, () => {
       feats.hide();
       table.set({ opacity: 1, hl: zeros(B) });
     });

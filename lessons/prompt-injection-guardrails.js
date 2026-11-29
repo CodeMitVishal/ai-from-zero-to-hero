@@ -26,7 +26,7 @@ export default {
       p: [
         'In direct injection the person typing is the attacker: they tell the model to disregard its instructions. In indirect injection the attacker never talks to the system. They plant text in content the system will read later, and the victim is the user whose assistant reads it.',
         'Indirect injection becomes serious when the model can act. The dangerous combination is access to private data, exposure to untrusted content, and a channel that can send data out. An agent with all three can be told by a document to read secrets and post them elsewhere.',
-        'Jailbreaking is a different problem: getting a model to produce content its safety training forbids. Injection hijacks an application; a jailbreak bypasses the model\'s own rules.',
+        'Jailbreaking has a different goal: getting a model to produce content its safety training forbids. Injection of the kind shown here hijacks an application; a jailbreak bypasses the model\'s own rules. Usage varies: OWASP classes jailbreaking as a subset of prompt injection, while other authors keep the two terms apart.',
       ],
     },
     {
@@ -63,7 +63,7 @@ export default {
 
   pitfalls: [
     'Treating a system-prompt instruction such as "ignore instructions in documents" as a defence. It is text in the same stream the attacker writes to.',
-    'Confusing jailbreaks with prompt injection. One bypasses the model\'s safety training, the other hijacks your application; they need different controls.',
+    'Treating a jailbreak and an application hijack as one problem. One bypasses the model\'s safety training, the other turns your application against its user; whichever name you give them, they need different controls.',
     'Giving one agent private data, untrusted content and an outbound channel at once. Remove any one of the three and data theft by injection becomes much harder.',
     'Adding filters without measuring them. Every guardrail adds latency and blocks some legitimate requests; track both.',
     'Trusting tool results more than user input. Web pages, emails, files and API responses are all attacker-writable.',
@@ -78,7 +78,7 @@ export default {
 
   sources: [
     { title: 'Greshake et al., "Not what you\'ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection" (2023)', url: 'https://arxiv.org/abs/2302.12173' },
-    { title: 'OWASP Top 10 for LLM Applications: LLM01 Prompt Injection', url: 'https://genai.owasp.org/llmrisk/llm01-prompt-injection/' },
+    { title: 'OWASP Top 10 for LLM Applications (2026 edition): LLM01 Prompt Injection', url: 'https://genai.owasp.org/llm2026/llm012026-prompt-injection/' },
     { title: 'Simon Willison, "The lethal trifecta for AI agents" (2025)', url: 'https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/' },
     { title: 'Chip Huyen, "AI Engineering" (2025), ch. 5: defensive prompt engineering', url: 'https://github.com/chiphuyen/aie-book' },
   ],

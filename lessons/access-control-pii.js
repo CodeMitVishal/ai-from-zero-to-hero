@@ -43,7 +43,7 @@ export default {
       h: 'Who is asking, and what may they see',
       p: [
         'Authentication establishes who the user is. In a company this is usually single sign-on: an identity provider confirms the login and hands the application a signed statement of the user\'s identity and group memberships, using SAML or OpenID Connect.',
-        'Authorisation decides what that identity may read or do. Role-based access control attaches permissions to roles such as "HR partner". Attribute-based access control evaluates rules over attributes of the user and the resource, such as department, region or document classification.',
+        'Authorisation decides what that identity may read or do. Role-based access control attaches permissions to roles such as "HR partner". Attribute-based access control evaluates rules over attributes of the user and the resource, such as department, region or document classification, together with conditions of the environment, such as the time of day or the network a request comes from.',
       ],
     },
     {
@@ -104,10 +104,10 @@ export default {
 
   sources: [
     { title: 'Microsoft Presidio documentation', url: 'https://microsoft.github.io/presidio/' },
-    { title: 'OWASP Top 10 for LLM Applications (2025 edition)', url: 'https://genai.owasp.org/llm-top-10/' },
+    { title: 'OWASP Top 10 for LLM Applications (2026 edition)', url: 'https://genai.owasp.org/top-10-for-llm-applications-2026/' },
     { title: 'Open Policy Agent documentation', url: 'https://www.openpolicyagent.org/docs' },
     { title: 'OpenFGA documentation', url: 'https://openfga.dev/docs' },
-    { title: 'Palantir Foundry: Ontology overview', url: 'https://www.palantir.com/docs/foundry/ontology/overview' },
+    { title: 'Hu et al., NIST SP 800-162, "Guide to Attribute Based Access Control (ABAC) Definition and Considerations" (2014)', url: 'https://doi.org/10.6028/NIST.SP.800-162' },
   ],
 
   build(s) {
@@ -185,7 +185,7 @@ export default {
     const flowArrows = [0, 1, 2].map((i) => s.arrow({ from: flow[i], to: flow[i + 1], opacity: 0, progress: 0 }));
     const showRow = (i) => { spans[i].show(); hows[i].show(); };
 
-    s.step('A question for the HR assistant', `${user.name}, ${/^[aeiou]/i.test(user.role) ? 'an' : 'a'} ${user.role}, asks about bonuses. The assistant answers from six indexed chunks. Some are public inside the company. Some are not.`, () => {
+    s.step('A question for the HR assistant', `${user.name}, ${/^([aeiou]|HR\b)/i.test(user.role) ? 'an' : 'a'} ${user.role}, asks about bonuses. The assistant answers from six indexed chunks. Some are public inside the company. Some are not.`, () => {
       query.glow();
     });
 

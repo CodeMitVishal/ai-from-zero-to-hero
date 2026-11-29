@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Tokenization &amp; BPE Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="Text becomes integers by repeatedly merging the most frequent pair of symbols. It is the first and last step of every LLM call. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/tokenization-bpe/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/tokenization-bpe.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Tokenisation with byte-pair encoding","headline":"Tokenisation with byte-pair encoding explained visually, step by step","description":"Text becomes integers by repeatedly merging the most frequent pair of symbols. It is the first and last step of every LLM call.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/tokenization-bpe/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Tokenisation with byte-pair encoding","about":"Transformers & LLM internals","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://arxiv.org/abs/1508.07909","https://karpathy.ai/zero-to-hero.html","https://github.com/karpathy/minbpe","https://huggingface.co/learn/llm-course/chapter6/5","https://github.com/openai/tiktoken"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Tokenisation with byte-pair encoding","headline":"Tokenisation with byte-pair encoding explained visually, step by step","description":"Text becomes integers by repeatedly merging the most frequent pair of symbols. It is the first and last step of every LLM call.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/tokenization-bpe/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Tokenisation with byte-pair encoding","about":"Transformers & LLM internals","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://arxiv.org/abs/1508.07909","https://karpathy.ai/zero-to-hero.html","https://github.com/karpathy/minbpe","https://huggingface.co/learn/llm-course/chapter6/5","https://github.com/openai/tiktoken"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Transformers & LLM internals","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Tokenisation with byte-pair encoding","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/tokenization-bpe/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,20 +55,20 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">05 Transformers &amp; LLM internals</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">06 Transformers &amp; LLM internals</a></p>
       <h1>Tokenisation with byte-pair encoding</h1>
       <p>Text becomes integers by repeatedly merging the most frequent pair of symbols. It is the first and last step of every LLM call.</p>
-      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
+      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>, <a href="../../path/ai-security/">AI Security Engineer Roadmap</a>.</p>
       <h2>How tokenisation with byte-pair encoding works, step by step</h2>
       <ol><li><strong>Models read numbers.</strong> A model works on integers, not letters. This tiny training text has 17 characters. A tokeniser has to turn any text into ids from a fixed vocabulary, and back again.</li><li><strong>Start from bytes.</strong> Every character is stored as bytes, and a byte is a number from 0 to 255: t is 116, h is 104. Those 256 values are the starting vocabulary, so any text can already be encoded, one token per byte.</li><li><strong>Count adjacent pairs.</strong> Count how often each pair of neighbouring symbols occurs. Here pairs are counted inside words. &quot;a&quot; followed by &quot;t&quot; is the most frequent: 3 times.</li><li><strong>Merge the top pair.</strong> Every &quot;a&quot; + &quot;t&quot; is replaced by one new symbol, &quot;at&quot;, which gets the next free id: 256. The text is now 14 symbols long instead of 17.</li><li><strong>Count again, merge again.</strong> Recount on the shorter text. &quot;t&quot; + &quot;h&quot; now leads with 2 (a tie goes to the pair seen first) and becomes token 257. The text shrinks to 12 symbols.</li><li><strong>Repeat to the target size.</strong> Training stops after a chosen number of merges, here 3. Merge 3 joined &quot;th&quot; + &quot;e&quot; into &quot;the&quot;, built on an earlier merge. The vocabulary has 256 + 3 = 259 tokens.</li><li><strong>The result is a table.</strong> A trained tokeniser is just this ordered list of merges. GPT-2 uses the same recipe at scale: 256 bytes + 50,000 merges + 1 special end-of-text token = 50,257 ids.</li><li><strong>Encode new text.</strong> To encode &quot;that&quot;, start from its bytes: 116, 104, 97, 116. It never appeared in the training text, and that does not matter.</li><li><strong>Replay the merges in order.</strong> Apply each learned merge in the order it was learned. Merges 256 and 257 apply here, leaving &quot;th&quot; &quot;at&quot;.</li><li><strong>Ids go to the model.</strong> The model receives [257, 256]: 2 tokens for 4 characters. It never sees the letters inside a token, which is one reason language models are poor at spelling tasks.</li><li><strong>Decoding reverses it.</strong> To turn model output back into text, look up the bytes behind each id and join them. Nothing is lost: decoding the encoded ids always returns the original text.</li><li><strong>Tokens are not words.</strong> Frequent strings become single tokens; rare ones are spelled from pieces. Every model family has its own table, so the same text costs a different number of tokens on each.</li></ol>
       <h2>Under the hood</h2>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://arxiv.org/abs/1508.07909" rel="noopener">Sennrich, Haddow, Birch, &quot;Neural Machine Translation of Rare Words with Subword Units&quot; (2016)</a></li><li><a href="https://karpathy.ai/zero-to-hero.html" rel="noopener">Andrej Karpathy, &quot;Let's build the GPT Tokenizer&quot; (Neural Networks: Zero to Hero)</a></li><li><a href="https://github.com/karpathy/minbpe" rel="noopener">karpathy/minbpe: minimal BPE implementation</a></li><li><a href="https://huggingface.co/learn/llm-course/chapter6/5" rel="noopener">Hugging Face LLM Course: Byte-Pair Encoding tokenization</a></li><li><a href="https://github.com/openai/tiktoken" rel="noopener">openai/tiktoken</a></li></ul>
       <p>Previous: <a href="../../learn/word-embeddings/">Learned embeddings</a>. Next: <a href="../../learn/token-positional-embeddings/">Token &amp; positional embeddings</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

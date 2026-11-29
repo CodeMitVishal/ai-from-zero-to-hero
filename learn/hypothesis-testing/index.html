@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Hypothesis tests, p-values and confidence intervals Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="Ask how surprising your data would be if nothing were going on, and decide in advance how much surprise is enough. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/hypothesis-testing/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/hypothesis-testing.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Hypothesis tests, p-values and confidence intervals","headline":"Hypothesis tests, p-values and confidence intervals explained visually, step by step","description":"Ask how surprising your data would be if nothing were going on, and decide in advance how much surprise is enough.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/hypothesis-testing/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Hypothesis tests, p-values and confidence intervals","about":"Working with data","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://doi.org/10.1080/00031305.2016.1154108","https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html","https://www.statlearning.com/","https://doi.org/10.1111/j.2517-6161.1995.tb02031.x","https://www.openintro.org/book/os/"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Hypothesis tests, p-values and confidence intervals","headline":"Hypothesis tests, p-values and confidence intervals explained visually, step by step","description":"Ask how surprising your data would be if nothing were going on, and decide in advance how much surprise is enough.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/hypothesis-testing/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Hypothesis tests, p-values and confidence intervals","about":"Working with data","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://doi.org/10.1080/00031305.2016.1154108","https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html","https://www.statlearning.com/","https://doi.org/10.1111/j.2517-6161.1995.tb02031.x","https://www.openintro.org/book/os/"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Working with data","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Hypothesis tests, p-values and confidence intervals","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/hypothesis-testing/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,17 +55,17 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">02 Working with data</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">03 Working with data</a></p>
       <h1>Hypothesis tests, p-values and confidence intervals</h1>
       <p>Ask how surprising your data would be if nothing were going on, and decide in advance how much surprise is enough.</p>
       <p>Part of: <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
@@ -75,7 +73,7 @@
       <ol><li><strong>Two groups, one question.</strong> Sixteen plants, eight per fertiliser. Group A averaged 21.15 cm of growth, group B 23.22 cm: a difference of 2.07. But plants vary, and two groups given the same fertiliser would differ too.</li><li><strong>Assume nothing is going on.</strong> Start from the sceptical position, H₀: the fertilisers are equally good and the gap is chance. Fix α = 0.05 now, before testing: the risk of a false alarm you will tolerate. Only data that would be rare under H₀ will count against it.</li><li><strong>Measure the noise.</strong> How much do group means wobble by chance? The plants' pooled standard deviation is 1.60 cm. For a difference between two means of 8 plants each, the standard error is 1.60 × √(2/8) = 0.80 cm.</li><li><strong>One number: t.</strong> Divide the difference by its standard error: t = 2.07 / 0.80 = 2.60. The observed gap is 2.6 standard errors wide. This single number, the test statistic, is signal measured in units of noise.</li><li><strong>What chance alone produces.</strong> If H₀ were true and the experiment were repeated endlessly, t would follow this curve: Student's t distribution with 14 degrees of freedom. Values near 0 are common. Values beyond ±3 turn up by chance only about 1% of the time.</li><li><strong>Where our result lands.</strong> Mark the observed t = 2.60 on the curve. It sits out in the tail, where chance results seldom fall.</li><li><strong>The p-value.</strong> Shade everything at least as far from zero as 2.60, in both tails, because a gap in either direction would have been as surprising. That area is the p-value: 0.021. It is the chance of a result this extreme if H₀ were true.</li><li><strong>Decide.</strong> p = 0.021 is below α = 0.05, so reject H₀: the data are hard to explain by chance alone. Equivalently, |t| = 2.60 is beyond the critical value 2.14 (dashed), which cuts off a total area of α.</li><li><strong>Two ways to be wrong.</strong> If H₀ is true, t still lands beyond the dashed lines 5% of the time: a false positive, or Type I error. If the effect is real but t lands inside them, that is a miss, a Type II error. Power is the chance of not missing.</li><li><strong>A confidence interval.</strong> Estimate ± critical value × SE: 2.07 ± 2.14 × 0.80 gives 0.36 to 3.79 cm. It holds every effect size the test would not reject, so it excludes 0 exactly because p &lt; α. Its width shows how precise the estimate is.</li><li><strong>Twenty tests on noise.</strong> Run 20 experiments where the fertilisers truly are identical. Each has a 5% chance of p &lt; 0.05, so the chance of at least one false alarm is 1 − 0.95²⁰ = 64%. In this one simulated run 1 of 20 crosses the line. Bonferroni would require p &lt; 0.0025.</li><li><strong>Read a p-value honestly.</strong> p = 0.021 means: if there were no effect, data this extreme would turn up with that probability. It is not the probability that H₀ is true, and it says nothing about how big or important the effect is. Report the interval too.</li></ol>
       <h2>Under the hood</h2>
       <h3>The logic: argue by contradiction</h3><p>You see a difference between two groups. Samples always differ a little by chance, so the question is whether this difference is larger than chance alone would produce. A hypothesis test answers by assuming the boring explanation and checking whether the data are compatible with it.</p><p>The boring explanation is the null hypothesis H₀: there is no real effect. The alternative H₁ says there is one. Before looking at the data you choose a significance level α, often 0.05: the rate of false alarms you are prepared to accept.</p>
-      <h3>Test statistic and null distribution</h3><p>Reduce the data to one number that measures the effect relative to the noise. For two group means this is the t statistic: the difference in means divided by its standard error. A t of 0 means no difference; a t of 3 means the difference is three standard errors wide.</p><p>If H₀ were true and the experiment were repeated many times, the statistic would follow a known distribution, here Student's t with n₁ + n₂ − 2 degrees of freedom. That is the null distribution: the scatter you should expect from chance alone.</p><pre>t = (x̄_B − x̄_A) / SE        SE = s_pooled · √(1/n₁ + 1/n₂)</pre>
+      <h3>Test statistic and null distribution</h3><p>Reduce the data to one number that measures the effect relative to the noise. For two group means this is the t statistic: the difference in means divided by its standard error. A t of 0 means no difference; a t of 3 means the difference is three standard errors wide.</p><p>If H₀ were true and the experiment were repeated many times, the statistic would follow a known distribution, here Student's t with n₁ + n₂ − 2 degrees of freedom, provided the measurements are independent, roughly normal and equally variable in both groups. That is the null distribution: the scatter you should expect from chance alone.</p><pre>t = (x̄_B − x̄_A) / SE        SE = s_pooled · √(1/n₁ + 1/n₂)</pre>
       <h3>p-value and decision</h3><p>The p-value is the area of the null distribution at least as far from zero as the statistic you observed. It is the probability, assuming H₀ is true, of data this extreme or more so. If p is below α you reject H₀; otherwise you fail to reject it, which is not the same as showing it is true.</p><p>Two errors are possible. A Type I error rejects a true H₀ (a false positive); its rate is α by construction. A Type II error fails to reject a false H₀ (a missed effect); its rate is β. Power is 1 − β, the chance of detecting an effect that is really there, and it rises with sample size and effect size.</p><pre>p = P( |T| ≥ |t_observed|  given H₀ )        reject H₀ if p &lt; α</pre>
       <h3>Confidence intervals and many tests</h3><p>A 95% confidence interval for the difference is the estimate plus or minus a critical value times the standard error. It contains exactly the effect sizes that a test at α = 0.05 would not reject, so it includes 0 precisely when p &gt; 0.05. It is more informative than a p-value because it shows how large the effect might plausibly be.</p><p>Each test at α = 0.05 has a 5% false-alarm rate. Run twenty independent tests on pure noise and the chance of at least one &quot;significant&quot; result is 64%. When testing many hypotheses, tighten the threshold: Bonferroni divides α by the number of tests, and the Benjamini–Hochberg procedure controls the expected share of false discoveries instead.</p><pre>CI = (x̄_B − x̄_A) ± t_crit · SE        P(at least one false alarm in m tests) = 1 − (1 − α)^m</pre>
       <h2>Tools that implement it</h2>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://doi.org/10.1080/00031305.2016.1154108" rel="noopener">Wasserstein and Lazar, &quot;The ASA Statement on p-Values: Context, Process, and Purpose&quot; (2016)</a></li><li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html" rel="noopener">SciPy documentation: scipy.stats.ttest_ind</a></li><li><a href="https://www.statlearning.com/" rel="noopener">James, Witten, Hastie, Tibshirani, &quot;An Introduction to Statistical Learning&quot;, ch. 13: Multiple testing</a></li><li><a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x" rel="noopener">Benjamini and Hochberg, &quot;Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing&quot; (1995)</a></li><li><a href="https://www.openintro.org/book/os/" rel="noopener">Diez, Çetinkaya-Rundel and Barr, &quot;OpenIntro Statistics&quot; (4th ed.)</a></li></ul>
       <p>Previous: <a href="../../learn/central-limit-theorem/">The central limit theorem</a>. Next: <a href="../../learn/ab-testing/">A/B testing</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

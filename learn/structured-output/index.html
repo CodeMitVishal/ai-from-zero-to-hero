@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Structured output Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="Get JSON that always parses by removing every token the schema forbids before the model picks one. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/structured-output/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/structured-output.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Structured output","headline":"Structured output explained visually, step by step","description":"Get JSON that always parses by removing every token the schema forbids before the model picks one.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/structured-output/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Structured output","about":"AI engineering","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://platform.claude.com/docs/en/build-with-claude/structured-outputs","https://developers.openai.com/api/docs/guides/structured-outputs","https://arxiv.org/abs/2307.09702","https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Structured output","headline":"Structured output explained visually, step by step","description":"Get JSON that always parses by removing every token the schema forbids before the model picks one.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/structured-output/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Structured output","about":"AI engineering","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://platform.claude.com/docs/en/build-with-claude/structured-outputs","https://developers.openai.com/api/docs/guides/structured-outputs","https://arxiv.org/abs/2307.09702","https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"AI engineering","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Structured output","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/structured-output/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,27 +55,27 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">06 AI engineering</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">07 AI engineering</a></p>
       <h1>Structured output</h1>
       <p>Get JSON that always parses by removing every token the schema forbids before the model picks one.</p>
-      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
+      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>, <a href="../../path/ai-security/">AI Security Engineer Roadmap</a>.</p>
       <h2>How structured output works, step by step</h2>
       <ol><li><strong>Code will read this.</strong> The reply must be a JSON object with a sentiment from a fixed list and an integer score. A program will parse it, so &quot;usually right&quot; is not good enough. Pick a decoding mode to compare.</li><li><strong>Schema becomes a state machine.</strong> The schema is compiled into a grammar: a machine with one state per position, each allowing only certain tokens.</li><li><strong>The model proposes.</strong> The model scores candidates for the first token as usual (the scores in this lesson are illustrative). Its favourite is Sure, here: { at 0.53: a friendly preface that no parser will accept. The plain brace gets 0.29.</li><li><strong>Mask, renormalise, pick.</strong> 3 of 4 candidates are illegal here and drop to 0. The rest are renormalised: { = 1.00. A masked token has its logit set to −∞, so softmax gives it exactly zero.</li><li><strong>A key the schema names.</strong> Next comes a key. 3 of 4 candidates are illegal here and drop to 0. The rest are renormalised: &quot;sentiment&quot;: = 1.00.</li><li><strong>The model has its own idea.</strong> For the value, the model prefers &quot;very positive&quot; (0.48), which is not one of the three allowed labels. &quot;positive&quot; is close behind at 0.35.</li><li><strong>Only enum values survive.</strong> 2 of 5 candidates are illegal here and drop to 0. The rest are renormalised: &quot;positive&quot; = 0.84. The next key, &quot;score&quot;, is the only legal continuation, so it is emitted without a choice.</li><li><strong>A number, not a string.</strong> The schema wants an integer here. The model's favourite was &quot;9/10&quot;. 3 of 4 candidates are illegal here and drop to 0. The rest are renormalised: 9 = 1.00.</li><li><strong>Close the object.</strong> 2 of 3 candidates are illegal here and drop to 0. The rest are renormalised: } = 1.00. An extra key is illegal because additionalProperties is false.</li><li><strong>Parse and validate.</strong> The finished string is handed to a parser. It parses and matches the schema, as it must: no other outcome was possible.</li><li><strong>Shape, not truth.</strong> Even strict mode has limits. If generation stops at the token limit, the object is cut short and will not parse. And nothing checks that 9 is the right score. Check the stop reason, then validate the values.</li><li><strong>Remove what is illegal.</strong> Strict mode masked every token that could break the schema, so the output had to match. The model is not smarter; its choices are narrower.</li></ol>
       <h2>Under the hood</h2>
       <h3>Why asking nicely is not enough</h3><p>When code consumes a model's reply, the reply has to parse. A prompt that says &quot;answer in JSON&quot; works most of the time, and then one day the model adds a friendly sentence in front, uses a value outside your list, or returns a number as a string. At scale, &quot;most of the time&quot; is a steady stream of failures.</p><p>The fix does not depend on the model behaving. It changes the decoding step so that an invalid output cannot be produced.</p>
       <h3>A schema becomes a grammar</h3><p>A JSON Schema describes a set of valid strings. It can be compiled into a grammar, in effect a state machine: after any prefix of output, the machine knows which characters, and therefore which tokens, could legally come next. After an opening brace only a quoted key from the schema is legal; after an enum key only the listed values; inside an integer only digits.</p>
       <h3>Mask, renormalise, sample</h3><p>At every step the model produces a logit for every token in its vocabulary, as always. Before sampling, the decoder asks the grammar which tokens are legal in the current state and sets the logit of every other token to −∞. Softmax then gives those tokens probability exactly zero and spreads the remaining probability over the legal ones.</p><p>The model's preferences still decide among legal tokens. The chosen token advances the state machine and the loop repeats. When only one token is legal, it is emitted without any real choice. The finished output is guaranteed to parse and to match the schema.</p><pre>logitᵢ ← −∞  for every token i the grammar forbids,   then   p = softmax(logits)</pre>
-      <h3>Weaker alternatives and limits</h3><p>JSON mode applies a grammar for JSON in general: the output is valid JSON, but keys, types and values are not checked against your schema. Prompt-then-validate uses no grammar at all: you parse the reply, validate it, and retry on failure.</p><p>The guarantee is about shape. A well-formed value can still be wrong. An output cut off by the token limit, or a refusal, may not match the schema, so check the stop reason before parsing. Providers support only a subset of JSON Schema, and the first request with a new schema is slower while its grammar is compiled.</p>
+      <h3>Weaker alternatives and limits</h3><p>JSON mode constrains the output to valid JSON in general: keys, types and values are not checked against your schema. Open runtimes such as llama.cpp do this with a generic JSON grammar, as the animation does; hosted providers do not all document how. Prompt-then-validate uses no grammar at all: you parse the reply, validate it, and retry on failure.</p><p>The guarantee is about shape. A well-formed value can still be wrong. An output cut off by the token limit, or a refusal, may not match the schema, so check the stop reason before parsing. Providers support only a subset of JSON Schema, and the first request with a new schema is slower while its grammar is compiled.</p>
       <h2>Tools that implement it</h2>
       <p>Hosted APIs run the grammar inside their sampler. With open models you attach it to the decoding loop yourself.</p>
       <ul><li><strong>OpenAI Structured Outputs</strong> (API feature): A json_schema response format with strict: true compiles your schema to a grammar and masks tokens during sampling. Strict mode requires additionalProperties: false and every field listed in required.</li><li><strong>Anthropic structured outputs</strong> (API feature): A JSON output format, or strict: true on a tool definition, constrains decoding to the schema. Some schema features, such as numeric minimum and maximum or recursion, are not supported, and compiled grammars are cached.</li><li><strong>Outlines</strong> (library): Turns a JSON Schema, Pydantic model or regular expression into a state machine over the tokenizer's vocabulary and masks logits at each step of a local model.</li><li><strong>llama.cpp GBNF grammars</strong> (runtime feature): Takes a grammar written in GBNF, or converted from a JSON Schema, and rejects tokens that would break it while sampling.</li><li><strong>XGrammar</strong> (library): A grammar engine built for speed: it precomputes which tokens are legal per state so the mask is cheap to apply inside inference servers.</li><li><strong>Instructor + Pydantic</strong> (library): A validate-and-retry layer: parses the reply into a Pydantic model and, if validation fails, sends the error back to the model and asks again.</li></ul>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" rel="noopener">Anthropic documentation: Structured outputs</a></li><li><a href="https://developers.openai.com/api/docs/guides/structured-outputs" rel="noopener">OpenAI documentation: Structured model outputs</a></li><li><a href="https://arxiv.org/abs/2307.09702" rel="noopener">Willard and Louf, &quot;Efficient Guided Generation for Large Language Models&quot; (Outlines, 2023)</a></li><li><a href="https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md" rel="noopener">llama.cpp: GBNF grammars</a></li></ul>
       <p>Previous: <a href="../../learn/prompt-anatomy/">Anatomy of a prompt</a>. Next: <a href="../../learn/tool-calling/">Tool calling</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

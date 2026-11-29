@@ -21,7 +21,7 @@ export default {
       h: 'The loss: mean squared error',
       p: [
         'For every training example the residual is the gap between the prediction and the true value. Square each residual, so that positive and negative gaps cannot cancel and large misses count more, then average. That average is the mean squared error (MSE).',
-        'Fitting the model means choosing the weights that minimise the MSE. Because the MSE is a quadratic bowl in the weights, it has a single lowest point and no other local minima.',
+        'Fitting the model means choosing the weights that minimise the MSE. Because the MSE is a quadratic bowl in the weights, it has a single lowest point and no other local minima, provided no feature is an exact linear combination of the others.',
       ],
       formula: 'MSE = (1/n) · Σ (ŷᵢ − yᵢ)²',
     },
@@ -176,7 +176,7 @@ export default {
       setLine(wBest);
     });
 
-    s.step('No search needed', `Setting the slope of the bowl to zero gives a formula. Here w = ${f2(sxy)} / ${f2(sxx)} = ${wBest.toFixed(3)} and b = ${f2(ym)} − ${wBest.toFixed(3)} × ${xm} = ${bBest.toFixed(3)}. With many features this becomes the normal equations.`, () => {
+    s.step('No search needed', `Setting the slope of the bowl to zero gives a formula. Here w = ${f2(sxy)} / ${f2(sxx)} = ${wBest.toFixed(3)} and b = ${ym.toFixed(3)} − ${wBest.toFixed(3)} × ${xm} = ${bBest.toFixed(3)}. With many features this becomes the normal equations.`, () => {
       setLine(wBest, { sq: false });
       code.set({ hl: [2, 3] });
       rW.pulse(); rB.pulse();

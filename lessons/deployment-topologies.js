@@ -208,7 +208,7 @@ export default {
       notes.forEach((n) => n.show());
     });
 
-    s.step('Apply the requirement', `The customer's rule is "${req.label}". Check each row: a topology passes only if every link the rule forbids is closed. ${nPass} of 5 pass.`, () => {
+    s.step('Apply the requirement', `The customer's rule is "${req.label}". Check each row: a topology passes only if every link the rule forbids is closed. ${nPass} of 5 pass${nPass === 1 ? 'es' : ''}.`, () => {
       banner.show().pulse();
       marks.forEach((m) => m.show());
     });

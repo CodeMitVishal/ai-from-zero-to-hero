@@ -1,0 +1,91 @@
+# Architecture
+
+A static site. No server code, no dependencies, no bundler. GitHub Pages serves the repository root of
+`main` as files (`.nojekyll` is present).
+
+## Layout
+
+```
+assets/js/site.js          facts about the site: name, URL, repo, support link, legal contact
+assets/js/curriculum.js    PATHS and TRACKS: every lesson id, title, blurb and the paths it belongs to
+assets/js/seo.js           routes, page titles, descriptions, FAQ
+assets/js/legal.js         privacy notice and terms, as data
+assets/js/showcase.js      which lessons the home page carousel and picture reel show
+assets/js/boot.js          classic script in <head>: applies saved display settings before first paint
+assets/js/prefs.js         Display panel + the privacy choice; one JSON object in localStorage
+assets/js/presence.js      optional live counter (minimal MQTT over WebSocket)
+assets/js/app.js           router and views (home, curriculum, path, lesson, privacy, terms)
+assets/js/engine/scene.js  pure scene builder; runs in Node and the browser
+assets/js/engine/render.js SVG renderer (class Stage)
+assets/js/engine/player.js playback (class Player)
+assets/js/engine/motion.js the visitor's motion setting, read by renderer and player
+assets/js/ready.js         GENERATED list of published lesson ids (have a file, build, not draft: true)
+assets/js/published.js     counts and lists of published lessons: use these for anything a visitor reads
+assets/css/site.css        design system and page layout
+assets/css/stage.css       styles for elements inside a lesson's SVG stage
+assets/css/fonts.css       GENERATED @font-face rules for the self-hosted fonts
+assets/fonts/              self-hosted woff2 files
+assets/og/                 1200x630 social cards, one per lesson
+lessons/<id>.js            one lesson each
+tools/                     Node scripts: check, shot, pageshot, manifest, build-pages, og, fetch-fonts, video
+docs/AUTHORING.md          how to write a lesson (the engine API and the quality bar)
+specs/                     this folder
+```
+
+Generated and never edited by hand: `index.html`, `curriculum/`, `path/`, `learn/`, `privacy/`, `terms/`,
+`404.html`, `sitemap.xml`, `robots.txt`, `llms.txt`, `manifest.webmanifest`, `assets/js/ready.js`,
+`assets/css/fonts.css`.
+
+## Routes
+
+| URL | View | Source of content |
+|---|---|---|
+| `/` | home | `app.js`, `showcase.js`, `seo.js` FAQ |
+| `curriculum/` | all tracks | `curriculum.js` |
+| `path/<pathId>/` | one path, in order | `curriculum.js` |
+| `learn/<lessonId>/` | a lesson. `?path=<id>` keeps the path's order, `?step=<n>` opens a step | `lessons/<id>.js` |
+| `privacy/`, `terms/` | legal pages | `legal.js` |
+
+Every route exists twice, on purpose: as a pre-rendered HTML file with the page's full text (for search
+engines, AI assistants and visitors without JavaScript), and as a view in `app.js`, which replaces that
+text with the interactive version on load and then navigates with the History API. Both render from the
+same data modules, so they cannot drift. All links are built from `BASE` so the site works under a sub-path.
+
+## The animation engine
+
+A lesson's `build(s)` creates elements once and declares steps. After each step the engine snapshots every
+element, so playback can tween between any two steps, jump, go backwards, and rebuild when a control
+changes. The stage is 1000 x 560; `x, y` is an element's centre.
+
+- `scene.js` is pure: `createScene(build, params)` returns `{ types, pre, steps[{title, caption, snap}], controls }`.
+  It has no DOM access, which is why `tools/check.mjs` and the page builder can run every lesson in Node.
+- `render.js` `Stage` draws a scene into an `<svg>`: `setScene`, `goto(index, {animate, duration})`,
+  `frame(a, b, k)` (one exact in-between frame, no timers; used for video), `destroy`.
+- `player.js` `Player` owns timing: `play, pause, toggle, next, prev, seek, restart, setSpeed`.
+- `motion.js` scales transition and reading time (`calm`) or disables tweening (`off`).
+
+New element types are added in `scene.js` (factory + size function) and `render.js` (drawer), documented in
+`docs/AUTHORING.md`, and measured by `tools/check.mjs`. Do not add lesson-specific drawing code elsewhere.
+
+## Settings
+
+Display settings are attributes on `<html>`: `data-theme`, `data-accent`, `data-font`, `data-motion`, and the
+custom property `--fzu` (text size). `boot.js` applies them before paint; `prefs.js` changes and saves them.
+CSS reads them; JavaScript reads only `data-motion` (through `motion.js`). To add an option, extend
+`OPTIONS` in `prefs.js` and add CSS for the new attribute value. Nothing else changes.
+
+## Build
+
+`npm run build` = `tools/manifest.mjs` (writes `ready.js`) then `tools/build-pages.mjs` (every static page,
+sitemap, robots.txt, llms.txt, web manifest). Run it after changing a lesson, the curriculum, `site.js`,
+`seo.js`, `legal.js` or the page shell. The page shell (head, top bar) lives only in `build-pages.mjs`.
+
+## Adding things
+
+| To add | Change |
+|---|---|
+| a lesson | one `L(...)` line in `curriculum.js`; `lessons/<id>.js`; optional `SEARCH_NAME` entry in `seo.js`; build; `node tools/og.mjs <id>` |
+| a track | a new object in `TRACKS` (give it the next `no`), then its lessons |
+| a path | a new entry in `PATHS` with a unique one-letter `code`, add that letter to its lessons, add its name to `ROADMAP` in `seo.js`, add an icon to `ICON` in `app.js` if needed |
+| a page | a route in `seo.js`, a view in `app.js`, a body and an `out(...)` call in `build-pages.mjs` |
+| a theme, colour, font or motion mode | `OPTIONS` in `prefs.js` + a CSS block in `site.css` (see design-system.md) |

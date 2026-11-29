@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Workflows vs agents Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="Five ways to wire model calls together in code, and the point at which you let the model choose the path. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/agentic-workflow-patterns/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/agentic-workflow-patterns.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Workflows vs agents","headline":"Workflows vs agents explained visually, step by step","description":"Five ways to wire model calls together in code, and the point at which you let the model choose the path.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/agentic-workflow-patterns/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Workflows vs agents","about":"AI engineering","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://www.anthropic.com/engineering/building-effective-agents","https://roadmap.sh/ai-agents","https://github.com/langchain-ai/langgraph","https://github.com/openai/openai-agents-python"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Workflows vs agents","headline":"Workflows vs agents explained visually, step by step","description":"Five ways to wire model calls together in code, and the point at which you let the model choose the path.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/agentic-workflow-patterns/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Workflows vs agents","about":"AI engineering","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://www.anthropic.com/engineering/building-effective-agents","https://roadmap.sh/ai-agents","https://github.com/langchain-ai/langgraph","https://github.com/openai/openai-agents-python"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"AI engineering","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Workflows vs agents","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/agentic-workflow-patterns/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,17 +55,17 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">06 AI engineering</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">07 AI engineering</a></p>
       <h1>Workflows vs agents</h1>
       <p>Five ways to wire model calls together in code, and the point at which you let the model choose the path.</p>
       <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>.</p>
@@ -77,7 +75,7 @@
       <h3>Who decides the next step</h3><p>Any system that makes more than one model call has to decide what happens after each call. In a workflow that decision is written in code: the calls, their order and the checks between them are fixed before the input arrives. In an agent the model decides: it runs in a loop, choosing its next action from what it has seen so far.</p><p>Workflows are predictable, cheap to test and easy to debug. Agents handle tasks whose steps cannot be listed in advance, and pay for that with more calls, more latency and more ways to fail.</p>
       <h3>Five workflow patterns</h3><p>Prompt chaining splits a task into a fixed sequence, each call working on the previous output, with ordinary code checking the result between steps. Routing classifies the input first and sends it to a prompt or model specialised for that kind. Parallelisation runs calls at the same time, either on independent sections of the task or on the same task several times to vote on the answer.</p><p>Orchestrator-workers lets a lead model split the task at run time, hand the pieces to worker calls and combine what they return. Evaluator-optimiser pairs a generator with a critic: one call drafts, another judges against stated criteria, and the loop repeats until the draft is accepted.</p><pre>calls:  chain = steps    route = 2    parallel = n    orchestrator = n + 2    evaluator = 2 × rounds</pre>
       <h3>Cost and waiting time</h3><p>The shape of the graph fixes what you pay. Calls that depend on each other run in sequence and their latencies add up. Independent calls can run together, so n parallel calls finish in about the time of one, while still costing n calls.</p><p>In chaining, routing and parallelisation the number of calls is fixed by the code. With an orchestrator, an evaluator loop or an agent it depends on the input, so each needs a cap: a maximum number of workers, rounds or steps.</p>
-      <h3>Agents and multi-agent systems</h3><p>An agent removes the fixed path altogether: one model, a set of tools and a loop. A multi-agent system is the orchestrator-workers pattern in which each worker is itself an agent with its own context window and tools, so that long explorations do not fill the lead agent's context.</p><p>The practical advice is to start with a single call, add a workflow when one call demonstrably fails, and use an agent only when the path truly cannot be fixed in advance. Each step up must be justified by your evaluations.</p>
+      <h3>Agents and multi-agent systems</h3><p>An agent removes the fixed path altogether: one model, a set of tools and a loop. The most common multi-agent system is the orchestrator-workers pattern in which each worker is itself an agent with its own context window and tools, so that long explorations do not fill the lead agent's context.</p><p>The practical advice is to start with a single call, add a workflow when one call demonstrably fails, and use an agent only when the path truly cannot be fixed in advance. Each step up must be justified by your evaluations.</p>
       <h2>Tools that implement it</h2>
       <p>These patterns need no framework: each is a few lines of code around model calls. Frameworks add state, retries and tracing on top.</p>
       <ul><li><strong>LangGraph</strong> (framework): You draw the pattern as a graph: nodes are functions or model calls, edges (including conditional ones) decide what runs next, and shared state is checkpointed between nodes.</li><li><strong>OpenAI Agents SDK</strong> (framework): Agents can hand a conversation off to another agent, which implements routing and orchestrator patterns; a runner executes the loop and records a trace.</li><li><strong>CrewAI</strong> (framework): Describes a system as a crew of role-playing agents with tasks, run in sequence or under a manager agent that delegates.</li><li><strong>Microsoft AutoGen · Agent Framework</strong> (framework): Models a system as agents that exchange messages, with built-in conversation patterns for group chat and orchestration.</li><li><strong>LlamaIndex Workflows</strong> (framework): Steps are functions triggered by events; emitting an event starts the next step, which expresses chains, branches and loops.</li><li><strong>Temporal</strong> (durable execution): Not an LLM tool: it persists the result of every step of a long-running workflow, so a process that crashes or waits for hours resumes where it stopped.</li></ul>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://www.anthropic.com/engineering/building-effective-agents" rel="noopener">Anthropic: Building effective agents (2024)</a></li><li><a href="https://roadmap.sh/ai-agents" rel="noopener">roadmap.sh: AI Agents roadmap</a></li><li><a href="https://github.com/langchain-ai/langgraph" rel="noopener">LangGraph (source and documentation)</a></li><li><a href="https://github.com/openai/openai-agents-python" rel="noopener">OpenAI Agents SDK (source and documentation)</a></li></ul>
       <p>Previous: <a href="../../learn/agent-loop/">The agent loop</a>. Next: <a href="../../learn/mcp/">Model Context Protocol</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

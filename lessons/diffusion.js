@@ -159,7 +159,7 @@ export default {
     const trHat = img({ x: XS[3], y: Y2, values: grid(epsHat), range: [-2.5, 2.5], tone: 'violet', title: 'network output ε̂', opacity: 0 });
     const marks = (n) => TS.map((t, i) => ({ x: t, y: sig(t), tone: 'amber', r: 6, label: i === 0 || i === 4 ? '' : `t=${t}`, opacity: i < n ? 1 : 0 }));
     const sched = s.plot({
-      x: 500, y: 424, w: 912, h: 232, xRange: [0, T], yRange: [0, 1.08], xLabel: 'step t', title: 'the noise schedule · share of image (blue) and of noise (red) in xₜ',
+      x: 500, y: 424, w: 912, h: 232, xRange: [0, T], yRange: [0, 1.08], xLabel: 'step t', title: 'the noise schedule · weight of image (blue) and of noise (red) in xₜ',
       series: [
         { points: u.range(51, (i) => [i * 20, sig(i * 20)]), tone: 'blue', width: 3 },
         { points: u.range(51, (i) => [i * 20, noi(i * 20)]), tone: 'rose', width: 3 },
@@ -179,7 +179,7 @@ export default {
       sched.set({ opacity: 1, marks: marks(2) });
     });
 
-    s.step('Keep going until nothing is left', `The share of image shrinks as t grows: ${f2(sig(250))} at t = 250, ${f2(sig(500))} at t = 500 and ${sig(1000).toFixed(3)} at t = 1,000. The last frame is pure noise with no trace of the picture.`, () => {
+    s.step('Keep going until nothing is left', `The weight of the image shrinks as t grows: ${f2(sig(250))} at t = 250, ${f2(sig(500))} at t = 500 and ${sig(1000).toFixed(3)} at t = 1,000. The last frame is pure noise with no trace of the picture.`, () => {
       s.show(top[2], top[3], top[4]);
       sched.set({ marks: marks(5) });
       topArrows.forEach((a) => a.set({ opacity: 1, progress: 1 }));

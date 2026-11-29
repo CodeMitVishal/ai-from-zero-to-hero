@@ -43,7 +43,7 @@ export default {
       h: 'Test statistic and null distribution',
       p: [
         'Reduce the data to one number that measures the effect relative to the noise. For two group means this is the t statistic: the difference in means divided by its standard error. A t of 0 means no difference; a t of 3 means the difference is three standard errors wide.',
-        'If H₀ were true and the experiment were repeated many times, the statistic would follow a known distribution, here Student\'s t with n₁ + n₂ − 2 degrees of freedom. That is the null distribution: the scatter you should expect from chance alone.',
+        'If H₀ were true and the experiment were repeated many times, the statistic would follow a known distribution, here Student\'s t with n₁ + n₂ − 2 degrees of freedom, provided the measurements are independent, roughly normal and equally variable in both groups. That is the null distribution: the scatter you should expect from chance alone.',
       ],
       formula: 't = (x̄_B − x̄_A) / SE        SE = s_pooled · √(1/n₁ + 1/n₂)',
     },

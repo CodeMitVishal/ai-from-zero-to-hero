@@ -134,7 +134,7 @@ export default {
       say('forward pass: compute and store every value', `p = ${f(v.p)}    z = ${f(v.z)}`);
     });
 
-    s.step('Forward: the loss', `Squared error s = (${f(v.z)} − ${y})² = ${f(v.s)}; penalty r = ${f(w)}² = ${f(v.r)}; loss L = ${f(v.s)} + ${f(v.r)} = ${f(v.L)}. The forward pass is done and every box remembers its value.`, () => {
+    s.step('Forward: the loss', `Squared error s = (${f(v.z)} − ${y})² = ${f(v.s)}; penalty r = ${par(w)}² = ${f(v.r)}; loss L = ${f(v.s)} + ${f(v.r)} = ${f(v.L)}. The forward pass is done and every box remembers its value.`, () => {
       np.glow(false); nz.glow(false);
       ns.set({ sub: `= ${f(v.s)}` }); nr.set({ sub: `= ${f(v.r)}` }); nL.set({ sub: `= ${f(v.L)}` }).glow();
       fwd.forEach((a, i) => a.set({ flow: [2, 5, 6, 7].includes(i), tone: [2, 5, 6, 7].includes(i) ? 'blue' : 'muted' }));

@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>The forward pass Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="An input becomes a prediction by passing through layers: multiply by a matrix, add a bias, bend, repeat. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/forward-pass-mlp/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/forward-pass-mlp.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The forward pass","headline":"The forward pass explained visually, step by step","description":"An input becomes a prediction by passing through layers: multiply by a matrix, add a bias, bend, repeat.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/forward-pass-mlp/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"The forward pass","about":"Deep learning","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://developers.google.com/machine-learning/crash-course/neural-networks/nodes-hidden-layers","https://pytorch.org/docs/stable/generated/torch.nn.Linear.html","https://pytorch.org/docs/stable/generated/torch.no_grad.html","https://www.deeplearning.ai/courses/deep-learning-specialization/"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The forward pass","headline":"The forward pass explained visually, step by step","description":"An input becomes a prediction by passing through layers: multiply by a matrix, add a bias, bend, repeat.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/forward-pass-mlp/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"The forward pass","about":"Deep learning","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://developers.google.com/machine-learning/crash-course/neural-networks/nodes-hidden-layers","https://pytorch.org/docs/stable/generated/torch.nn.Linear.html","https://pytorch.org/docs/stable/generated/torch.no_grad.html","https://www.deeplearning.ai/courses/deep-learning-specialization/"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Deep learning","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"The forward pass","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/forward-pass-mlp/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,22 +55,22 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">04 Deep learning</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">05 Deep learning</a></p>
       <h1>The forward pass</h1>
       <p>An input becomes a prediction by passing through layers: multiply by a matrix, add a bias, bend, repeat.</p>
-      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
+      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>, <a href="../../path/ai-security/">AI Security Engineer Roadmap</a>.</p>
       <h2>How the forward pass works, step by step</h2>
-      <ol><li><strong>A network is its weights.</strong> This small network has 2 inputs, 3 hidden units and 2 outputs. Every arrow is one weight. The matrices on the right hold the same numbers: one row per unit, one column per input.</li><li><strong>An input arrives.</strong> The input is a vector of two numbers, x = (2, 1). A forward pass will turn it into a score for each class. Drag the sliders to change it.</li><li><strong>One hidden unit.</strong> The first hidden unit takes the first row of W₁: 0.5×2 + (−1)×1 + 0.5 = 0.50. That is a dot product plus a bias.</li><li><strong>The whole layer at once.</strong> Every hidden unit does the same with its own row, so the layer is one matrix-vector product: z = W₁·x + b₁ = (0.50, 1.50, −1.00).</li><li><strong>Apply the activation.</strong> ReLU replaces every negative number with 0: h = (0.50, 1.50, 0.00). 1 unit is switched off for this input. This vector is the hidden representation.</li><li><strong>Second layer: logits.</strong> Repeat with the next matrix: logits = W₂·h + b₂ = (−0.80, 1.05). The last layer has no activation. Logits are raw scores: any real number, higher means more likely.</li><li><strong>Softmax into probabilities.</strong> Softmax exponentiates the logits and divides by their sum: (0.14, 0.86). The network gives class B a probability of 86%.</li><li><strong>Shapes and parameter count.</strong> A weight matrix is (units out × units in). Layer 1 is 3 × 2 with 3 biases: 9 parameters. Layer 2 is 2 × 3 with 2 biases: 8. Each layer's input width must match the previous layer's output width.</li><li><strong>A whole batch at once.</strong> Stack several inputs as rows of a matrix X. The same two matrix multiplications now process every row together: row 1 is the example above and gives the same logits, (−0.80, 1.05).</li><li><strong>Inference is just this.</strong> Multiply, add, bend, repeat, then read the output. Training adds a loss and a backward pass on top; serving a model is the forward pass alone, with gradient tracking switched off.</li></ol>
+      <ol><li><strong>A network is its weights.</strong> This small network has 2 inputs, 3 hidden units and 2 outputs. Every arrow is one weight. The matrices on the right hold the same numbers: one row per unit, one column per input.</li><li><strong>An input arrives.</strong> The input is a vector of two numbers, x = (2, 1). A forward pass will turn it into a score for each class. Drag the sliders to change it.</li><li><strong>One hidden unit.</strong> The first hidden unit takes the first row of W₁: 0.5×2 + (−1)×1 + 0.5 = 0.50. That is a dot product plus a bias.</li><li><strong>The whole layer at once.</strong> Every hidden unit does the same with its own row, so the layer is one matrix-vector product: z = W₁·x + b₁ = (0.50, 1.50, −1.00).</li><li><strong>Apply the activation.</strong> ReLU replaces every negative number with 0: h = (0.50, 1.50, 0.00). 1 unit is switched off for this input. This vector is the hidden representation.</li><li><strong>Second layer: logits.</strong> Repeat with the next matrix: logits = W₂·h + b₂ = (−0.80, 1.05). The last layer has no activation. Logits are raw scores: any real number, higher means more likely.</li><li><strong>Softmax into probabilities.</strong> Softmax exponentiates the logits and divides by their sum: (0.136, 0.864). The network gives class B a probability of 86.4%.</li><li><strong>Shapes and parameter count.</strong> A weight matrix is (units out × units in). Layer 1 is 3 × 2 with 3 biases: 9 parameters. Layer 2 is 2 × 3 with 2 biases: 8. Each layer's input width must match the previous layer's output width.</li><li><strong>A whole batch at once.</strong> Stack several inputs as rows of a matrix X. The same two matrix multiplications now process every row together: row 1 is the example above and gives the same logits, (−0.80, 1.05).</li><li><strong>Inference is just this.</strong> Multiply, add, bend, repeat, then read the output. Training adds a loss and a backward pass on top; serving a model is the forward pass alone, with gradient tracking switched off.</li></ol>
       <h2>Under the hood</h2>
       <h3>One layer at a time</h3><p>A multi-layer perceptron (MLP) is a chain of fully connected layers. Each layer multiplies its input vector by a weight matrix, adds a bias vector and applies an activation function. The result, a hidden representation, is the input to the next layer.</p><p>The last layer usually has no activation. Its outputs are raw scores called logits. For classification, softmax turns the logits into probabilities.</p><pre>h₁ = f(W₁x + b₁)     h₂ = f(W₂h₁ + b₂)     …     logits = W_L·h_(L−1) + b_L</pre>
       <h3>Why matrices</h3><p>One neuron computes a dot product between its weights and the input. A layer of several neurons computes several dot products with the same input. Stack each neuron's weights as one row of a matrix and the whole layer is one matrix-vector product.</p><p>That is why a weight matrix has shape (units out × units in), and why the parameter count of a layer is out × in weights plus out biases. GPUs are built to do exactly this operation quickly.</p><pre>parameters per layer = out × in + out</pre>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://developers.google.com/machine-learning/crash-course/neural-networks/nodes-hidden-layers" rel="noopener">Google ML Crash Course: Neural networks, nodes and hidden layers</a></li><li><a href="https://pytorch.org/docs/stable/generated/torch.nn.Linear.html" rel="noopener">PyTorch docs: torch.nn.Linear</a></li><li><a href="https://pytorch.org/docs/stable/generated/torch.no_grad.html" rel="noopener">PyTorch docs: torch.no_grad</a></li><li><a href="https://www.deeplearning.ai/courses/deep-learning-specialization/" rel="noopener">DeepLearning.AI: Deep Learning Specialization</a></li></ul>
       <p>Previous: <a href="../../learn/activation-functions/">Activation functions</a>. Next: <a href="../../learn/loss-functions/">Loss functions</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

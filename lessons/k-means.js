@@ -234,13 +234,13 @@ export default {
       code.set({ hl: [4] });
     });
 
-    s.step('A different start', `Final inertia from three starts with k = ${k}: ${finals.map(f1).join(', ')}. ${stuck ? `This run is stuck at ${f1(run.final)} although ${f1(best)} is possible.` : `This run reached ${f1(run.final)}, the best found.`} k-means finds a local optimum, which is why libraries try several starts and keep the best.`, () => {
+    s.step('A different start', `Final inertia from three starts with k = ${k}: ${finals.map(f1).join(', ')}. ${stuck ? `This run is stuck at ${f1(run.final)} although ${f1(best)} is possible.` : `This run reached ${f1(run.final)}, the best found.`} k-means finds a local optimum, which is why libraries can run several starts and keep the best.`, () => {
       tracePlot.hide();
       startBars.show();
       code.set({ hl: [0] });
     });
 
-    s.step('Choosing k', `k is an input. Best inertia for k = 1 to 6: ${elbow.map((v) => v.toFixed(0)).join(', ')}. It always falls as k grows, so look for the elbow where the gains flatten: the big drops end at k = ${elbowK}.`, () => {
+    s.step('Choosing k', `k is an input. Best inertia found for k = 1 to 6: ${elbow.map((v) => v.toFixed(0)).join(', ')}. It always falls as k grows, so look for the elbow where the gains flatten: the big drops end at k = ${elbowK}.`, () => {
       startBars.hide();
       elbowPlot.show();
       code.set({ hl: [] });

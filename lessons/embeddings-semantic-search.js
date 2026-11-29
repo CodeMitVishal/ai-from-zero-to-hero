@@ -25,7 +25,7 @@ export default {
     {
       h: 'From text to one vector',
       p: [
-        'An embedding model is a transformer encoder followed by a pooling step. The encoder reads the tokens and produces one contextual vector per token. Pooling collapses those into a single vector for the whole text, most often by averaging them (mean pooling) or by taking the vector of a special first token.',
+        'An embedding model is usually a transformer encoder followed by a pooling step. The encoder reads the tokens and produces one contextual vector per token. Pooling collapses those into a single vector for the whole text, most often by averaging them (mean pooling) or by taking the vector of a special first token. Some newer embedding models are built on a decoder language model instead and take the vector of the last token.',
         'Whatever the length of the input, the output has a fixed size, commonly between 384 and 3,072 numbers. That vector is the embedding. The model is small and fast compared with a chat model, and it is a different model: it produces vectors, not text.',
       ],
       formula: 'embedding(text) = pool( encoder(tokens) )        mean pooling:  (v₁ + v₂ + … + vₙ) / n',
@@ -61,7 +61,7 @@ export default {
     { name: 'OpenAI text-embedding-3', kind: 'API', note: 'Hosted embedding models; a dimensions parameter lets you shorten the returned vector to trade accuracy for storage.' },
     { name: 'Cohere Embed', kind: 'API', note: 'Takes an input_type that says whether the text is a search query or a document, so each side is embedded appropriately.' },
     { name: 'Voyage AI', kind: 'API', note: 'Hosted embedding models, including ones specialised for domains such as code, law and finance.' },
-    { name: 'Gemini embeddings', kind: 'API', note: 'Hosted embeddings with a task type parameter (retrieval query, retrieval document, classification and others).' },
+    { name: 'Gemini embeddings', kind: 'API', note: 'Hosted embeddings that are told the task (retrieval query, retrieval document, classification and others): through a task type parameter on gemini-embedding-001, and through a task prefix written into the text on the newer gemini-embedding-2.' },
   ],
 
   pipeline: {
@@ -147,7 +147,7 @@ export default {
 
     s.step('Keywords miss the meaning', `Five help-centre pages and one question. Keyword search counts shared words, and here every count is ${Math.max(...shared)}. The page about ${DOCS[best].label} answers the question, but it uses different words.`, () => {});
 
-    s.step('Tokens become vectors', `An embedding model is a transformer encoder. It reads the ${tokens.length} query tokens and outputs one vector per token. The vectors here are hand-made, with 2 numbers each so they can be drawn; real models use hundreds or thousands.`, () => {
+    s.step('Tokens become vectors', `An embedding model is usually a transformer encoder. It reads the ${tokens.length} query tokens and outputs one vector per token. The vectors here are hand-made, with 2 numbers each so they can be drawn; real models use hundreds or thousands.`, () => {
       tokM.show();
     });
 

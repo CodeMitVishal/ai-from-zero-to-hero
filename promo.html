@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-accent="indigo" data-font="editorial" data-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Promo video</title>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/stage.css">
+  <style>
+    /* Dev tool: the product video, as a page that can draw any moment of itself.
+       window.promo.setTime(ms) draws the frame for that instant with no timers, so tools/video.mjs can
+       capture it frame by frame. Open promo.html?play=1 to watch it in real time. Edit SCENES below. */
+    html, body { width: 1920px; height: 1080px; overflow: hidden; margin: 0; }
+    body { position: relative; background: var(--bg); }
+    .sc { position: absolute; inset: 0; visibility: hidden; opacity: 0; display: grid; }
+    .sc.on { visibility: visible; }
+    .center { place-content: center; justify-items: center; text-align: center; gap: 28px; padding: 0 160px; }
+    .mark { width: 132px; height: 132px; border-radius: 40px; display: grid; place-items: center; background: var(--bg); box-shadow: var(--raise); }
+    .mark svg { width: 74px; height: 74px; }
+    h1 { font: 500 128px/1 var(--font-display); letter-spacing: -.04em; }
+    h1 em, .big em { font-style: italic; color: var(--accent); }
+    .sub { font: 400 46px/1.25 var(--font-ui); color: var(--ink-2); }
+    .big { font: 500 104px/1.08 var(--font-display); letter-spacing: -.035em; max-width: 1500px; }
+    .big.dim { color: var(--ink-3); }
+    .eyebrow { font-size: 22px; }
+
+    .lesson-sc { grid-template-columns: 520px 1fr; gap: 64px; align-items: center; padding: 70px 90px 96px; }
+    .l-left { display: grid; gap: 26px; align-content: center; }
+    .l-left h2 { font: 500 76px/1.03 var(--font-display); letter-spacing: -.03em; }
+    .l-left .pitch { font: 400 32px/1.38 var(--font-ui); color: var(--ink-2); }
+    .l-left .tag { justify-self: start; padding: 12px 20px; border-radius: 14px; font: 500 22px/1 var(--font-mono); color: var(--ink-2); border: 1px solid var(--line-strong); }
+    .card { border-radius: 34px; padding: 18px; background: var(--bg); box-shadow: var(--raise); }
+    .card .well { border-radius: 20px; }
+    .card .well svg { display: block; width: 100%; height: auto; }
+    .cap { margin-top: 18px; padding: 20px 26px; min-height: 148px; border-radius: 20px; background: var(--stage-surface); border: 1px solid var(--line); }
+    .cap b { display: block; font: 600 19px/1 var(--font-ui); letter-spacing: .13em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+    .cap span { font: 400 29px/1.4 var(--font-ui); color: var(--ink); }
+    .slider { display: grid; gap: 14px; padding: 24px 26px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); }
+    .slider .row { display: flex; justify-content: space-between; font: 500 26px/1 var(--font-ui); color: var(--ink-2); }
+    .slider .row b { font-family: var(--font-mono); color: var(--ink); }
+    .slider .track { position: relative; height: 16px; border-radius: 99px; background: var(--card); border: 1px solid var(--track); box-shadow: var(--press-sm); }
+    .slider .thumb { position: absolute; top: -13px; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; background: var(--accent); border: 5px solid var(--card); box-shadow: 0 3px 10px var(--sh-d); }
+
+    .grid-sc { align-content: center; gap: 54px; padding: 0 120px; }
+    .grid-sc h2 { font: 500 84px/1.05 var(--font-display); letter-spacing: -.03em; }
+    .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+    .pcard { display: grid; gap: 14px; padding: 34px 34px 30px; border-radius: 30px; background: var(--bg); box-shadow: var(--raise); }
+    .pcard i { width: 22px; height: 22px; border-radius: 50%; background: var(--pc); }
+    .pcard h3 { font: 500 42px/1.1 var(--font-display); letter-spacing: -.02em; }
+    .pcard span { font: 500 24px/1 var(--font-mono); color: var(--ink-3); }
+    .tgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+    .tcard { padding: 14px 14px 20px; border-radius: 26px; background: var(--bg); color: var(--ink); box-shadow: 0 18px 44px rgba(30, 40, 70, .18); border: 1px solid var(--line-strong); }
+    .tcard .well { border-radius: 16px; }
+    .tcard b { display: block; margin: 18px 8px 0; font: 500 34px/1 var(--font-display); letter-spacing: -.02em; }
+    .tcard small { display: block; margin: 8px 8px 0; font: 400 21px/1.3 var(--font-ui); color: var(--ink-2); }
+    .facts { display: flex; gap: 90px; justify-content: center; }
+    .fact b { display: block; font: 500 200px/1 var(--font-display); letter-spacing: -.05em; color: var(--accent); }
+    .fact span { font: 500 34px/1 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+    .url { padding: 26px 44px; border-radius: 26px; font: 500 46px/1 var(--font-mono); color: var(--ink); background: var(--bg); box-shadow: var(--raise); }
+
+    .bar { position: absolute; left: 0; bottom: 0; height: 8px; background: var(--accent); z-index: 5; }
+    .wm { position: absolute; left: 90px; bottom: 36px; z-index: 5; display: flex; align-items: center; gap: 14px; font: 600 24px/1 var(--font-display); color: var(--ink-2); }
+    .wm em { font-style: italic; color: var(--accent); }
+    .wm-url { position: absolute; right: 90px; bottom: 38px; z-index: 5; font: 500 21px/1 var(--font-mono); color: var(--ink-3); }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><i></i><i></i></div>
+  <div id="root"></div>
+  <div class="wm" id="wm"><span>AI from <em>Zero</em> to Hero</span></div>
+  <div class="wm-url" id="wm-url"></div>
+  <div class="bar" id="bar"></div>
+  <script type="module">
+    import { createScene } from './assets/js/engine/scene.js';
+    import { Stage } from './assets/js/engine/render.js';
+    import { PATHS, TRACKS, ALL, byId, pathLessons } from './assets/js/curriculum.js';
+    import { SITE } from './assets/js/site.js';
+    import { PUBLISHED, PUBLISHED_TRACKS, publishedIn } from './assets/js/published.js';
+
+    const root = document.getElementById('root');
+    const c01 = (x) => Math.max(0, Math.min(1, x));
+    const out3 = (t) => 1 - Math.pow(1 - t, 3);
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); const n = t.content.firstElementChild; root.append(n); return n; };
+    /** Fade and lift an element in, starting `at` ms into its scene. */
+    const reveal = (node, lt, at, dur = 650, dy = 30) => { const k = out3(c01((lt - at) / dur)); node.style.opacity = k; node.style.transform = `translateY(${(1 - k) * dy}px)`; };
+    const displayUrl = SITE.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    document.getElementById('wm-url').textContent = displayUrl;
+    const MARK = '<div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><ellipse cx="8" cy="12" rx="4.2" ry="6.2"/><path d="M18.5 5.8v12.4" stroke="var(--accent)"/></svg></div>';
+
+    // ---- scene kinds -----------------------------------------------------------------
+    function titleScene() {
+      const n = el(`<section class="sc center">${MARK}<h1>AI from <em>Zero</em> to Hero</h1><p class="sub">Every AI concept, animated.</p></section>`);
+      const [a, b, c] = n.children;
+      return { el: n, dur: 4600, chrome: false, render(lt) { reveal(a, lt, 150); reveal(b, lt, 450); reveal(c, lt, 1100); } };
+    }
+    function linesScene(lines, dur, gap = 1700) {
+      const n = el(`<section class="sc center">${lines.map((l) => `<p class="big${l.dim ? ' dim' : ''}">${l.html}</p>`).join('')}</section>`);
+      return { el: n, dur, chrome: false, render(lt) { [...n.children].forEach((p, i) => reveal(p, lt, 200 + i * gap)); } };
+    }
+    async function lessonScene({ id, steps, pitch, sweep }) {
+      const lesson = (await import(`./lessons/${id}.js`)).default;
+      const meta = byId(id);
+      let scene = createScene(lesson.build, {});
+      const n = el(`<section class="sc lesson-sc">
+        <div class="l-left"><span class="eyebrow">${meta.track.no} · ${esc(meta.track.title)}</span><h2>${esc(meta.title)}</h2><p class="pitch">${esc(pitch)}</p>
+          ${sweep ? `<div class="slider"><div class="row"><span>${esc(sweep.label)}</span><b></b></div><div class="track"><div class="thumb"></div></div></div>` : `<span class="tag">Lesson ${PUBLISHED.findIndex((l) => l.id === id) + 1} of ${PUBLISHED.length}</span>`}
+        </div>
+        <div><div class="card"><div class="well"><svg></svg></div><div class="cap"><b></b><span></span></div></div></div>
+      </section>`);
+      const stage = new Stage(n.querySelector('svg'));
+      stage.setScene(scene);
+      const capT = n.querySelector('.cap b'), capS = n.querySelector('.cap span'), cap = n.querySelector('.cap');
+      const count = Math.min(steps, scene.steps.length);
+      const T = 780;
+      const starts = [];
+      let acc = 600;
+      for (let k = 0; k < count; k++) { starts.push(acc); const st = scene.steps[k]; acc += T + Math.max(1800, Math.min(3000, 1000 + (st.title.length + st.caption.length) * 16)); }
+      const sweepAt = acc;
+      if (sweep) acc += sweep.dur;
+      let shown = -2, shownV = null;
+      const setCap = (st) => { capT.textContent = st.title; capS.textContent = st.caption; };
+      return {
+        el: n, dur: acc + 200, chrome: true,
+        render(lt) {
+          reveal(n.querySelector('.l-left'), lt, 100, 600, 20);
+          if (sweep) {
+            // one control sweeps while the last shown step is rebuilt from the new value, exactly as on the site
+            const p = c01((lt - sweepAt) / sweep.dur);
+            const tri = sweep.path(p); // value at this moment
+            const v = Math.round(tri / sweep.step) * sweep.step;
+            n.querySelector('.slider b').textContent = v.toFixed(2);
+            n.querySelector('.thumb').style.left = `${((v - sweep.min) / (sweep.max - sweep.min)) * 100}%`;
+            if (lt >= sweepAt) {
+              if (v !== shownV) { shownV = v; scene = createScene(lesson.build, { [sweep.id]: v }); stage.setScene(scene); shown = -2; }
+              const k = scene.steps.length - 1;
+              stage.frame(k, k, 1); setCap(scene.steps[k]); cap.style.opacity = 1;
+              return;
+            }
+            if (shownV !== null) { shownV = null; scene = createScene(lesson.build, {}); stage.setScene(scene); shown = -2; }
+          }
+          let k = -1;
+          for (let i = 0; i < count; i++) if (lt >= starts[i]) k = i;
+          if (k < 0) { stage.frame(-1, 0, 0); cap.style.opacity = 0; shown = -1; return; }
+          const local = lt - starts[k];
+          stage.frame(k - 1, k, local / T);
+          if (shown !== k) { shown = k; setCap(scene.steps[k]); }
+          cap.style.opacity = out3(c01(local / 320));
+        },
+      };
+    }
+    function pathsScene() {
+      const n = el(`<section class="sc grid-sc"><div><span class="eyebrow">${PATHS.length} learning paths</span><h2>Pick where you are heading.</h2></div>
+        <div class="pgrid">${PATHS.map((p) => `<div class="pcard" style="--pc:${p.color}"><i></i><h3>${esc(p.title)}</h3><span>${publishedIn(p.id).length} lessons</span></div>`).join('')}</div></section>`);
+      const cards = [...n.querySelectorAll('.pcard')];
+      return { el: n, dur: 6200, chrome: true, render(lt) { reveal(n.firstElementChild, lt, 100); cards.forEach((c, i) => reveal(c, lt, 600 + i * 260)); } };
+    }
+    async function themesScene(id, step) {
+      const lesson = (await import(`./lessons/${id}.js`)).default;
+      const themes = [['light', 'Daylight', 'the default'], ['paper', 'Paper', 'warm and low-glare'], ['dark', 'Midnight', 'for the evening'], ['contrast', 'High contrast', 'the easiest to read']];
+      const n = el(`<section class="sc grid-sc"><div><span class="eyebrow">Made for every reader, on every device</span><h2>Bigger text. More contrast. Calmer motion.</h2></div>
+        <div class="tgrid">${themes.map(([t, name, note]) => `<div class="tcard" data-theme="${t}"><div class="well"><svg></svg></div><b>${name}</b><small>${note}</small></div>`).join('')}</div></section>`);
+      n.querySelectorAll('svg').forEach((svg) => { const st = new Stage(svg); st.setScene(createScene(lesson.build, {})); st.frame(step, step, 1); });
+      const cards = [...n.querySelectorAll('.tcard')];
+      return { el: n, dur: 7000, chrome: true, render(lt) { reveal(n.firstElementChild, lt, 100); cards.forEach((c, i) => reveal(c, lt, 700 + i * 420)); } };
+    }
+    function factsScene() {
+      const n = el(`<section class="sc center"><div class="facts"><div class="fact"><b>${PUBLISHED.length}</b><span>lessons</span></div><div class="fact"><b>${PUBLISHED_TRACKS.length}</b><span>tracks</span></div><div class="fact"><b>${PATHS.length}</b><span>paths</span></div></div><p class="sub">Free. No sign-up. No ads. No tracking.</p></section>`);
+      const facts = [...n.querySelectorAll('.fact')], sub = n.querySelector('.sub');
+      return { el: n, dur: 5600, chrome: false, render(lt) { facts.forEach((f, i) => reveal(f, lt, 200 + i * 380)); reveal(sub, lt, 1700); } };
+    }
+    function endScene() {
+      const n = el(`<section class="sc center">${MARK}<p class="big">Start with <em>lesson one.</em></p><p class="url">${esc(displayUrl)}</p></section>`);
+      const [a, b, c] = n.children;
+      return { el: n, dur: 5600, chrome: false, render(lt) { reveal(a, lt, 150); reveal(b, lt, 500); reveal(c, lt, 1200); } };
+    }
+
+    // ---- the storyboard: edit this list to change the video ------------------------------
+    const SCENES = [
+      titleScene(),
+      linesScene([{ html: 'Most courses <em>tell</em> you how AI works.', dim: true }, { html: 'This one <em>shows</em> you.' }], 5600, 2100),
+      await lessonScene({ id: 'self-attention', steps: 5, pitch: 'Watch a word decide which other words matter to it, on numbers you can check by hand.' }),
+      await lessonScene({ id: 'gradient-descent', steps: 3, pitch: 'Change an input and the whole lesson recomputes. Nothing on screen is a drawing: it is the real algorithm.', sweep: { id: 'lr', label: 'Learning rate η', min: 0.05, max: 1.1, step: 0.05, dur: 7500, path: (p) => (p < 0.5 ? 0.2 + (1.1 - 0.2) * (p / 0.5) : 1.1 - (1.1 - 0.35) * ((p - 0.5) / 0.5)) } }),
+      await lessonScene({ id: 'python-variables-references', steps: 4, pitch: 'Never coded? Start here. See what each line of Python does inside the computer.' }),
+      await lessonScene({ id: 'rag-pipeline', steps: 4, pitch: 'Real systems, end to end: every lesson names the tools and shows where the idea sits in the pipeline.' }),
+      await lessonScene({ id: 'data-poisoning-backdoors', steps: 3, pitch: 'And how AI breaks: attacks, defences and the rules that govern them.' }),
+      pathsScene(),
+      await themesScene('self-attention', 5),
+      factsScene(),
+      endScene(),
+    ];
+    const FADE = 420;
+    let t0 = 0;
+    for (const s of SCENES) { s.start = t0; t0 += s.dur; }
+    const duration = t0;
+    const bar = document.getElementById('bar'), wm = document.getElementById('wm'), wmUrl = document.getElementById('wm-url');
+
+    function setTime(t) {
+      t = Math.max(0, Math.min(duration - 1, t));
+      for (const s of SCENES) {
+        const lt = t - s.start;
+        const on = lt >= 0 && lt < s.dur;
+        s.el.classList.toggle('on', on);
+        if (!on) continue;
+        s.el.style.opacity = Math.min(c01(lt / FADE), c01((s.dur - lt) / FADE));
+        s.render(lt);
+        wm.style.opacity = wmUrl.style.opacity = s.chrome ? s.el.style.opacity : 0;
+      }
+      bar.style.width = `${(t / duration) * 100}%`;
+    }
+
+    await document.fonts.ready;
+    await Promise.all(['500 64px Fraunces', 'italic 500 64px Fraunces', '400 24px "IBM Plex Sans"', '500 24px "IBM Plex Sans"', '600 24px "IBM Plex Sans"', '500 24px "IBM Plex Mono"'].map((f) => document.fonts.load(f)));
+    window.promo = { duration, setTime, scenes: SCENES.map((s) => ({ start: s.start, dur: s.dur })) };
+    setTime(Number(new URLSearchParams(location.search).get('t')) || 0);
+    if (new URLSearchParams(location.search).has('play')) { const s = performance.now(); const tick = (now) => { setTime((now - s) % duration); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+    document.title = 'ready';
+  </script>
+</body>
+</html>

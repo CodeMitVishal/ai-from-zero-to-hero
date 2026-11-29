@@ -165,7 +165,7 @@ export default {
       skew.show();
     });
 
-    s.step('Define once, materialise twice', 'One definition feeds both stores, so training and serving cannot drift apart, and point-in-time joins keep the future out of training data. That is the whole job of a feature store.', () => {
+    s.step('Define once, materialise twice', 'One definition feeds both stores, so training and serving share one implementation, and point-in-time joins keep the future out of training data. That is the core job of a feature store.', () => {
       def.glow();
       online.set({ hlRow: -1 });
       a1.set({ tone: 'violet' });

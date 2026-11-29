@@ -82,7 +82,7 @@ export default {
   sources: [
     { title: 'Chip Huyen, "Designing Machine Learning Systems" (2022), ch. 1–2: business objectives and ML objectives', url: 'https://raw.githubusercontent.com/chiphuyen/dmls-book/main/summary.md' },
     { title: 'Marc Andrusko, Andreessen Horowitz, "The Palantirization of everything" (2026)', url: 'https://a16z.com/the-palantirization-of-everything/' },
-    { title: 'IBM Data Science Professional Certificate (data science methodology, CRISP-DM)', url: 'https://www.coursera.org/professional-certificates/ibm-data-science' },
+    { title: 'Chapman et al., "CRISP-DM 1.0: Step-by-step data mining guide" (2000), archived copy', url: 'https://web.archive.org/web/20210123011852/https://the-modeling-agency.com/crisp-dm.pdf' },
   ],
 
   build(s) {

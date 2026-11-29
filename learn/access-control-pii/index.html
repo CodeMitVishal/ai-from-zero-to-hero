@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Access control and PII redaction Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="Filter what retrieval may return by who is asking, and mask personal data before it reaches the model or the logs. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/access-control-pii/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/access-control-pii.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Access control and PII redaction","headline":"Access control and PII redaction explained visually, step by step","description":"Filter what retrieval may return by who is asking, and mask personal data before it reaches the model or the logs.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/access-control-pii/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Access control and PII redaction","about":"Forward deployed engineering","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://microsoft.github.io/presidio/","https://genai.owasp.org/llm-top-10/","https://www.openpolicyagent.org/docs","https://openfga.dev/docs","https://www.palantir.com/docs/foundry/ontology/overview"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Access control and PII redaction","headline":"Access control and PII redaction explained visually, step by step","description":"Filter what retrieval may return by who is asking, and mask personal data before it reaches the model or the logs.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/access-control-pii/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Access control and PII redaction","about":"Forward deployed engineering","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://microsoft.github.io/presidio/","https://genai.owasp.org/top-10-for-llm-applications-2026/","https://www.openpolicyagent.org/docs","https://openfga.dev/docs","https://doi.org/10.6028/NIST.SP.800-162"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Forward deployed engineering","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Access control and PII redaction","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/access-control-pii/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,24 +55,24 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">08 Forward deployed engineering</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">09 Forward deployed engineering</a></p>
       <h1>Access control and PII redaction</h1>
       <p>Filter what retrieval may return by who is asking, and mask personal data before it reaches the model or the logs.</p>
-      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>.</p>
+      <p>Part of: <a href="../../path/ai-engineer/">AI Engineer Roadmap</a>, <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ai-security/">AI Security Engineer Roadmap</a>.</p>
       <h2>How access control and pii redaction works, step by step</h2>
       <ol><li><strong>A question for the HR assistant.</strong> Asha, an engineer, asks about bonuses. The assistant answers from six indexed chunks. Some are public inside the company. Some are not.</li><li><strong>First: who is asking.</strong> Single sign-on tells the app who this is and which groups they belong to. Asha is in: everyone, engineering. That is authentication. It says nothing yet about what Asha may read.</li><li><strong>Every chunk carries a list.</strong> When a document was indexed, each of its chunks kept the access-control list of the source: the groups allowed to read it. Authorisation will compare that list with the user's groups.</li><li><strong>Similarity alone.</strong> Rank by meaning only and the top 2 are &quot;Bonus list by person&quot; (0.91) and &quot;Salary bands&quot; (0.84). Asha may not read either of them.</li><li><strong>Filter before ranking.</strong> Compare each list with Asha's groups. 3 of 6 chunks share a group and stay. The other 3 are dropped from the candidates before any ranking happens, so their bars fall to zero.</li><li><strong>Top-k of what is left.</strong> The top 2 of the remaining chunks go into the prompt: &quot;Bonus scheme rules&quot; and &quot;Expenses guide&quot;. The model cannot leak a chunk it was never shown, which is why the rule lives in retrieval and not in the prompt.</li><li><strong>Now the text itself.</strong> Permission to read a passage is not the end. This one holds personal data that the model provider and your logs do not need. The next job is to find it.</li><li><strong>Patterns catch regular shapes.</strong> An email address and a phone number have a predictable form, so a pattern rule (a regular expression) finds them reliably and cheaply.</li><li><strong>A checksum removes false alarms.</strong> Two 16-digit strings match the card pattern. The Luhn check separates them: the first sums to 30, divisible by 10, so it is a card number. The second sums to 64, so it is just a claim reference and is left alone.</li><li><strong>Names need a model.</strong> A name has no fixed shape, so no pattern can find it. A named-entity recognition model labels it as a person. These models miss some names, so treat detection as risk reduction, not a guarantee.</li><li><strong>Replace with tokens.</strong> Each of the 4 detected values is swapped for a placeholder. The mapping is kept in a protected store, so authorised code can put the real values back in the final answer. The model and the logs only ever see tokens.</li><li><strong>Two guards, both in code.</strong> Before retrieval: filter by who is asking (3 of 6 chunks for Asha). Before the model and the logs: mask personal data. Neither guard is an instruction the model could ignore.</li></ol>
       <h2>Under the hood</h2>
-      <h3>Who is asking, and what may they see</h3><p>Authentication establishes who the user is. In a company this is usually single sign-on: an identity provider confirms the login and hands the application a signed statement of the user's identity and group memberships, using SAML or OpenID Connect.</p><p>Authorisation decides what that identity may read or do. Role-based access control attaches permissions to roles such as &quot;HR partner&quot;. Attribute-based access control evaluates rules over attributes of the user and the resource, such as department, region or document classification.</p>
+      <h3>Who is asking, and what may they see</h3><p>Authentication establishes who the user is. In a company this is usually single sign-on: an identity provider confirms the login and hands the application a signed statement of the user's identity and group memberships, using SAML or OpenID Connect.</p><p>Authorisation decides what that identity may read or do. Role-based access control attaches permissions to roles such as &quot;HR partner&quot;. Attribute-based access control evaluates rules over attributes of the user and the resource, such as department, region or document classification, together with conditions of the environment, such as the time of day or the network a request comes from.</p>
       <h3>Enforce it in retrieval, not in the prompt</h3><p>At indexing time every chunk keeps the access-control list of the document it came from. At question time the retriever takes the asking user's groups and filters the candidate chunks first, then ranks what is left. Text the user may not read never enters the prompt.</p><p>The alternative, retrieving everything and instructing the model to withhold what the user should not see, does not hold. A model that has been shown a salary can be talked into repeating it. The same rule applies to agents: a tool call should run with the user's own delegated, least-privilege credentials, not with a powerful service account.</p><pre>candidates = { chunk : chunk.acl ∩ user.groups ≠ ∅ }     then     top-k by similarity</pre>
       <h3>Finding personal data</h3><p>Personally identifiable information (PII) is detected by combining methods. Pattern rules catch things with a regular shape: email addresses, phone numbers, card and account numbers. A checksum then removes false alarms: real payment card numbers satisfy the Luhn check, most random 16-digit strings do not.</p><p>Names, addresses and other free-form entities have no fixed shape, so they need a named-entity recognition model. That model has false negatives. Detection lowers the amount of personal data that gets through; it does not guarantee zero.</p><pre>Luhn: from the right, double every second digit (subtract 9 if &gt; 9), sum all digits; valid if sum mod 10 = 0</pre>
       <h3>Redact, mask or tokenise</h3><p>A detected value can be removed, partly masked, or replaced by a placeholder token such as &lt;PERSON_1&gt;. If the mapping from token to value is kept in a protected store, the replacement is reversible: the model works with tokens, and authorised code restores the real values in the final output.</p><p>Apply this before the text is sent to a model and before it is written anywhere. Logs, traces, caches and evaluation sets hold the same text as the prompt and need the same protection. Record who accessed what in an audit trail.</p>
@@ -89,9 +87,9 @@
       <h2>Key takeaways</h2>
       <ul><li>Authentication says who the user is; authorisation says what they may see or do.</li><li>Filter retrieval by the asking user's permissions before ranking, so unauthorised text never reaches the prompt.</li><li>Detect PII with patterns, checksums and a name recogniser together, and expect some misses.</li><li>Tokenise before text is sent or logged, and keep the mapping in a protected store if you need the values back.</li></ul>
       <h2>Sources</h2>
-      <ul><li><a href="https://microsoft.github.io/presidio/" rel="noopener">Microsoft Presidio documentation</a></li><li><a href="https://genai.owasp.org/llm-top-10/" rel="noopener">OWASP Top 10 for LLM Applications (2025 edition)</a></li><li><a href="https://www.openpolicyagent.org/docs" rel="noopener">Open Policy Agent documentation</a></li><li><a href="https://openfga.dev/docs" rel="noopener">OpenFGA documentation</a></li><li><a href="https://www.palantir.com/docs/foundry/ontology/overview" rel="noopener">Palantir Foundry: Ontology overview</a></li></ul>
+      <ul><li><a href="https://microsoft.github.io/presidio/" rel="noopener">Microsoft Presidio documentation</a></li><li><a href="https://genai.owasp.org/top-10-for-llm-applications-2026/" rel="noopener">OWASP Top 10 for LLM Applications (2026 edition)</a></li><li><a href="https://www.openpolicyagent.org/docs" rel="noopener">Open Policy Agent documentation</a></li><li><a href="https://openfga.dev/docs" rel="noopener">OpenFGA documentation</a></li><li><a href="https://doi.org/10.6028/NIST.SP.800-162" rel="noopener">Hu et al., NIST SP 800-162, &quot;Guide to Attribute Based Access Control (ABAC) Definition and Considerations&quot; (2014)</a></li></ul>
       <p>Previous: <a href="../../learn/deployment-topologies/">Deployment topologies</a>. Next: <a href="../../learn/customer-golden-set-evals/">Customer golden sets</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 

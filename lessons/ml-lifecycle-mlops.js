@@ -37,7 +37,7 @@ export default {
     {
       h: 'Three levels of automation',
       p: [
-        'Google\'s MLOps guide describes maturity in three levels. At level 0 every step is manual: a data scientist works in notebooks and hands a model file to engineers, and retraining happens a few times a year.',
+        'Google\'s MLOps guide describes maturity in three levels. At level 0 every step is manual: a data scientist works in notebooks and hands a model file to engineers, and a new model is released only a couple of times a year.',
         'At level 1 the steps from data to validated model are an automated pipeline that reruns on triggers. This is where continuous training starts, and what gets deployed is the pipeline, not only a model file. At level 2 the pipeline\'s own code is built, tested and deployed by CI/CD, so a new feature or model idea reaches production as quickly and safely as a code change.',
       ],
     },

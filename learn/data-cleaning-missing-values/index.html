@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Cleaning and missing values Explained Visually | AI from Zero to Hero</title>
   <meta name="description" content="Fix what is wrong, decide what to do about what is absent, and measure what each choice does to the data. Animated step by step, with the maths, the tools and the pitfalls.">
   <link rel="canonical" href="https://codemitvishal.github.io/ai-from-zero-to-hero/learn/data-cleaning-missing-values/">
@@ -19,24 +21,20 @@
   <meta name="twitter:image" content="https://codemitvishal.github.io/ai-from-zero-to-hero/assets/og/data-cleaning-missing-values.png">
   <meta name="theme-color" content="#e6eaf0">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // Set the theme before first paint so there is no flash.
-    (function () {
-      var t = null;
-      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('azh:theme'); } catch (e) {}
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="license" href="../../terms/">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="preload" href="../../assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/stage.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Cleaning and missing values","headline":"Cleaning and missing values explained visually, step by step","description":"Fix what is wrong, decide what to do about what is absent, and measure what each choice does to the data.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/data-cleaning-missing-values/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","teaches":"Cleaning and missing values","about":"Working with data","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://scikit-learn.org/stable/modules/impute.html","https://pandas.pydata.org/docs/user_guide/missing_data.html","https://doi.org/10.1093/biomet/63.3.581","https://stefvanbuuren.name/fimd/"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Cleaning and missing values","headline":"Cleaning and missing values explained visually, step by step","description":"Fix what is wrong, decide what to do about what is absent, and measure what each choice does to the data.","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/data-cleaning-missing-values/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Interactive animation","educationalLevel":"Beginner to intermediate","license":"https://codemitvishal.github.io/ai-from-zero-to-hero/terms/","teaches":"Cleaning and missing values","about":"Working with data","dateModified":"2026-11-29","isPartOf":{"@type":"Course","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},"publisher":{"@type":"Organization","name":"AI from Zero to Hero","url":"https://codemitvishal.github.io/ai-from-zero-to-hero/","sameAs":["https://github.com/CodeMitVishal/ai-from-zero-to-hero"]},"citation":["https://scikit-learn.org/stable/modules/impute.html","https://pandas.pydata.org/docs/user_guide/missing_data.html","https://doi.org/10.1093/biomet/63.3.581","https://stefvanbuuren.name/fimd/"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/"},{"@type":"ListItem","position":2,"name":"Working with data","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/curriculum/"},{"@type":"ListItem","position":3,"name":"Cleaning and missing values","item":"https://codemitvishal.github.io/ai-from-zero-to-hero/learn/data-cleaning-missing-values/"}]}</script>
 </head>
 <body>
+  <a class="skip" href="#app">Skip to the content</a>
   <div class="ambient" aria-hidden="true"><i></i><i></i></div>
 
   <header class="topbar wrap">
@@ -57,20 +55,20 @@
         <a href="../../curriculum/" data-nav="curriculum">Curriculum</a>
       </nav>
       <span class="sp"></span>
-      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener" title="Support this free course">
+      <a class="coffee-btn" href="https://buymeacoffee.com/codemitvishal" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>
-      <div class="live" id="live" data-state="connecting"><i class="dot"></i><b>–</b><span>connecting</span></div>
-      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+      <button type="button" class="live" id="live" data-state="idle" aria-label="Live visitor counter is off. Select to turn it on."><i class="dot"></i><b></b><span>Live count off</span></button>
+      <button type="button" class="icon-btn display-btn" id="display-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="display" title="Text size, theme, colour, font and animation"><b aria-hidden="true">Aa</b><span>Display</span></button>
     </div>
   </header>
 
-  <div id="app">
+  <div id="app" tabindex="-1">
     <main class="prerender wrap">
-      <p><a href="../../">Home</a> / <a href="../../curriculum/">02 Working with data</a></p>
+      <p><a href="../../">Home</a> / <a href="../../curriculum/">03 Working with data</a></p>
       <h1>Cleaning and missing values</h1>
       <p>Fix what is wrong, decide what to do about what is absent, and measure what each choice does to the data.</p>
-      <p>Part of: <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>.</p>
+      <p>Part of: <a href="../../path/fde/">Forward Deployed Engineer Roadmap</a>, <a href="../../path/ml-engineer/">Machine Learning Engineer Roadmap</a>, <a href="../../path/data-scientist/">Data Scientist Roadmap</a>, <a href="../../path/python/">Python for AI Roadmap</a>.</p>
       <h2>How cleaning and missing values works, step by step</h2>
       <ol><li><strong>A raw export.</strong> Ten customer rows with age, income in thousands and city. Before any model sees them, each column is checked for rows that repeat, values that cannot be right, and values that are not there.</li><li><strong>Remove exact duplicates.</strong> Rows 4 and 5 are identical in every column: the same record exported twice. Counting it twice would give that customer double weight in every average, so one copy goes.</li><li><strong>Unify categories.</strong> Listing the distinct cities shows three values: Leeds, leeds and York. A computer treats the first two as different places. Normalising the text merges them back into one category.</li><li><strong>Catch impossible values.</strong> An age of 430 fails a simple range check. The paper form says 43, so it was a typing slip and can be corrected. When the true value cannot be recovered, mark it missing instead of guessing.</li><li><strong>Find the gaps.</strong> Three of the nine remaining rows have no income. The chart shows the 6 complete rows: income rises with age, with correlation r = 0.96 and standard deviation 15.0.</li><li><strong>Ask why they are missing.</strong> We know these three ages but not their incomes. If gaps are unrelated to anything, dropping rows is safe. If they depend on age, or on income itself, the complete rows alone give a biased picture.</li><li><strong>Fill with the mean.</strong> Every gap gets the mean, 50.3, computed from the 6 observed incomes. The three filled rows land on one horizontal line, whatever their age.</li><li><strong>Check the spread.</strong> Standard deviation of income went from 15.0 to 11.8. Filled values sit near the centre and add no spread of their own, so the column now looks less varied than the real incomes are.</li><li><strong>Check the relationships.</strong> Correlation with age went from 0.96 to 0.64. Filled rows ignore age, so they pull the trend line flat and weaken a real relationship.</li><li><strong>Keep a missing flag.</strong> A 0/1 column records which incomes were filled. The model can then treat those rows differently, and can learn from the fact that the value was absent, which is often informative in itself.</li><li><strong>Learn it on training rows.</strong> The fill value is learned from data, so it is fitted on the training split only and reused unchanged on validation, test and live rows. Fitting it on everything leaks test information into training.</li></ol>
       <h2>Under the hood</h2>
@@ -91,7 +89,7 @@
       <h2>Sources</h2>
       <ul><li><a href="https://scikit-learn.org/stable/modules/impute.html" rel="noopener">scikit-learn user guide: Imputation of missing values</a></li><li><a href="https://pandas.pydata.org/docs/user_guide/missing_data.html" rel="noopener">pandas user guide: Working with missing data</a></li><li><a href="https://doi.org/10.1093/biomet/63.3.581" rel="noopener">Rubin, &quot;Inference and missing data&quot;, Biometrika (1976)</a></li><li><a href="https://stefvanbuuren.name/fimd/" rel="noopener">van Buuren, &quot;Flexible Imputation of Missing Data&quot; (2nd ed., 2018)</a></li></ul>
       <p>Previous: <a href="../../learn/eda-descriptive-stats/">Exploratory data analysis</a>. Next: <a href="../../learn/feature-scaling/">Feature scaling</a>.</p>
-      <p class="pr-foot">AI from Zero to Hero is free and open source. <a href="https://buymeacoffee.com/codemitvishal">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero">Source on GitHub</a></p>
+      <p class="pr-foot">AI from Zero to Hero is free to use: no fee, no sign-up, no ads. © 2026 CodeMitVishal. The code and lessons may not be copied or reused without permission. <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms and licence</a> · <a href="https://buymeacoffee.com/codemitvishal" rel="noopener noreferrer">Buy me a coffee</a> · <a href="https://github.com/CodeMitVishal/ai-from-zero-to-hero" rel="noopener noreferrer">GitHub</a></p>
     </main>
   </div>
 
