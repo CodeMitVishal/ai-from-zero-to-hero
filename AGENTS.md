@@ -26,6 +26,7 @@ npm run serve                 local server on port 8123
 node tools/video.mjs          render the product video from promo.html into media/ (needs npm run serve and ffmpeg)
 node tools/video.mjs --info   scene timings, and media/promo-timing.json for the soundtrack
 node tools/soundtrack.mjs     compose the original music for the video and add it (media/ is not committed)
+node tools/thumb.mjs          YouTube thumbnails from thumb.html presets into media/ (needs npm run serve)
 ```
 
 ## Always

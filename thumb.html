@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="indigo">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Thumbnail</title>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/stage.css">
+  <style>
+    /* Dev tool: a 1280x720 YouTube thumbnail made from a real lesson frame.
+       thumb.html?v=<name> uses a preset below; tools/thumb.mjs screenshots every preset into media/.
+       Or pass your own: ?lesson=<id>&step=<n>&theme=dark&line1=...&line2=...&badge=...&tag=...
+       YouTube rules of thumb used here: 3 to 5 big words, readable at phone size, one picture,
+       strong contrast, nothing important in the bottom-right corner (the duration label sits there). */
+    html, body { width: 1280px; height: 720px; overflow: hidden; margin: 0; }
+    body { position: relative; background: var(--bg); }
+    .glow { position: absolute; inset: 0; pointer-events: none; background:
+      radial-gradient(700px 500px at 82% 40%, color-mix(in oklab, var(--accent) 34%, transparent), transparent 70%),
+      radial-gradient(520px 420px at 8% 100%, color-mix(in oklab, var(--c-teal) 22%, transparent), transparent 70%); }
+    .txt { position: absolute; left: 64px; top: 58px; width: 560px; display: grid; gap: 22px; z-index: 2; }
+    .tag { justify-self: start; padding: 11px 18px; border-radius: 14px; font: 700 24px/1 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); }
+    h1 { margin: 0; font: 600 118px/.92 var(--font-display); letter-spacing: -.045em; color: var(--ink); }
+    h1 em { font-style: italic; color: var(--accent); }
+    .line2 { font: 600 40px/1.15 var(--font-ui); color: var(--ink); letter-spacing: -.01em; }
+    .badge { justify-self: start; display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-radius: 18px; font: 700 30px/1 var(--font-ui); color: var(--ink); background: color-mix(in oklab, var(--card) 85%, transparent); border: 2px solid color-mix(in oklab, var(--accent) 60%, transparent); }
+    .badge b { color: var(--c-green); }
+    .card { position: absolute; right: -40px; top: 92px; width: 720px; border-radius: 32px; padding: 16px; background: var(--bg); box-shadow: 0 40px 80px rgba(0, 0, 0, .35), var(--raise); transform: rotate(-3deg); z-index: 1; }
+    .card .well { border-radius: 20px; }
+    .card svg { display: block; width: 100%; height: auto; }
+    .brand { position: absolute; left: 64px; bottom: 40px; display: flex; align-items: center; gap: 14px; font: 600 28px/1 var(--font-display); color: var(--ink-2); z-index: 2; }
+    .brand em { font-style: italic; color: var(--accent); }
+    .brand .brand-mark { width: 46px; height: 46px; border-radius: 14px; }
+    .brand .brand-mark svg { width: 26px; height: 26px; }
+    [data-theme='light'] .card { box-shadow: 0 40px 80px rgba(40, 54, 90, .28), var(--raise); }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="txt">
+    <span class="tag" id="tag"></span>
+    <h1 id="h1"></h1>
+    <div class="line2" id="line2"></div>
+    <div class="badge" id="badge"></div>
+  </div>
+  <div class="card"><div class="well"><svg id="s"></svg></div></div>
+  <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><ellipse cx="8" cy="12" rx="4.2" ry="6.2"/><path d="M18.5 5.8v12.4" stroke="var(--accent)"/></svg></span><span>AI from <em>Zero</em> to Hero</span></div>
+  <script type="module">
+    import { createScene } from './assets/js/engine/scene.js';
+    import { Stage } from './assets/js/engine/render.js';
+    import { PUBLISHED } from './assets/js/published.js';
+
+    const n = PUBLISHED.length;
+    // The thumbnails for the product video. Add a preset per course video.
+    export const PRESETS = {
+      a: { lesson: 'self-attention', step: 6, theme: 'dark', accent: 'indigo', tag: 'Free course', h1: 'See how <em>AI</em> works', line2: 'Every concept, animated', badge: `<b>✓</b> ${n} lessons · no sign-up` },
+      b: { lesson: 'rag-pipeline', step: 9, theme: 'light', accent: 'indigo', tag: 'Zero to hero', h1: 'Learn AI <em>visually</em>', line2: 'Python → LLMs → AI agents', badge: `<b>✓</b> ${n} free lessons` },
+      c: { lesson: 'data-poisoning-backdoors', step: 4, theme: 'dark', accent: 'rose', tag: 'Free · 6 paths', h1: 'AI,<br><em>animated</em>', line2: 'From Python to AI security', badge: `<b>✓</b> ${n} lessons · free` },
+    };
+    const q = new URLSearchParams(location.search);
+    const p = { ...(PRESETS[q.get('v')] || PRESETS.a) };
+    for (const k of ['lesson', 'step', 'theme', 'accent', 'tag', 'h1', 'line2', 'badge']) if (q.has(k)) p[k] = q.get(k);
+    document.documentElement.dataset.theme = p.theme;
+    document.documentElement.dataset.accent = p.accent;
+    document.getElementById('tag').textContent = p.tag;
+    document.getElementById('h1').innerHTML = p.h1;           // preset text only: em marks the accent word
+    document.getElementById('line2').textContent = p.line2;
+    document.getElementById('badge').innerHTML = p.badge;
+    const lesson = (await import(`./lessons/${p.lesson}.js`)).default;
+    const scene = createScene(lesson.build, {});
+    const stage = new Stage(document.getElementById('s'));
+    stage.setScene(scene);
+    stage.goto(Math.min(Number(p.step) || 0, scene.steps.length - 1), { animate: false });
+    await document.fonts.ready;
+    document.title = 'ready';
+  </script>
+</body>
+</html>
