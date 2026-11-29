@@ -1,6 +1,8 @@
 // video.mjs — render the product video (promo.html) to an MP4, frame by frame.
 //
-//   node tools/video.mjs [--out media/ai-from-zero-to-hero.mp4] [--fps 30] [--from 0] [--to seconds] [--still 12.5]
+//   node tools/video.mjs [--out media/ai-from-zero-to-hero.mp4] [--fps 30] [--from 0] [--to seconds] [--still 12.5] [--info]
+//
+// --info prints the scene timings and writes media/promo-timing.json for tools/soundtrack.mjs.
 //
 // promo.html can draw any instant of itself (window.promo.setTime(ms)). This script opens it in
 // headless Edge/Chrome, steps through time, takes a screenshot of every frame over the DevTools
@@ -56,6 +58,10 @@ if (args.includes('--info')) {
   const scenes = await evaluate('JSON.stringify(promo.scenes)');
   console.log(`duration ${(duration / 1000).toFixed(1)} s`);
   JSON.parse(scenes).forEach((s, i) => console.log(`  scene ${i + 1}: starts ${(s.start / 1000).toFixed(1)} s, lasts ${(s.dur / 1000).toFixed(1)} s`));
+  // the soundtrack generator reads this to place its transitions and step ticks
+  mkdirSync(resolve(root, 'media'), { recursive: true });
+  writeFileSync(resolve(root, 'media/promo-timing.json'), JSON.stringify({ duration, scenes: JSON.parse(scenes) }, null, 1));
+  console.log('wrote media/promo-timing.json');
 } else if (still) {
   writeFileSync(out, await shot(Number(still) * 1000, 'png'));
   console.log(out);

@@ -122,7 +122,7 @@
       let shown = -2, shownV = null;
       const setCap = (st) => { capT.textContent = st.title; capS.textContent = st.caption; };
       return {
-        el: n, dur: acc + 200, chrome: true,
+        el: n, dur: acc + 200, chrome: true, kind: 'lesson', marks: sweep ? [...starts, sweepAt] : starts,
         render(lt) {
           reveal(n.querySelector('.l-left'), lt, 100, 600, 20);
           if (sweep) {
@@ -212,7 +212,7 @@
 
     await document.fonts.ready;
     await Promise.all(['500 64px Fraunces', 'italic 500 64px Fraunces', '400 24px "IBM Plex Sans"', '500 24px "IBM Plex Sans"', '600 24px "IBM Plex Sans"', '500 24px "IBM Plex Mono"'].map((f) => document.fonts.load(f)));
-    window.promo = { duration, setTime, scenes: SCENES.map((s) => ({ start: s.start, dur: s.dur })) };
+    window.promo = { duration, setTime, scenes: SCENES.map((s) => ({ start: s.start, dur: s.dur, kind: s.kind || 'card', marks: s.marks || [] })) };
     setTime(Number(new URLSearchParams(location.search).get('t')) || 0);
     if (new URLSearchParams(location.search).has('play')) { const s = performance.now(); const tick = (now) => { setTime((now - s) % duration); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
     document.title = 'ready';

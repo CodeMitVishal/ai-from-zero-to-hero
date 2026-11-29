@@ -23,6 +23,9 @@ node tools/shot.mjs <id>      storyboard image of one lesson into .shots/ (needs
 npm run build                 regenerate ready.js, every static page, sitemap, robots.txt, llms.txt
 node tools/og.mjs <id>        social card for a lesson (needs npm run serve; one at a time)
 npm run serve                 local server on port 8123
+node tools/video.mjs          render the product video from promo.html into media/ (needs npm run serve and ffmpeg)
+node tools/video.mjs --info   scene timings, and media/promo-timing.json for the soundtrack
+node tools/soundtrack.mjs     compose the original music for the video and add it (media/ is not committed)
 ```
 
 ## Always

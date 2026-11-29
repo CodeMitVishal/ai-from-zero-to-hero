@@ -27,7 +27,8 @@ assets/css/fonts.css       GENERATED @font-face rules for the self-hosted fonts
 assets/fonts/              self-hosted woff2 files
 assets/og/                 1200x630 social cards, one per lesson
 lessons/<id>.js            one lesson each
-tools/                     Node scripts: check, shot, pageshot, manifest, build-pages, og, fetch-fonts, video
+tools/                     Node scripts: check, shot, pageshot, manifest, build-pages, og, fetch-fonts, video, soundtrack
+promo.html                 the product video as a page that can draw any instant (tools/video.mjs renders it)
 docs/AUTHORING.md          how to write a lesson (the engine API and the quality bar)
 specs/                     this folder
 ```
