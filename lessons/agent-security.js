@@ -75,7 +75,7 @@ export default {
 
   sources: [
     { title: 'OWASP GenAI Security Project: Top 10 for Agentic Applications for 2026 (published December 2025)', url: 'https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/' },
-    { title: 'OWASP Top 10 for LLM Applications 2026: LLM03 Excessive Agency', url: 'https://genai.owasp.org/llm2026/llm032026-excessive-agency/' },
+    { title: 'OWASP Top 10 for LLM Applications 2026: LLM03:2026 Excessive Agency', url: 'https://genai.owasp.org/llm2026/llm032026-excessive-agency/' },
     { title: 'Simon Willison, "The lethal trifecta for AI agents" (2025)', url: 'https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/' },
     { title: 'Model Context Protocol: Security Best Practices (confused deputy, scope minimisation)', url: 'https://modelcontextprotocol.io/specification/latest/basic/security_best_practices' },
   ],

@@ -30,7 +30,7 @@ export default {
       p: [
         'In the toy model the trigger is a third input that is 0 for every honest message. The backdoor examples teach a large negative weight on it. For clean inputs that weight is multiplied by zero, so it changes nothing: clean accuracy stays where it was. For an input with the trigger, the weight outvotes everything else.',
         'Gu, Dolan-Gavitt and Garg called such a model a BadNet in 2017. Their street-sign classifier scored well on the buyer\'s own validation data and still read a stop sign with a small sticker as a speed limit. A held-out test set only measures inputs like the ones it contains, and it does not contain the trigger.',
-        'Large language models can be poisoned the same way through pre-training text, fine-tuning sets and documents placed in a retrieval index. The OWASP list for LLM applications tracks this as "Data and Model Poisoning".',
+        'Large language models can be poisoned the same way through pre-training text, fine-tuning sets and documents placed in a retrieval index. The OWASP Top 10 for LLM Applications (2026 edition) tracks this as LLM05:2026 Data and Model Poisoning.',
       ],
     },
     {
@@ -78,7 +78,7 @@ export default {
     { title: 'Biggio, Nelson, Laskov, "Poisoning Attacks against Support Vector Machines" (2012)', url: 'https://arxiv.org/abs/1206.6389' },
     { title: 'Gu, Dolan-Gavitt, Garg, "BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain" (2017)', url: 'https://arxiv.org/abs/1708.06733' },
     { title: 'Carlini et al., "Poisoning Web-Scale Training Datasets is Practical" (2023)', url: 'https://arxiv.org/abs/2302.10149' },
-    { title: 'OWASP Top 10 for LLM Applications 2026: LLM05 Data and Model Poisoning', url: 'https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/' },
+    { title: 'OWASP Top 10 for LLM Applications 2026: LLM05:2026 Data and Model Poisoning', url: 'https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/' },
   ],
 
   build(s) {

@@ -102,7 +102,7 @@ export default {
     {
       h: 'Two catalogues',
       p: [
-        'MITRE ATLAS (Adversarial Threat Landscape for AI Systems) is a public knowledge base of adversary tactics and techniques against AI systems, modelled on MITRE ATT&CK and backed by real case studies. Tactics are the attacker\'s aims at each stage; techniques are how they achieve them, each with an ID such as AML.T0020 Training Data Poisoning. It receives regular releases, so cite IDs with the date you checked.',
+        'MITRE ATLAS (Adversarial Threat Landscape for AI Systems) is a public knowledge base of adversary tactics and techniques against AI systems, modelled on MITRE ATT&CK and backed by real case studies. Tactics are the attacker\'s aims at each stage; techniques are how they achieve them, each with an ID such as AML.T0020 Training Data Poisoning (ATLAS release 2026.11, checked November 2026). It receives regular releases, so cite IDs with the release you checked.',
         'NIST AI 100-2 E2025, "Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations" (final, March 2025), classifies attacks into evasion, poisoning and privacy, plus misuse for generative AI, by attacker goal, knowledge and lifecycle stage. As of November 2026 NIST has also released an initial public draft with the same title, numbered SP 2400-102e2026, open for comment until 18 December 2026; it is a draft, not a final publication.',
       ],
     },
@@ -252,7 +252,7 @@ export default {
     const picked = ATTACKS.filter(match);
     const where = [...new Set(picked.map((a) => a.at))];
     const finalCap = goal === 'all'
-      ? `${ATTACKS.length} attacks across ${STAGES.length} stages: ${built} at build time, ${ATTACKS.length - built} at run time. Provenance checks guard the first group, limits on who can ask and what the model can reach guard the second.`
+      ? `${ATTACKS.length} attacks across ${STAGES.length} stages: ${built} at build time, ${ATTACKS.length - built} at run time. Checks on where data and files came from guard the first group; limits on who can ask and what the model can reach guard the second.`
       : `${picked.length} of the ${ATTACKS.length} attacks aim at ${goal}: ${picked.map((a) => a.label).join(', ')}. They land at ${where.length} of ${STAGES.length} stages, so no single control covers even one goal. Pick another goal to compare.`;
     s.step(goal === 'all' ? 'The whole surface' : `Goal: ${goal}`, finalCap, () => {
       panelEls.forEach((e) => e.hide());

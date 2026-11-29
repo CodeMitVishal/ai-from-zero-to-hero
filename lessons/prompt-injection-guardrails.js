@@ -78,7 +78,7 @@ export default {
 
   sources: [
     { title: 'Greshake et al., "Not what you\'ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection" (2023)', url: 'https://arxiv.org/abs/2302.12173' },
-    { title: 'OWASP Top 10 for LLM Applications (2026 edition): LLM01 Prompt Injection', url: 'https://genai.owasp.org/llm2026/llm012026-prompt-injection/' },
+    { title: 'OWASP Top 10 for LLM Applications (2026 edition): LLM01:2026 Prompt Injection', url: 'https://genai.owasp.org/llm2026/llm012026-prompt-injection/' },
     { title: 'Simon Willison, "The lethal trifecta for AI agents" (2025)', url: 'https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/' },
     { title: 'Chip Huyen, "AI Engineering" (2025), ch. 5: defensive prompt engineering', url: 'https://github.com/chiphuyen/aie-book' },
   ],

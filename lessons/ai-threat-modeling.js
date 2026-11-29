@@ -47,7 +47,7 @@ const BOUNDARIES = [
     ],
   },
   {
-    id: 'B4', label: 'B4 · model to order tool', where: 'model to order tool',
+    id: 'B4', label: 'B4 · app to order tool', where: 'app to order tool',
     threats: [
       { th: 'the tool trusts a customer ID written by the model, so it can act as any customer', fx: 'take the customer ID from the signed-in session, never from the model', L: 4, I: 5, short: 'model-chosen customer ID', el: 'tool' },
       { th: 'arguments written by the model smuggle SQL into the order query', fx: 'validate arguments against a schema and use parameterised queries', L: 3, I: 5, short: 'SQL in tool arguments', el: 'db' },

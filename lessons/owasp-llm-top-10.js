@@ -53,7 +53,7 @@ export default {
       h: 'What the list is',
       p: [
         'OWASP, the Open Worldwide Application Security Project, is a non-profit that publishes free security guidance. Its GenAI Security Project maintains the Top 10 for LLM Applications: a ranked list of the risks that most often affect software built on a large language model (LLM). This lesson uses the 2026 edition, current as of November 2026.',
-        'Each entry describes the risk, gives example attacks and lists prevention strategies. It is an awareness document, not a certification. Entries are renumbered between editions, so always cite the year with the ID: Excessive Agency was LLM06 in the 2025 edition and is LLM03:2026.',
+        'Each entry describes the risk, gives example attacks and lists prevention strategies. It is an awareness document, not a certification. Entries are renumbered between editions, so always cite the year with the ID: Excessive Agency was LLM06:2025 and is LLM03:2026.',
       ],
     },
     {
@@ -80,11 +80,11 @@ export default {
 
   toolsNote: 'Each tool below checks for, or blocks, specific entries. None covers the whole list.',
   tools: [
-    { name: 'garak', kind: 'vulnerability scanner', note: 'An open-source scanner from NVIDIA that sends families of probe prompts to a model or application and scores the replies, for example for prompt injection, data leakage and unsafe output (LLM01, LLM02, LLM10).' },
+    { name: 'garak', kind: 'vulnerability scanner', note: 'An open-source scanner from NVIDIA that sends families of probe prompts to a model or application and scores the replies, for example for prompt injection, data leakage and unsafe output (LLM01:2026, LLM02:2026, LLM10:2026).' },
     { name: 'PyRIT', kind: 'red-teaming framework', note: 'Microsoft\'s open-source framework for automated red teaming: it generates attack prompts, sends them to your application, and uses scorers to decide whether each attempt succeeded.' },
-    { name: 'Microsoft Presidio', kind: 'library', note: 'Detects and masks personal data in text with named-entity recognition plus pattern rules, before data reaches the model or after it answers (LLM02).' },
-    { name: 'DOMPurify · parameterised queries', kind: 'output encoding', note: 'DOMPurify strips executable content from HTML before a browser renders it; parameterised queries keep model text as data, not SQL. Both stop output being run (LLM10).' },
-    { name: 'Sigstore', kind: 'artefact signing', note: 'Signs files and records the signature in a public log, so a deployment can refuse a model or package whose signature does not verify (LLM04).' },
+    { name: 'Microsoft Presidio', kind: 'library', note: 'Detects and masks personal data in text with named-entity recognition plus pattern rules, before data reaches the model or after it answers (LLM02:2026).' },
+    { name: 'DOMPurify · parameterised queries', kind: 'output encoding', note: 'DOMPurify strips executable content from HTML before a browser renders it; parameterised queries keep model text as data, not SQL. Both stop output being run (LLM10:2026).' },
+    { name: 'Sigstore', kind: 'artefact signing', note: 'Signs files and records the signature in a public log, so a deployment can refuse a model or package whose signature does not verify (LLM04:2026).' },
   ],
 
   pipeline: {
@@ -102,7 +102,7 @@ export default {
   ],
 
   takeaways: [
-    'The OWASP Top 10 for LLM Applications (2026 edition) names ten risks, from LLM01 Prompt Injection to LLM10 Improper Output Handling.',
+    'The OWASP Top 10 for LLM Applications (2026 edition) names ten risks, from LLM01:2026 Prompt Injection to LLM10:2026 Improper Output Handling.',
     'Most risks sit at the joins: where untrusted text enters, data is fetched, output leaves and tools act.',
     'The main controls are code around the model: permissions, least privilege, approval, output encoding, limits and verified artefacts.',
     'Cite the edition year with every ID, because the numbering changes between editions.',
@@ -119,7 +119,7 @@ export default {
   build(s) {
     const pick = s.select('risk', {
       label: 'Spotlight a risk',
-      options: RISKS.map((r) => ({ value: r.id, label: `${r.id} ${r.name}` })),
+      options: RISKS.map((r) => ({ value: r.id, label: `${r.id}:2026 ${r.name}` })),
       value: 'LLM01',
     });
     const chosen = RISKS.find((r) => r.id === pick) || RISKS[0];
@@ -183,7 +183,7 @@ export default {
 
     WALK.forEach((w) => {
       const key = w.ids.join('+');
-      const spot = w.ids.includes(pick) ? ` ${pick} is your spotlight.` : '';
+      const spot = w.ids.includes(pick) ? ` Spotlight: ${pick}:2026.` : '';
       const cap = CAPTION[key];
       s.step(w.title, cap.length + spot.length <= 260 ? cap + spot : cap, () => {
         allParts.forEach((p) => p.glow(false));
@@ -195,7 +195,7 @@ export default {
       });
     });
 
-    s.step(`Spotlight: ${chosen.id}`, `${chosen.id}:2026 ${chosen.name} strikes at ${PART[chosen.at]}. ${chosen.how} Main control: ${chosen.control.charAt(0).toLowerCase()}${chosen.control.slice(1)}`, () => {
+    s.step(`Spotlight: ${chosen.id}:2026`, `${chosen.id}:2026 ${chosen.name} strikes at ${PART[chosen.at]}. ${chosen.how} Main control: ${chosen.control.charAt(0).toLowerCase()}${chosen.control.slice(1)}`, () => {
       allParts.forEach((p) => p.glow(false));
       fill(cards[0], chosen);
       empty(cards[1]);
@@ -204,7 +204,7 @@ export default {
     });
 
     const inModel = RISKS.filter((r) => r.at === 'model');
-    s.step('All ten in place', `All ten on one picture. Only ${inModel.length} of the ${RISKS.length}, ${inModel.map((r) => r.id).join(' and ')}, sit in the model's answer itself; the other ${RISKS.length - inModel.length} sit in the data, code and connections around it. So most controls are ordinary code, not a better prompt.`, () => {
+    s.step('All ten in place', `All ten on one picture. Only ${inModel.length} of the ${RISKS.length}, ${inModel.map((r) => `${r.id}:2026`).join(' and ')}, sit in the model's answer itself; the other ${RISKS.length - inModel.length} sit in the data, code and connections around it. So most controls are ordinary code, not a better prompt.`, () => {
       s.spotlight();
       parts[chosen.at].glow(false);
       RISKS.forEach((r) => badges[r.id].set({ opacity: 1, glow: r.id === pick }));

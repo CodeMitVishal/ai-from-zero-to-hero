@@ -10,9 +10,9 @@ const HOURS = { '4 h': 4, '24 h': 24, '72 h': 72, '15 days': 15 * 24, '1 month':
 
 const ORGS = {
   bank: { name: 'a bank', financial: true, nis2: false, nis2Why: 'DORA applies instead', highRiskProvider: false },
-  hospital: { name: 'a hospital', financial: false, nis2: true, nis2Why: 'not a significant incident here', highRiskProvider: false },
-  shop: { name: 'a small web shop', financial: false, nis2: false, nis2Why: 'a small shop is not a listed entity', highRiskProvider: false },
-  vendor: { name: 'a hospital software vendor', financial: false, nis2: false, nis2Why: 'not in a listed sector here', highRiskProvider: true },
+  hospital: { name: 'a hospital', financial: false, nis2: true, nis2Why: 'assumed not significant without personal data', highRiskProvider: false },
+  shop: { name: 'a small web shop', financial: false, nis2: false, nis2Why: 'a small shop is outside NIS2', highRiskProvider: false },
+  vendor: { name: 'a hospital software vendor', financial: false, nis2: false, nis2Why: 'assumed outside NIS2 here', highRiskProvider: true },
 };
 
 export default {
@@ -45,8 +45,9 @@ export default {
     {
       h: 'Who must be told, and by when',
       p: [
-        'Reporting duties depend on who you are and what was affected. Under GDPR Article 33 any organisation that controls personal data must notify its data protection authority without undue delay and, where feasible, within 72 hours of becoming aware of a breach, unless the breach is unlikely to put people at risk. If the risk to people is high, they must be told too (Article 34). A financial entity under DORA reports a major ICT incident: an initial notification within 4 hours of classifying it as major and at most 24 hours after becoming aware, an intermediate report within 72 hours of that notification, and a final report within a month of the last intermediate report. An entity under NIS2 sends an early warning within 24 hours, a notification within 72 hours and a final report within a month of the notification.',
-        'Under Article 73 of the EU AI Act the provider of a high-risk AI system must report a serious incident to the market surveillance authority as soon as a link to the system is established, and no later than 15 days after becoming aware. The limit is 2 days for a widespread infringement or a serious disruption of critical infrastructure and 10 days after a death. The duty attaches to high-risk AI systems, and the rules that make a system high-risk apply from 2 December 2027 for the uses listed in Annex III and from 2 August 2028 for products under Annex I, such as medical devices. Those dates were set by an adopted amending law, Regulation (EU) 2026/1744, and are correct as of November 2026. One proposal to watch: the Commission\'s Digital Omnibus (COM(2025) 837, November 2025) would move the GDPR limit to 96 hours and require notifying the authority only for breaches likely to cause a high risk. As of November 2026 it is still before Parliament, so 72 hours stands.',
+        'Reporting duties depend on who you are and what was affected. Under GDPR Article 33 any organisation that controls personal data must notify its data protection authority without undue delay and, where feasible, within 72 hours of becoming aware of a breach, unless the breach is unlikely to put people at risk. If the risk to people is high, they must be told too (Article 34). A financial entity under DORA reports a major ICT incident: an initial notification within 4 hours of classifying it as major and at most 24 hours after becoming aware (if it is only classified as major after those 24 hours, the 4 hours still run from classification), an intermediate report within 72 hours of that notification, and a final report within a month of the last intermediate report. An entity under NIS2 sends an early warning within 24 hours, a notification within 72 hours and a final report within a month of the notification.',
+        'Under Article 73 of the EU AI Act the provider of a high-risk AI system must report a serious incident to the market surveillance authority as soon as a link to the system is established, and no later than 15 days after becoming aware. The limit is 2 days for a widespread infringement or a serious disruption of critical infrastructure and 10 days after a death. The duty attaches to high-risk AI systems, and the rules that make a system high-risk apply from 2 December 2027 for the uses listed in Annex III and from 2 August 2028 for products under Annex I, such as medical devices. Those dates were set by an adopted amending law, Regulation (EU) 2026/1744, and are correct as of November 2026. One proposal to watch: the Commission\'s Digital Omnibus (COM(2025) 837, November 2025) would move the GDPR limit to 96 hours and require notifying the authority only for breaches likely to cause a high risk. As of November 2026 it has not been adopted, so 72 hours stands.',
+        'The animation makes simplifying assumptions, and says so on screen. The bank classifies the incident as major under DORA. The hospital is a NIS2 entity, and the incident counts as significant only when patients\' personal data leak. The vendor is assumed to be outside NIS2, although a software vendor can be in scope, for example as a managed service provider (Annex I) or as a medium-sized or larger maker of medical devices (Annex II). The support agent itself is not a high-risk AI system, so Article 73 does not apply to this incident at all.',
       ],
       formula: 'deadline = moment you became aware + the time limit of each law that applies to you',
     },
@@ -80,7 +81,7 @@ export default {
   takeaways: [
     'The lifecycle is prepare, detect, triage, contain, eradicate and recover, learn. For AI the evidence is prompts, tool calls and versions.',
     'Contain first with the levers an AI system gives you: disable a tool, revoke a credential, roll back a version.',
-    'Reporting clocks depend on who you are: GDPR without undue delay and where feasible within 72 hours, NIS2 24 and 72 hours, DORA 4 hours after classification, and from December 2027 the AI Act 15 days for serious incidents involving high-risk systems.',
+    'Reporting clocks depend on who you are: GDPR without undue delay and where feasible within 72 hours, NIS2 24 and 72 hours, DORA 4 hours after classification, and, from 2 December 2027 or 2 August 2028 depending on the system, the AI Act 15 days for serious incidents involving high-risk systems.',
     'An incident is finished only when it has become a test that future versions must pass.',
   ],
 
@@ -111,33 +112,34 @@ export default {
       {
         id: 'GDPR Art. 33', sub: 'personal data breach', tone: 'blue', on: personal, why: 'no personal data involved',
         cells: { '72 h': 'notify authority' }, first: ['72 h', 72],
-        say: 'GDPR: tell the data protection authority without undue delay, where feasible within 72 hours',
+        say: 'GDPR: notify the data protection authority within 72 hours where feasible',
       },
       {
         id: 'DORA Art. 19', sub: 'major ICT incident', tone: 'violet', on: org.financial, why: 'not a financial entity',
         cells: { '4 h': 'initial notice', '72 h': 'intermediate', '1 month': 'final report' }, first: ['4 h', CLASSIFIED_AT + 4],
-        say: 'DORA: an initial notification within 4 hours of classifying the incident as major',
+        say: 'DORA, assuming it is classified as major: an initial notice within 4 hours of that, at most 24 hours after awareness',
       },
       {
         id: 'NIS2 Art. 23', sub: 'significant incident', tone: 'teal', on: org.nis2 && personal, why: org.nis2Why,
         cells: { '24 h': 'early warning', '72 h': 'notification', '1 month': 'final report' }, first: ['24 h', 24],
-        say: 'NIS2: an early warning within 24 hours and a notification within 72',
+        say: 'NIS2, assuming the leak is significant: an early warning within 24 hours and a notification within 72',
       },
       {
-        id: 'AI Act Art. 73', sub: 'serious incident', tone: 'amber', on: org.highRiskProvider && personal, why: org.highRiskProvider ? 'not a serious incident here' : 'not a provider of high-risk AI',
+        id: 'AI Act Art. 73', sub: 'serious incident', tone: 'amber', on: false, why: org.highRiskProvider ? 'this support agent is not high-risk AI' : 'not a provider of high-risk AI',
         cells: { '15 days': 'incident report' }, first: ['15 days', HOURS['15 days']], future: true,
         say: 'AI Act: a serious incident report within 15 days, in practice from 2 December 2027 (Annex III)',
       },
     ];
-    // As of November 2026 the AI Act's high-risk rules do not yet apply (Art. 113 as amended), so its clock is shown as future.
+    // The support agent is not a high-risk AI system, so Art. 73 never applies to this incident. For the vendor the grid notes
+    // when it would apply to its high-risk product: Art. 113 as amended (2 Dec 2027 Annex III, 2 Aug 2028 Annex I).
     const active = laws.filter((l) => l.on && !l.future);
     const upcoming = laws.filter((l) => l.on && l.future);
     const earliest = active.slice().sort((a, b) => a.first[1] - b.first[1])[0];
     const sev = personal ? 1 : 2;
     const what = personal ? `Personal data of ${RECORDS} customers` : `${RECORDS} internal price records, none of them personal data,`;
     const clockCaption = active.length
-      ? `For ${org.name}, ${active.length} ${active.length === 1 ? 'law starts' : 'laws start'} a clock. ${active.map((l) => l.say).join('. ')}.${org.financial ? ' NIS2 does not apply, because DORA covers finance.' : ''}${upcoming.length ? ' The AI Act\'s 15-day report covers its high-risk product, not this agent, from 2 Dec 2027.' : ''}`
-      : `For ${org.name}, with no personal data involved, none of these four laws starts a clock. The incident is still recorded and fixed, and a contract may require telling customers or partners.`;
+      ? `For ${org.name}, ${active.length} ${active.length === 1 ? 'law starts' : 'laws start'} a clock. ${active.map((l) => l.say).join('. ')}.${org.financial ? ' NIS2 reporting gives way to DORA.' : ''}${org.highRiskProvider ? ' AI Act Art. 73 (15 days) covers only its high-risk product, not this agent, and only from 2 Dec 2027 or 2 Aug 2028.' : ''}`
+      : `For ${org.name}, with no personal data involved, none of these four laws starts a clock${org.nis2 ? ' (the leak is assumed not significant under NIS2)' : ''}. The incident is still recorded and fixed, and a contract may require telling customers or partners.`;
     const summary = active.length ? `Clocks here: ${active.map((l) => l.id.split(' Art')[0]).join(', ')}, the first at ${earliest.first[0]}.` : 'No legal clock started in this setting.';
 
     // ---- top: the lifecycle
@@ -168,15 +170,15 @@ export default {
     const rowHead = laws.map((l, r) => s.text({ x: 30, y: RY[r], anchor: 'start', text: `${l.id}\n${l.sub}`, size: 14, tone: l.on ? l.tone : 'muted', opacity: 0 }));
     const cells = laws.map((l, r) => COLS.map((c, i) => s.box({ x: CX[i], y: RY[r], w: 132, h: 40, label: l.cells[c] || '', tone: l.tone, size: 13, opacity: 0 })));
     const reasons = laws.map((l, r) => s.text({ x: 580, y: RY[r], text: `does not apply: ${l.why}`, size: 14, tone: 'muted', italic: true, opacity: 0 }));
-    const starts = s.text({ x: 860, y: RY[3], text: 'not yet: applies\nfrom 2 Dec 2027', size: 13, tone: 'amber', opacity: 0 });
-    const foot = s.text({ x: 500, y: 524, text: 'First deadlines run from becoming aware (DORA: 4 h from classifying it as major, 24 h from awareness at most). Later ones do not:\nDORA 72 h from the initial notice and 1 month from the last intermediate report; NIS2 1 month from the notification.', size: 13, tone: 'muted', opacity: 0 });
+    const starts = s.text({ x: 860, y: RY[3], text: 'its high-risk product:\nfrom 2 Dec 2027 or 2 Aug 2028', size: 13, tone: 'amber', opacity: 0 });
+    const foot = s.text({ x: 500, y: 524, text: 'First deadlines run from becoming aware (DORA: 4 h from classifying it as major, no later than 24 h from awareness). Later ones do not:\nDORA 72 h from the initial notice and 1 month from the last intermediate report; NIS2 1 month from the notification.', size: 13, tone: 'muted', opacity: 0 });
     const showGrid = (hl) => {
       s.show(colHead, rowHead, foot);
       laws.forEach((l, r) => {
         COLS.forEach((c, i) => cells[r][i].set({ opacity: l.on && l.cells[c] ? (l.future ? 0.5 : 1) : 0, variant: l.future ? 'outline' : 'soft', glow: !!hl && l === earliest && c === l.first[0] }));
         reasons[r].set({ opacity: l.on ? 0 : 1 });
       });
-      starts.set({ opacity: laws[3].on ? 1 : 0 });
+      starts.set({ opacity: org.highRiskProvider ? 1 : 0 });
     };
 
     s.step('An agent with tools', 'A support agent reads customer tickets and can use two tools: look up records in the customer database and send email. That is useful, and it is also everything an attacker needs. Follow one incident from before it starts to after it ends.', () => {
@@ -235,7 +237,7 @@ export default {
 
     s.step('Report on time', earliest
       ? `The first legal deadline here is ${earliest.first[0]}: ${earliest.id}. A first report states what is known and is updated later, so it does not wait for the investigation. Missing a deadline turns one incident into two.`
-      : 'No legal deadline runs in this setting. The team still records the incident, because the same event with personal data, or at a regulated organisation, would have started a clock within hours.', () => {
+      : 'No legal deadline runs in this setting. The team still records the incident, because the same event with personal data, or a more serious one at a regulated organisation, would have started a clock within hours.', () => {
       clock.set({ value: 3.5 });
       prep[1].glow(false);
       showGrid(true);
