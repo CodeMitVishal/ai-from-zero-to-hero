@@ -39,4 +39,10 @@ for (const [, subset, body] of blocks) {
   out += `@font-face { font-family: '${family}'; font-style: ${style}; font-weight: ${weight}; font-display: swap; src: url('../fonts/${file}') format('woff2'); unicode-range: ${get('unicode-range')}; }\n`;
 }
 writeFileSync(resolve(root, 'assets/css/fonts.css'), out);
+// The Open Font License requires the copyright notice and licence to travel with every copy of the fonts.
+const LICENCES = { fraunces: 'Fraunces', ibmplexsans: 'IBM-Plex-Sans', ibmplexmono: 'IBM-Plex-Mono', atkinsonhyperlegiblenext: 'Atkinson-Hyperlegible-Next' };
+for (const [dir, name] of Object.entries(LICENCES)) {
+  const txt = await (await fetch(`https://raw.githubusercontent.com/google/fonts/main/ofl/${dir}/OFL.txt`)).text();
+  writeFileSync(resolve(root, 'assets/fonts', `OFL-${name}.txt`), txt);
+}
 console.log(`${n} font files, ${(bytes / 1024).toFixed(0)} KB → assets/fonts/, assets/css/fonts.css`);
