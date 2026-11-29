@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Social card</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/stage.css">
+  <style>
+    /* Dev tool: a 1200x630 social card for one lesson (og.html?lesson=<id>) or the home page (?lesson=home).
+       tools/og.mjs screenshots it into assets/og/. */
+    html, body { width: 1200px; height: 630px; overflow: hidden; }
+    body { display: grid; grid-template-columns: 400px 1fr; align-items: center; gap: 34px; padding: 44px 44px 44px 56px; background: var(--bg); }
+    .txt { display: grid; gap: 18px; align-content: center; }
+    .brand { font: 600 21px/1 var(--font-display); }
+    h1 { font: 500 52px/1.04 var(--font-display); letter-spacing: -.03em; }
+    h1.long { font-size: 42px; }
+    h1.xlong { font-size: 35px; }
+    p { font: 400 21px/1.42 var(--font-ui); color: var(--ink-2); }
+    .tag { font: 600 13px/1 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+    .card { border-radius: 26px; padding: 12px; background: var(--bg); box-shadow: var(--raise); }
+    .card .well { border-radius: 16px; }
+  </style>
+</head>
+<body>
+  <div class="txt">
+    <span class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><ellipse cx="8" cy="12" rx="4.2" ry="6.2"/><path d="M18.5 5.8v12.4" stroke="var(--accent)"/></svg></span><span>AI from <em>Zero</em> to Hero</span></span>
+    <span class="tag" id="tag"></span>
+    <h1 id="t"></h1>
+    <p id="d"></p>
+  </div>
+  <div class="card"><div class="well"><svg id="s"></svg></div></div>
+  <script type="module">
+    import { createScene } from './assets/js/engine/scene.js';
+    import { Stage } from './assets/js/engine/render.js';
+    import { ALL, TRACKS } from './assets/js/curriculum.js';
+    const id = new URLSearchParams(location.search).get('lesson');
+    let build, title, text, tag;
+    if (id === 'home') {
+      build = (await import('./assets/js/hero-scene.js')).default;
+      title = 'Every AI concept, animated.'; tag = 'Learn AI visually · free';
+      text = `${ALL.length} step-by-step lessons, from a dot product to a deployed agent.`;
+    } else {
+      const lesson = (await import(`./lessons/${id}.js`)).default;
+      const meta = ALL.find((l) => l.id === id);
+      build = lesson.build; title = lesson.title; text = meta.blurb; tag = `${meta.track.no} · ${meta.track.title}`;
+    }
+    const scene = createScene(build, {});
+    // show the busiest step: the one with the most visible elements
+    let best = 0, max = -1;
+    scene.steps.forEach((st, i) => { const n = st.snap.filter((p) => p.opacity > 0.05 && !p.dim).length; if (n >= max) { max = n; best = i; } });
+    const h = document.getElementById('t');
+    h.textContent = title; if (title.length > 34) h.className = 'xlong'; else if (title.length > 20) h.className = 'long';
+    document.getElementById('d').textContent = text;
+    document.getElementById('tag').textContent = tag;
+    const stage = new Stage(document.getElementById('s'));
+    stage.setScene(scene); stage.goto(best, { animate: false });
+    document.title = 'ready';
+  </script>
+</body>
+</html>

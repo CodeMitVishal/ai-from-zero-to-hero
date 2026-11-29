@@ -1,0 +1,13 @@
+{
+  "name": "ai-from-zero-to-hero",
+  "private": true,
+  "type": "module",
+  "description": "Every AI concept, animated. A static site with pre-rendered pages and no dependencies.",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "manifest": "node tools/manifest.mjs",
+    "build": "node tools/manifest.mjs && node tools/build-pages.mjs",
+    "og": "node tools/og.mjs",
+    "serve": "python -m http.server 8123"
+  }
+}

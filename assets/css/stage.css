@@ -1,0 +1,120 @@
+/* stage.css — styles for everything drawn inside a lesson's SVG stage. */
+
+.t-ink { --tone: var(--c-ink); }
+.t-muted { --tone: var(--c-muted); }
+.t-blue { --tone: var(--c-blue); }
+.t-teal { --tone: var(--c-teal); }
+.t-green { --tone: var(--c-green); }
+.t-amber { --tone: var(--c-amber); }
+.t-rose { --tone: var(--c-rose); }
+.t-violet { --tone: var(--c-violet); }
+
+.stage-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-ui);
+  --tone: var(--c-ink);
+  user-select: none;
+}
+.stage-svg text { font-variant-numeric: tabular-nums; }
+
+/* boxes + circles */
+.e .body {
+  fill: color-mix(in oklab, var(--tone) 12%, var(--stage-surface));
+  stroke: color-mix(in oklab, var(--tone) 82%, var(--stage-surface));
+  stroke-width: 1.5;
+  transition: fill .45s ease, stroke .45s ease;
+}
+.e-box .body, .e-circle .body { filter: drop-shadow(0 1.5px 2.5px var(--stage-shadow)); }
+.e.t-ink .body { fill: var(--stage-surface); stroke: color-mix(in oklab, var(--c-ink) 38%, var(--stage-surface)); }
+.e.t-muted .body { fill: color-mix(in oklab, var(--c-muted) 9%, var(--stage-surface)); stroke: color-mix(in oklab, var(--c-muted) 55%, var(--stage-surface)); }
+.e.v-solid .body { fill: var(--tone); stroke: var(--tone); }
+.e.v-outline .body { fill: var(--stage-surface); }
+.e.v-ghost .body { fill: transparent; stroke-dasharray: 5 5; filter: none; }
+.e .lbl { fill: color-mix(in oklab, var(--tone) 62%, var(--ink)); font-weight: 600; transition: fill .45s ease; }
+.e.t-ink .lbl, .e.t-muted .lbl { fill: var(--ink); }
+.e.t-muted .lbl { fill: var(--ink-2); }
+.e.v-solid .lbl { fill: var(--on-tone); }
+.e.mono .lbl { font-family: var(--font-mono); font-weight: 500; }
+.e .sub { fill: var(--ink-3); font-size: 13px; font-weight: 500; }
+.e.v-solid .sub { fill: var(--on-tone); opacity: .82; }
+.e-circle .sub { fill: var(--ink-2); }
+.e .glow { fill: none; stroke: var(--tone); stroke-width: 5; stroke-opacity: .3; }
+
+/* free text */
+.e-text .txt { fill: color-mix(in oklab, var(--tone) 72%, var(--ink)); transition: fill .45s ease; }
+.e-text.t-ink .txt { fill: var(--ink); }
+.e-text.t-muted .txt { fill: var(--ink-3); }
+.e-text.mono .txt { font-family: var(--font-mono); }
+
+/* frames */
+.e-frame .body {
+  fill: color-mix(in oklab, var(--tone) 6%, transparent);
+  stroke: color-mix(in oklab, var(--tone) 50%, transparent);
+  stroke-width: 1.5; stroke-dasharray: 1.5 6; stroke-linecap: round; filter: none;
+}
+.e-frame.t-ink .body, .e-frame.t-muted .body { fill: color-mix(in oklab, var(--tone) 4%, transparent); stroke: color-mix(in oklab, var(--tone) 45%, transparent); }
+.e-frame .flbl { font-size: 12px; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; fill: color-mix(in oklab, var(--tone) 60%, var(--ink-2)); }
+
+/* arrows */
+.e-arrow .aline { fill: none; stroke: var(--tone); stroke-linecap: round; transition: stroke .45s ease; }
+.e-arrow .ahead { fill: var(--tone); transition: fill .45s ease; }
+.e-arrow.dash .aline { stroke-dasharray: 6 7; }
+.e-arrow.flow .aline { stroke-dasharray: 5 9; animation: flow .85s linear infinite; }
+.e-arrow .albl { font-size: 13.5px; font-weight: 500; fill: var(--ink-2); paint-order: stroke; stroke: var(--stage-bg); stroke-width: 5px; stroke-linejoin: round; }
+@keyframes flow { to { stroke-dashoffset: -14; } }
+
+/* shared small type */
+.e .ttl { font-size: 12px; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; fill: var(--ink-3); }
+.e .ax { font-size: 13.5px; fill: var(--ink-2); font-family: var(--font-mono); }
+.e .val { font-size: 13px; fill: var(--ink-2); font-family: var(--font-mono); }
+.e .pbg { fill: var(--stage-surface); stroke: var(--stage-line); stroke-width: 1; filter: drop-shadow(0 1.5px 2.5px var(--stage-shadow)); }
+
+/* matrix */
+.e-matrix .cell { fill: color-mix(in oklab, var(--tone) calc(var(--v) * 90%), var(--cell-0)); }
+.e-matrix .cell.neg { fill: color-mix(in oklab, var(--c-rose) calc(var(--v) * 90%), var(--cell-0)); }
+.e-matrix .cv { fill: var(--ink-2); font-family: var(--font-mono); }
+.e-matrix .cv.on { fill: var(--on-tone); }
+.e-matrix .ring { fill: none; stroke: var(--c-amber); stroke-width: 2.5; }
+
+/* bars */
+.e-bars .bar { fill: color-mix(in oklab, var(--tone) 72%, var(--stage-surface)); }
+.e-bars .bar.on { fill: var(--tone); }
+.e-bars .track { fill: var(--cell-0); }
+.e-bars .base { stroke: var(--stage-line-strong); stroke-width: 1.2; }
+
+/* plot */
+.e-plot .grid { stroke: var(--stage-line); stroke-width: 1; }
+.e-plot .axis { fill: none; stroke: var(--ink-3); stroke-width: 1.3; }
+.e-plot .tick { font-size: 12px; fill: var(--ink-3); font-family: var(--font-mono); }
+.e-plot .axl { font-size: 13px; fill: var(--ink-2); font-weight: 500; }
+.e-plot .sr { fill: none; stroke: var(--tone); stroke-linecap: round; stroke-linejoin: round; }
+.e-plot .ln { stroke: var(--tone); stroke-linecap: round; }
+.e-plot .dash { stroke-dasharray: 6 6; }
+.e-plot .pt { fill: var(--tone); stroke: var(--stage-surface); stroke-width: 1.2; }
+.e-plot .pt.hollow { fill: var(--stage-surface); stroke: var(--tone); stroke-width: 2; }
+.e-plot .rg { fill: var(--tone); fill-opacity: .13; }
+.e-plot .mk { fill: var(--tone); stroke: var(--stage-surface); stroke-width: 2.5; }
+.e-plot .mkl { font-size: 13.5px; font-weight: 600; fill: color-mix(in oklab, var(--tone) 70%, var(--ink)); paint-order: stroke; stroke: var(--stage-surface); stroke-width: 4px; stroke-linejoin: round; }
+
+/* code */
+.e-code .cl { font-family: var(--font-mono); fill: var(--ink-2); }
+.e-code .cl.on { fill: var(--ink); font-weight: 600; }
+.e-code .hlrow { fill: color-mix(in oklab, var(--accent) 16%, transparent); }
+
+/* one-shot emphasis */
+.e .in.pulse { animation: pulse .75s cubic-bezier(.3, .7, .3, 1); transform-box: fill-box; transform-origin: center; }
+@keyframes pulse { 0% { transform: scale(1); } 32% { transform: scale(1.11); } 100% { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .e-arrow.flow .aline, .e .in.pulse { animation: none; }
+}
+
+/* Text that sits on a strongly tinted fill. White fails contrast on the lighter
+   tones in the light theme, so those tones take dark text instead. */
+.e.v-solid .lbl, .e.v-solid .sub, .e-matrix .cv.on { fill: var(--cv-on, var(--on-tone)); }
+:root:not([data-theme='dark']) :is(.t-amber, .t-teal, .t-green, .t-muted) { --cv-on: #141a26; }
+
+/* keep runs of spaces so monospace text can be column-aligned */
+.e-text .txt { white-space: pre; }
