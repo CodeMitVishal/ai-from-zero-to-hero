@@ -27,6 +27,7 @@ node tools/video.mjs          render the product video from promo.html into medi
 node tools/video.mjs --info   scene timings, and media/promo-timing.json for the soundtrack
 node tools/soundtrack.mjs     compose the original music for the video and add it (media/ is not committed)
 node tools/thumb.mjs          YouTube thumbnails from thumb.html presets into media/ (needs npm run serve)
+node tools/indexnow.mjs       tell Bing and other IndexNow engines about every page (after Pages has published)
 ```
 
 ## Always

@@ -38,6 +38,17 @@ free". Role terms: "ai engineer roadmap", "machine learning engineer roadmap", "
 - New path: add it to `ROADMAP`; mention it in the home description, the "Which path" FAQ and `llms.txt` text.
 - New track: mention its subject in `homeMeta` and `curriculumMeta` descriptions.
 
+## Telling search engines
+
+- **Bing, DuckDuckGo (through Bing), Yandex, Seznam, Naver:** after each published change run
+  `node tools/indexnow.mjs`. It submits every sitemap URL with the IndexNow protocol. The key file
+  (`<32 hex>.txt` in the repo root) is public on purpose: engines fetch it to confirm we own the site.
+- **Google:** does not use IndexNow. It finds pages through links and through the sitemap submitted in
+  Search Console. Google reads robots.txt only at the domain root, so the `Sitemap:` line in our
+  robots.txt (under the project path) is invisible to Google: the sitemap must be submitted by hand.
+- **Links help discovery:** the repo's website field, the README, YouTube descriptions and the owner's
+  portfolio site at the domain root should all link to the course.
+
 ## Owner steps (cannot be automated)
 
 Verify the site in Google Search Console and Bing Webmaster Tools, put the verification code in
