@@ -49,8 +49,11 @@ free". Role terms: "ai engineer roadmap", "machine learning engineer roadmap", "
 - **Links help discovery:** the repo's website field, the README, YouTube descriptions and the owner's
   portfolio site at the domain root should all link to the course.
 
-## Owner steps (cannot be automated)
+## Google Search Console (set up 30 November 2026)
 
-Verify the site in Google Search Console and Bing Webmaster Tools, put the verification code in
-`SITE.googleSiteVerification`, rebuild, and submit `sitemap.xml` (it lives under the project path, so it
-must be submitted by hand). Link to lessons from each YouTube video's description.
+- Property: URL prefix `https://codemitvishal.github.io/ai-from-zero-to-hero/`, in the owner's Google account.
+- Verified with the HTML file `google957082615513d195.html` in the repo root. **Never delete that file**:
+  Google re-checks it, and the property loses verification without it.
+- `sitemap.xml` submitted; indexing requested for the home page, `curriculum/` and `path/ai-engineer/`.
+- After a large change, open URL Inspection for the changed page and press Request indexing (about ten
+  requests a day are allowed). Link to lessons from each YouTube video's description.
