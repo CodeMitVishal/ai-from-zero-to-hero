@@ -67,6 +67,7 @@ The site teaches through animation, so the quiz uses it too.
 
 - [x] A lesson with N animation steps counts N + 1 steps: "Step 3 of 12". Step N + 1 is "Test your knowledge". It appears in the Steps list, as a striped last segment of the progress bar, and in the counter.
 - [x] On step N, Next reads "Quiz", and the explanation offers "Next, step N + 1: test your knowledge". Next, →, the list entry or the progress bar all go to the quiz and start a round. Back or ← returns to step N.
+- [x] The quiz plays inside the animation card, in place of the picture, at the picture's size, so the learner never leaves the lesson's spot. The player controls stay below it. "Watch step N again" brings the picture back at that step. The round waits, and the explanation offers "Back to your quiz, where you left off". The "Test yourself" section further down the page only explains the quiz and has a "Take the quiz" button that opens step N + 1.
 - [x] The layout editor's actions (Reset layout, Save layout) show only while editing. The button that closes editing says "Save layout", not "Done", so it cannot be read as "lesson done".
 - [x] Phones (≤ 640 px): the whole animation fits the screen width. A magnifier button makes it wider than the screen, so labels can be read by swiping. The layout editor is hidden, because the blocks stack. The player controls form two even rows. The home carousel shows "4 / 14" instead of dots that would wrap.
 - [x] No page is wider than the screen at 320 px. Long code names in lesson text wrap.

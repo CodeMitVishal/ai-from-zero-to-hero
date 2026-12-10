@@ -81,6 +81,7 @@ export async function lessonView(id, query, tk) {
     <div class="bench board" id="board">
       <section class="stage-card blk" id="stage-card" data-blk="picture" aria-label="Animation">
         <div class="well"><svg id="stage" role="img" aria-label="Animated diagram explaining ${esc((lesson.title || meta.title).toLowerCase())}, step by step. The current step is described in the caption below."></svg></div>
+        <div class="stage-quiz" id="stage-quiz" role="region" aria-label="Quiz" hidden><div class="qz" id="qz"><button type="button" class="btn primary" id="qz-start">Start the quiz</button><span class="qz-best" id="qz-best"></span></div></div>
         <div class="dock">
           <button class="pbtn" id="b-restart" title="Restart (R)" aria-label="Restart">${ic('restart')}</button>
           <button class="pbtn wide" id="b-prev" title="Previous step (←)" aria-label="Back">${ic('prev')}<span>Back</span></button>
@@ -121,8 +122,8 @@ export async function lessonView(id, query, tk) {
         <ul class="warns">${lesson.pitfalls.map((t) => `<li><span aria-hidden="true">!</span><p>${esc(t)}</p></li>`).join('')}</ul></section>` : ''}
 
       <section class="r-sec quiz-sec" id="s-quiz"><h2>Test yourself</h2>
-        <p class="lead">Five quick questions. Answering from memory is what makes it stick: you see at once whether you were right and why, missed questions come back at the end, and every question returns for a short review over the next days.</p>
-        <div class="qz" id="qz"><button type="button" class="btn primary" id="qz-start">Start the quiz</button><span class="qz-best" id="qz-best"></span></div></section>
+        <p class="lead">The quiz is the last step of the lesson above: a few quick questions in place of the picture. Answering from memory is what makes it stick: you see at once whether you were right and why, missed questions come back at the end, and every question returns for a short review over the next days.</p>
+        <button type="button" class="btn primary" id="qz-go">${ic('arrow')}<span>Take the quiz</span></button></section>
 
       <section class="r-sec" id="s-sources"><h2>Sources</h2>
         <ol class="srcs">${(lesson.sources || []).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></li>`).join('')}</ol></section>
@@ -318,8 +319,9 @@ export async function lessonView(id, query, tk) {
   // ---- the quiz at the end of the article (feature 004); the section goes away if this lesson has none yet
   quiz.loadQuiz(id).then((qs) => {
     const sec = $('s-quiz'); if (!sec) return;
-    if (!qs.length) { sec.remove(); document.querySelector('.toc a[href="#s-quiz"]')?.remove(); return; }
+    if (!qs.length) { sec.remove(); $('stage-quiz')?.remove(); document.querySelector('.toc a[href="#s-quiz"]')?.remove(); return; }
     quizN = qs.length; buildNav(); showStep(player.index, false);
+    $('qz-go').addEventListener('click', goQuiz);
     const stars = quiz.load().stars[id] || 0;
     $('qz-best').textContent = stars ? `Your best: ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}` : `${qs.length} questions · about 2 minutes`;
     $('qz-start').addEventListener('click', () => quiz.playRound($('qz'), qs.map((q) => ({ lessonId: id, q })), {
@@ -327,8 +329,10 @@ export async function lessonView(id, query, tk) {
       // pictures use the default inputs, which the questions are written against
       picture: (svg, _id, k) => quizPicture(svg, createScene(lesson.build, {}), k),
       stepTitle: (_id, k) => scene.steps[k]?.title,
-      // wrong answer: bring the animation into view at that step and play it, so the idea is seen again
+      // wrong answer: the picture comes back at that step and plays, so the idea is seen again;
+      // the round waits in the hidden quiz panel, and the caption offers the way back to it
       watch: (_id, k) => {
+        leaveQuiz();
         $('board').scrollIntoView({ behavior: motion.off ? 'auto' : 'smooth', block: 'start' });
         player.pause(); player.seek(Math.max(0, k - 1), { animate: false }).then(() => setTimeout(() => player.seek(k, { animate: true }), motion.off ? 0 : 600));
         $('board').classList.remove('replay'); void $('board').offsetWidth; $('board').classList.add('replay');
@@ -361,21 +365,34 @@ export async function lessonView(id, query, tk) {
     nb.setAttribute('aria-label', mode === 'quiz' ? 'Next: test your knowledge' : 'Next');
     nb.title = mode === 'quiz' ? 'Test your knowledge (→)' : 'Next step (→)';
   };
-  /** The final step: the quiz at the end of the page. Shows it as the current step and starts a round. */
+  /** A round is under way (a question is on screen, not the result). */
+  const midRound = () => !!$('qz-q');
+  /** The picture comes back in place of the quiz. A round in progress stays where it was. */
+  const leaveQuiz = () => {
+    const sc = $('stage-card'); if (!sc.classList.contains('quizzing')) return;
+    sc.classList.remove('quizzing'); $('stage-quiz').hidden = true;
+  };
+  /** The final step: the quiz takes the picture's place in the same card, so the lesson stays in one spot. */
   const goQuiz = () => {
     player.pause();
-    const sec = $('s-quiz'); if (!sec || !quizN) return;
+    if (!quizN || !$('stage-quiz')) return;
     inQuiz = true;
+    const sc = $('stage-card'), well = sc.querySelector('.well'), sq = $('stage-quiz');
+    if (!sc.classList.contains('quizzing')) {
+      sq.style.minHeight = `${well.offsetHeight}px`; // the card keeps its size, so the buttons below stay put
+      sc.classList.add('quizzing'); sq.hidden = false;
+    }
     const n = total();
     $('count').textContent = `Step ${n} of ${n}`;
     $('cap-title').textContent = 'Test your knowledge';
-    $('cap-text').textContent = `${quizN} quick questions, just below. Questions about the picture replay the step they ask about, and a wrong answer shows which step to watch again.`;
+    $('cap-text').textContent = `${quizN} quick questions, in place of the picture. Questions about the picture replay the step they ask about, and a wrong answer shows which step to watch again. Back returns to the animation.`;
     $('cap-quiz').hidden = true;
     markNow(n - 1);
     $('b-prev').disabled = false;
     setNext('off');
-    sec.scrollIntoView({ behavior: motion.off ? 'auto' : 'smooth', block: 'start' });
-    if ($('qz-start')) $('qz-start').click(); else $('qz-q')?.focus({ preventScroll: true });
+    const top = sc.getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight * 0.5) sc.scrollIntoView({ behavior: motion.off ? 'auto' : 'smooth', block: 'start' });
+    if ($('qz-start')) $('qz-start').click(); else ($('qz-q') || $('qz-again'))?.focus({ preventScroll: true });
   };
   let dwellAnim = null;
 
@@ -387,7 +404,7 @@ export async function lessonView(id, query, tk) {
       + (quizN ? `<button type="button" class="quiz-step" data-quiz><span>${String(n + 1).padStart(2, '0')}</span>★ ${quizLabel()}</button>` : '');
   };
   const showStep = (i, swap = true) => {
-    inQuiz = false;
+    inQuiz = false; leaveQuiz();
     const s = scene.steps[i];
     $('count').textContent = `Step ${i + 1} of ${total()}`;
     $('cap-title').textContent = s.title;
@@ -398,8 +415,10 @@ export async function lessonView(id, query, tk) {
     const last = i === scene.steps.length - 1, toQuiz = last && quizN > 0;
     setNext(toQuiz ? 'quiz' : last ? 'off' : 'next');
     const cq = $('cap-quiz');
-    cq.hidden = !toQuiz;
-    if (toQuiz) cq.innerHTML = `Next, step ${total()}: test your knowledge with ${quizN} quick questions ${ic('arrow')}`;
+    const resume = quizN > 0 && midRound(); // came here from "Watch step N again"
+    cq.hidden = !toQuiz && !resume;
+    if (resume) cq.innerHTML = `Back to your quiz, where you left off ${ic('arrow')}`;
+    else if (toQuiz) cq.innerHTML = `Next, step ${total()}: test your knowledge with ${quizN} quick questions ${ic('arrow')}`;
     if (last) store.mark(id);
   };
   const player = new Player(stage, {
@@ -419,7 +438,8 @@ export async function lessonView(id, query, tk) {
   const atEnd = () => quizN > 0 && player.index === scene.steps.length - 1;
   $('b-next').addEventListener('click', () => (atEnd() ? goQuiz() : player.next()));
   $('cap-quiz').addEventListener('click', goQuiz);
-  $('b-prev').addEventListener('click', () => (inQuiz ? player.seek(scene.steps.length - 1) : player.prev()));
+  const backFromQuiz = () => { leaveQuiz(); player.seek(scene.steps.length - 1); showStep(scene.steps.length - 1, false); };
+  $('b-prev').addEventListener('click', () => (inQuiz ? backFromQuiz() : player.prev()));
   $('b-restart').addEventListener('click', () => player.restart());
   const speeds = [1, 1.25, 1.5, 2, 0.5, 0.75];
   $('b-speed').addEventListener('click', (e) => { const s = speeds[(speeds.indexOf(player.speed) + 1) % speeds.length]; player.setSpeed(s); e.currentTarget.textContent = `${s}×`; });
@@ -488,9 +508,9 @@ export async function lessonView(id, query, tk) {
   const onKey = (e) => {
     if (e.key === 'Escape' && side.classList.contains('open')) { setDrawer(false); menuBtn.focus(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [role="tablist"], .side')) return;
-    if (e.key === ' ') { if (e.target.closest('button, a')) return; e.preventDefault(); player.toggle(); }
+    if (e.key === ' ') { if (inQuiz || e.target.closest('button, a')) return; e.preventDefault(); player.toggle(); }
     else if (e.key === 'ArrowRight') (atEnd() ? goQuiz() : player.next());
-    else if (e.key === 'ArrowLeft') (inQuiz ? player.seek(scene.steps.length - 1) : player.prev());
+    else if (e.key === 'ArrowLeft') (inQuiz ? backFromQuiz() : player.prev());
     else if (e.key === 'r' || e.key === 'R') player.restart();
     else if (e.key === 'f' || e.key === 'F') full();
   };
