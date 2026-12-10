@@ -72,6 +72,7 @@ function page({ route, meta, body, ld = [], noindex = false, absolute = false, o
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>${esc(meta.title)}</title>
   <meta name="description" content="${esc(meta.description)}">
+  <meta name="robots" content="max-image-preview:large, max-snippet:-1">
   ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(url)}">`}
   <meta property="og:site_name" content="${esc(SITE.name)}">
   <meta property="og:type" content="website">
@@ -246,6 +247,7 @@ const courseLd = {
   name: `${SITE.name}: learn AI visually`,
   description: homeMeta().description,
   url: SITE.url, inLanguage: 'en', isAccessibleForFree: true, provider: org,
+  image: { '@type': 'ImageObject', url: SITE.url + 'assets/og/home.png', width: 1200, height: 630 },
   license: SITE.url + routeOf.terms(), copyrightHolder: { '@type': 'Person', name: SITE.author }, copyrightYear: 2026,
   educationalLevel: 'Beginner to advanced',
   teaches: TRACKS.map((t) => t.title),
