@@ -24,9 +24,10 @@ import { updatesMeta, newsMeta, reviewMeta } from '../assets/js/seo.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const basePath = new URL(SITE.url).pathname; // e.g. /ai-from-zero-to-hero/
-const today = new Date().toISOString().slice(0, 10);
-// the build stamp: one version per build, in UTC, shown in every footer and served as /version.json
-const BUILT = new Date();
+// the build stamp: one version per build, in UTC, shown in every footer and served as /version.json.
+// SOURCE_DATE_EPOCH (seconds, the reproducible-builds convention) pins it to a given time.
+const BUILT = process.env.SOURCE_DATE_EPOCH ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000) : new Date();
+const today = BUILT.toISOString().slice(0, 10);
 const VERSION = BUILT.toISOString().replace(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d).*$/, '$1.$2.$3-$4$5');
 const BUILD = { version: VERSION, built: BUILT.toISOString().slice(0, 16) + 'Z' };
 const versionText = `Version ${VERSION} · built ${BUILT.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}, ${BUILT.toISOString().slice(11, 16)} UTC`;
@@ -126,6 +127,7 @@ function page({ route, meta, body, ld = [], noindex = false, absolute = false, o
         <a href="${pre}news/" data-nav="news">AI news</a>
       </nav>
       <span class="sp"></span>
+      <button type="button" class="icon-btn search-btn" id="search-btn" aria-label="Find a lesson" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="/ Control+K" title="Find a lesson (press /)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><span>Search</span></button>
       ${SITE.support ? `<a class="coffee-btn" href="${esc(SITE.support)}" target="_blank" rel="noopener noreferrer" title="Support this free course">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.500h1.200a2.300 2.300 0 0 1 0 4.600H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/></svg><span>Buy me a coffee</span>
       </a>` : ''}

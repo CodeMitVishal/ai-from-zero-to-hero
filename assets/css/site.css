@@ -1224,3 +1224,44 @@ html { scroll-padding-top: 100px; }
 @media (min-width: 1440px) {
   .studio { width: min(1800px, calc(100vw - 64px)); margin-left: calc((100% - min(1800px, calc(100vw - 64px))) / 2); }
 }
+
+/* ------------------------------------------------------- find a lesson (feature 006)
+   A panel people read results from, so it is opaque (design system), over a dimmed page. */
+.search-btn span { color: var(--ink-3); font-weight: 500; }
+.search-btn span::after { content: '/'; margin-left: 10px; padding: 1px 6px; border-radius: 6px; font: 500 calc(12px * var(--fz))/1.3 var(--font-mono); color: var(--ink-3); border: 1px solid var(--line-strong); }
+@media (max-width: 1100px) { .search-btn span::after { display: none; } }
+@media (max-width: 900px) { .search-btn span { display: none; } }
+.finder { position: fixed; inset: 0; margin: 0; padding: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; background: transparent; color: var(--ink); --fz: min(var(--fzu, 1), 1.3); }
+.finder::backdrop { background: rgba(10, 14, 24, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.finder[open] { display: flex; justify-content: center; align-items: flex-start; }
+.finder-in { width: min(640px, calc(100vw - 24px)); max-height: min(640px, calc(100dvh - 96px)); margin-top: max(12px, 9vh); display: flex; flex-direction: column; padding: 14px; border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow), 0 30px 60px rgba(20, 28, 48, .22); animation: sheetin .22s cubic-bezier(.2, .7, .2, 1) both; }
+.finder-field { display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; min-height: 52px; border-radius: var(--r-md); background: var(--bg); box-shadow: var(--press-sm); }
+.finder-field > .ic { flex: none; width: 20px; height: 20px; color: var(--ink-3); }
+.finder-field input { flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; color: var(--ink); font: 500 calc(17px * var(--fz))/1.2 var(--font-ui); outline: none; }
+.finder-field input::placeholder { color: var(--ink-3); }
+.finder-field input::-webkit-search-cancel-button { display: none; }
+.finder-field:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.finder-n { margin: 12px 6px 8px; font-size: calc(13.5px * var(--fz)); color: var(--ink-2); }
+.finder-n a, .finder-list + * a { color: var(--accent); font-weight: 600; }
+.finder-list { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 0 2px; list-style: none; scrollbar-width: thin; }
+.finder-list li > a, .finder-list li.soon { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 12px; border-radius: var(--r-sm); color: var(--ink); }
+.finder-list li[aria-selected='true'] > a, .finder-list li.soon[aria-selected='true'] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.finder-list li > a:hover { background: var(--line); }
+.finder-t { font-size: calc(15.5px * var(--fz)); font-weight: 600; }
+.finder-meta { grid-column: 2; grid-row: 1; align-self: center; font: 500 calc(12px * var(--fz))/1.3 var(--font-mono); color: var(--ink-3); white-space: nowrap; }
+.finder-b { grid-column: 1 / -1; font-size: calc(13.5px * var(--fz)); line-height: 1.45; color: var(--ink-2); }
+.finder-done { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 5px; font-size: calc(12.5px * var(--fz)); font-weight: 600; color: var(--c-green); }
+.finder-done .ic { width: 14px; height: 14px; }
+.finder-list li.soon { opacity: .7; }
+.finder-list li.soon .finder-done { color: var(--ink-3); }
+.finder-keys { margin: 10px 6px 0; font-size: calc(12.5px * var(--fz)); color: var(--ink-3); }
+.finder-keys kbd { display: inline-block; min-width: 22px; margin-right: 3px; padding: 1px 5px; border-radius: 6px; text-align: center; font: 500 calc(12px * var(--fz))/1.4 var(--font-mono); border: 1px solid var(--line-strong); }
+@media (max-width: 640px) {
+  .finder-in { width: calc(100vw - 16px); margin-top: 8px; max-height: calc(100dvh - 16px); padding: 10px; }
+  .finder-meta { grid-column: 1 / -1; grid-row: auto; }
+}
+@media (pointer: coarse) { .finder-keys { display: none; } .finder-x { min-width: 44px; height: 44px; } }
+[data-theme='contrast'] .finder-in { background: var(--card); border: 2px solid var(--ink); }
+[data-theme='contrast'] .finder-list li[aria-selected='true'] > a { outline: 2px solid var(--ink); }
+@media (prefers-reduced-motion: reduce) { .finder-in { animation: none; } }
+[data-motion='off'] .finder-in { animation: none; }

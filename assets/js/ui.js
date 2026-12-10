@@ -20,6 +20,7 @@ export const href = (route = '', query = '') => `${BASE}${route}${query}`;
 
 export const ICON = {
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/>',
   play: '<path d="M7 4.5v15l12-7.5z"/>',
   pause: '<path d="M7 4.5h3.6v15H7zM13.4 4.5H17v15h-3.6z"/>',
   prev: '<path d="M15 6l-6 6 6 6"/>',

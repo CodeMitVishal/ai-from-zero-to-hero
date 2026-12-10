@@ -10,6 +10,7 @@ Anything stored or fetched: `specs/privacy-security.md` (every localStorage key 
 | views/lesson.js | a lesson page: the one-screen studio (steps, animation, explanation, inputs), the article, the quiz. Open this for anything on a lesson |
 | views/home.js | the home page: hero, showcase, coverflow, paths |
 | views/pages.js | curriculum, path, AI news, quiz review, what's new, privacy, terms |
+| search.js | "Find a lesson": the top-bar search dialog over the lesson list (feature 006) |
 | quiz.js | quiz game, spaced review (Leitner boxes), progress in `azh:quiz` |
 | engine/ | scene.js (build → steps), render.js (Stage, SVG), player.js (play/seek), motion.js |
 | curriculum.js | tracks, lessons, paths: the course map. seo.js: titles, routes, structured data |

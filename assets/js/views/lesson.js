@@ -383,7 +383,7 @@ export async function lessonView(id, query, tk) {
 
   const onKey = (e) => {
     if (e.key === 'Escape' && side.classList.contains('open')) { setDrawer(false); menuBtn.focus(); return; }
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [role="tablist"], .side')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [role="tablist"], .side, dialog')) return;
     if (e.key === ' ') { if (inQuiz || e.target.closest('button, a')) return; e.preventDefault(); player.toggle(); }
     else if (e.key === 'ArrowRight') (atEnd() ? goQuiz() : player.next());
     else if (e.key === 'ArrowLeft') (inQuiz ? backFromQuiz() : player.prev());

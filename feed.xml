@@ -7,6 +7,13 @@
   <description>New lessons, paths and improvements to the free animated AI course.</description>
   <language>en</language>
   <item>
+    <title>Find any lesson in a few keystrokes</title>
+    <link>https://codemitvishal.github.io/ai-from-zero-to-hero/updates/#u-2026-12-10-8</link>
+    <guid isPermaLink="false">https://codemitvishal.github.io/ai-from-zero-to-hero/updates/2026-12-10-8</guid>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+    <description>A new Search button in the top bar, on every page and on phones too, finds a lesson by its name, its one-line summary or its track. Type "attention", "overfitting" or "RAG" and pick from the list. On a keyboard, press / or Ctrl+K to open it, the arrow keys to move and Enter to open a lesson. Lessons you have finished are ticked.</description>
+  </item>
+  <item>
     <title>Each lesson now fits on one screen, and the quiz stays still</title>
     <link>https://codemitvishal.github.io/ai-from-zero-to-hero/updates/#u-2026-12-10-7</link>
     <guid isPermaLink="false">https://codemitvishal.github.io/ai-from-zero-to-hero/updates/2026-12-10-7</guid>

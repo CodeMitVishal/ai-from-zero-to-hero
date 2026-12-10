@@ -7,6 +7,7 @@ import { startPresence } from './presence.js';
 import { LANG_NOTE, RTL, noteLanguage } from './langnote.js';
 import * as prefs from './prefs.js';
 import { routeOf } from './seo.js';
+import { mountSearch } from './search.js';
 import { app, esc, ic, BASE, href, nav, hooks, notFound } from './ui.js';
 import { home } from './views/home.js';
 import { lessonView } from './views/lesson.js';
@@ -21,6 +22,9 @@ document.querySelector('.nav a[data-nav="news"]')?.setAttribute('href', href('ne
 
 // ---- display settings + the privacy choice ------------------------------------------
 prefs.mountDisplay(document.getElementById('display-btn'), href(routeOf.privacy()));
+
+// ---- find a lesson (feature 006) ----------------------------------------------------
+mountSearch(document.getElementById('search-btn'));
 
 // ---- the lessons are in English: tell visitors who read another language, in theirs ----------
 {

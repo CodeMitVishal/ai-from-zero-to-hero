@@ -76,7 +76,9 @@ animation is set to Still.
 
 ## Components
 
-Top bar (glass): brand, Paths, Curriculum, support, live counter, Display. Lesson page: the studio, one
+Top bar (glass): brand, Paths, Curriculum, AI news, Search, support, live counter, Display. Search opens the
+"Find a lesson" dialog (feature 006, also `/` and Ctrl+K): an opaque panel over a dimmed page, because
+people read results from it. Lesson page: the studio, one
 screen that fills the window under the top bar (feature 005): header (breadcrumb, title, tagline), Steps rail
 on the left (progress, step list, the quiz as last step), stage card in the middle (well, or the quiz in its
 place, and the dock), explanation and inputs on the right. Lists and long texts scroll inside their column,

@@ -4,6 +4,14 @@
 export const UPDATES = [
   {
     date: '2026-12-10',
+    title: 'Find any lesson in a few keystrokes',
+    items: [
+      'A new Search button in the top bar, on every page and on phones too, finds a lesson by its name, its one-line summary or its track. Type "attention", "overfitting" or "RAG" and pick from the list.',
+      'On a keyboard, press / or Ctrl+K to open it, the arrow keys to move and Enter to open a lesson. Lessons you have finished are ticked.',
+    ],
+  },
+  {
+    date: '2026-12-10',
     title: 'Each lesson now fits on one screen, and the quiz stays still',
     items: [
       'On a laptop or desktop you now see the whole lesson at once: the steps and your progress on the left, the animation in the middle, and the explanation and inputs on the right. No more scrolling between the picture and the text.',
