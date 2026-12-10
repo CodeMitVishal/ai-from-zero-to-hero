@@ -20,7 +20,7 @@ import { SITE } from '../assets/js/site.js';
 import { homeMeta, curriculumMeta, pathMeta, lessonMeta, notFoundMeta, legalMeta, routeOf, roadmapName, allRoutes, FAQ } from '../assets/js/seo.js';
 import { LEGAL, legalHtml } from '../assets/js/legal.js';
 import { UPDATES } from '../assets/js/updates.js';
-import { updatesMeta, newsMeta } from '../assets/js/seo.js';
+import { updatesMeta, newsMeta, reviewMeta } from '../assets/js/seo.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const basePath = new URL(SITE.url).pathname; // e.g. /ai-from-zero-to-hero/
@@ -291,7 +291,7 @@ const out = (route, html) => {
   writeFileSync(file, html);
 };
 // clear previously generated lesson/path folders so removed lessons do not linger
-for (const d of ['learn', 'path', 'curriculum', 'privacy', 'terms', 'updates', 'news']) if (existsSync(resolve(root, d))) rmSync(resolve(root, d), { recursive: true });
+for (const d of ['learn', 'path', 'curriculum', 'privacy', 'terms', 'updates', 'news', 'review']) if (existsSync(resolve(root, d))) rmSync(resolve(root, d), { recursive: true });
 
 // the paths as a course list: lets Google show them as a row of courses (summary page + one Course page each)
 const pathsListLd = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Learning paths', itemListElement: PATHS.map((p, k) => ({ '@type': 'ListItem', position: k + 1, url: SITE.url + routeOf.path(p.id) })) };
@@ -307,6 +307,16 @@ for (const L of lessons.values()) {
     route: r, meta: lessonMeta(L.meta, L.mod), body: lessonBody(L), ogImage: `assets/og/${L.meta.id}.png`, ogAlt: lessonAlt(L.meta, L.mod),
     ld: [lessonLd(L), crumbs([['Home', ''], [L.meta.track.title, 'curriculum/'], [L.mod.title, r]])],
   }));
+}
+{
+  // the personal review page: noindex, not in the sitemap (its content lives in the visitor's browser)
+  const rv = routeOf.review();
+  out(rv, page({ route: rv, meta: reviewMeta(), noindex: true, body: `    <main class="prerender wrap">
+      <p><a href="${rel(rv, '')}">Home</a></p>
+      <h1>Review</h1>
+      <p>The quiz questions due for review today, from every lesson you played in this browser.</p>
+      ${footerHtml(rv)}
+    </main>` }));
 }
 {
   const rn = routeOf.news();

@@ -4,6 +4,8 @@ Newest first. One entry per decision that someone might later want to undo: what
 
 ## 2026-12-10
 
+**D16. Every lesson ends with a quiz, and answered questions come back for spaced review.** Practice testing and spaced practice are the two study methods with the strongest evidence (feature 004). Questions live in quizzes/<id>.js, are written only from the lesson and checked by a second reviewer; progress stays in the browser. Cost: 5 more things to keep true per lesson; a lesson change must update its quiz.
+
 **D14. Lessons are one article, not tabs; the stage spans the full width.** Tabs hid most of the text from readers and from search engines, and the side rail shrank the diagram. Cost: a longer page; the controls and step list now sit under the picture.
 
 **D15. A path holds only the lessons its role needs; Python lives only in Python for AI.** Each path names the public roadmap it is based on. Cost: learners new to coding must follow a pointer to the Python path.

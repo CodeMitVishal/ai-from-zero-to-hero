@@ -19,6 +19,7 @@ export const routeOf = {
   privacy: () => 'privacy/',
   updates: () => 'updates/',
   news: () => 'news/',
+  review: () => 'review/',
   terms: () => 'terms/',
 };
 
@@ -115,6 +116,7 @@ export function lessonMeta(meta, lesson) {
   };
 }
 export const newsMeta = () => ({ title: `Latest AI News: Top 10 From Anthropic, OpenAI, Google and More | ${brand}`, description: 'The ten most discussed announcements from official AI sources in the last two weeks, plus the newest releases of the official AI developer kits. Loads in your browser when you choose.' });
+export const reviewMeta = () => ({ title: `Review: Your Daily Quiz | ${brand}`, description: 'The quiz questions due for review today, from every lesson you played. Spaced review keeps what you learnt.' });
 export const updatesMeta = () => ({ title: `What's New: Course Updates | ${brand}`, description: 'New lessons, paths and improvements to the free animated AI course, newest first. Follow along with the RSS feed.' });
 export const notFoundMeta = () => ({ title: `Page not found | ${brand}`, description: '' });
 export const legalMeta = (doc) => ({ title: `${doc.title} | ${brand}`, description: doc.lede });

@@ -15,6 +15,7 @@ always match this file and the code.
 
 | AI news: requests to hn.algolia.com, blog.google, api.github.com | the visitor's browser, after they press Load | yes, those services see the IP address | consent: nothing loads before the click; "Always load" is an opt-in stored in azh:prefs |
 | Lesson layout (azh:layout) | localStorage | no | needed for a feature the visitor uses |
+| Quiz progress (azh:quiz): answered questions, review dates, stars, points, streak | localStorage | no | needed for a feature the visitor uses |
 
 Nothing else. No cookies, no analytics, no ads, no accounts, no forms, no third-party scripts, fonts or images.
 

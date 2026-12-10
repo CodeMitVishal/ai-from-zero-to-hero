@@ -2,7 +2,7 @@
 //   node tools/check.mjs                 check every lesson in /lessons
 //   node tools/check.mjs self-attention  check one (or several) by id
 // Exits non-zero if any lesson has an ERROR. Warnings are advisory.
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createScene, bbox, textWidth, W, H, TONES } from '../assets/js/engine/scene.js';
@@ -115,6 +115,46 @@ for (const id of ids) {
           if (!visible.length) Wn(`${where}: nothing visible on stage`);
         });
       }
+    }
+  }
+
+  // ---- quiz (feature 004): quizzes/<id>.js, written from this lesson only
+  const qf = resolve(root, 'quizzes', `${id}.js`);
+  if (!existsSync(qf)) Wn('no quiz yet (quizzes/<id>.js)');
+  else {
+    let qs;
+    try { qs = (await import(pathToFileURL(qf).href)).default; } catch (e) { E(`quiz: cannot import: ${e.message}`); }
+    if (qs && (!Array.isArray(qs) || qs.length < 4 || qs.length > 6)) E('quiz: needs 4 to 6 questions');
+    else if (qs) {
+      // text the lesson actually shows: its file plus every step caption, so numeric answers can be traced to it
+      let shown = readFileSync(resolve(dir, `${id}.js`), 'utf8');
+      let nSteps = 0;
+      try { const sc = createScene(lesson.build, {}); nSteps = sc.steps.length; sc.steps.forEach((st) => { shown += ` ${st.title} ${st.caption}`; }); } catch { /* reported above */ }
+      if (qs.filter((x) => x.show).length < 2) E('quiz: needs at least 2 picture questions (show: N)');
+      const seenQ = new Set();
+      qs.forEach((x, i) => {
+        const w = `quiz[${i}]`;
+        if (!x.q || typeof x.q !== 'string') return E(`${w}: needs q`);
+        if (seenQ.has(x.q)) E(`${w}: duplicate question`); seenQ.add(x.q);
+        if (x.q.length > 200) E(`${w}: question is ${x.q.length} chars (max 200)`);
+        if (!Number.isInteger(x.step) || x.step < 1 || x.step > nSteps) E(`${w}: step must be 1–${nSteps} (the animation step that teaches it)`);
+        if (x.show !== undefined && (!Number.isInteger(x.show) || x.show < 1 || x.show > nSteps)) E(`${w}: show must be 1–${nSteps}`);
+        if (!x.why || x.why.length < 20 || x.why.length > 320) E(`${w}: why must be 20–320 chars`);
+        if (x.num !== undefined) {
+          if (typeof x.num !== 'number' || !Number.isFinite(x.num)) E(`${w}: num must be a number`);
+          else if (!(shown.replace(/(\d),(\d{3})/g, '$1$2').match(/\d+(?:\.\d+)?/g) || []).some((t) => Math.abs(parseFloat(t) - x.num) < 1e-9)) E(`${w}: numeric answer ${x.num} does not appear in the lesson`);
+          if (x.tol !== undefined && !(x.tol >= 0)) E(`${w}: tol must be >= 0`);
+        } else if (typeof x.a === 'boolean') { /* true / false */ }
+        else {
+          if (typeof x.a !== 'string' || !x.a) return E(`${w}: needs a (the correct option text), a boolean, or num`);
+          if (!Array.isArray(x.wrong) || x.wrong.length < 1 || x.wrong.length > 3) return E(`${w}: wrong needs 1 to 3 options`);
+          const all = [x.a, ...x.wrong];
+          if (new Set(all.map((o) => String(o).toLowerCase())).size !== all.length) E(`${w}: options must be unique`);
+          all.forEach((o) => { if (typeof o !== 'string' || !o || o.length > 110) E(`${w}: option "${String(o).slice(0, 30)}" must be 1–110 chars`); });
+          if (all.some((o) => /^(all|none) of the above$/i.test(o))) E(`${w}: no "all/none of the above"`);
+        }
+        if (DASH.test(`${x.q} ${x.why} ${x.a ?? ''} ${(x.wrong || []).join(' ')}`)) Wn(`${w}: em dash / spaced en dash`);
+      });
     }
   }
 

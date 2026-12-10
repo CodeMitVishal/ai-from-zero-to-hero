@@ -177,3 +177,36 @@ To publish a new or changed lesson run `npm run build` (the manifest, then the s
 To keep a lesson in the repo without publishing it (for example while it waits for review), add
 `draft: true` to its default export. The manifest skips it, so it gets no page, no sitemap entry and is
 not counted anywhere on the site.
+
+## The quiz (quizzes/<id>.js)
+
+Every lesson ends with a 5-question quiz, played as a small game and brought back for spaced review
+(feature 004). One file per lesson, `quizzes/<id>.js`; `quizzes/self-attention.js` is the reference.
+
+```js
+export default [
+  { q: 'Question?', a: 'The correct option', wrong: ['Wrong 1', 'Wrong 2', 'Wrong 3'], why: 'Why the answer is right.' },
+  { q: 'A statement that is true or false.', a: false, why: 'What is actually true.' },
+  { q: 'Compute something from the numbers on screen?', num: 2.96, tol: 0.005, why: 'The working: 1.8 × 1.6 + 0.2 × 0.4 = 2.96.' },
+];
+```
+
+Rules (`npm run check` enforces the mechanical ones):
+
+- **The animation is the lesson, so the quiz uses it.** Every question has `step: N`, the animation step (1-based,
+  list them with `node tools/steps.mjs <id>`) that teaches it: a wrong answer offers "Watch step N again", which
+  replays that step. At least 2 questions are picture questions with `show: N`: that step plays inside the card and
+  the question is about what it shows ("what is happening here", "why this value", "what happens next").
+
+- **Source: this lesson only.** Every fact must be stated in the lesson file (mechanism, tools, pipeline,
+  pitfalls, takeaways, step captions or its numbers). No outside knowledge, nothing the lesson does not say.
+- **Five questions, mixed:** at least one on the mechanism, one built on a common mistake (from `pitfalls`),
+  one on where it fits or which tool does what, and where the lesson shows numbers, one `num` question whose
+  answer appears literally in the lesson text or captions. At most one true/false.
+- **Test understanding, not recall of wording.** Ask why, what happens if, which one; avoid copying a sentence
+  and blanking a word.
+- **Wrong options are plausible** misconceptions of the same length and style as the answer. No "all/none of
+  the above", no jokes, no trick wording, no negatives like "which is NOT" unless unavoidable.
+- `a` is the correct option's text (options are shuffled on screen). 2–4 options in total, unique.
+- `why` (20–320 chars) explains the answer, and for a misconception says what is actually true.
+- Plain English, short sentences, no em dashes. Question ≤ 200 chars, options ≤ 110.

@@ -14,8 +14,9 @@ import { LANG_NOTE, RTL, noteLanguage } from './langnote.js';
 import { PUBLISHED, PUBLISHED_TRACKS } from './published.js';
 import { LEGAL, legalHtml } from './legal.js';
 import * as prefs from './prefs.js';
-import { updatesMeta, newsMeta } from './seo.js';
+import { updatesMeta, newsMeta, reviewMeta } from './seo.js';
 import { loadNews, NEWS_HOSTS } from './news.js';
+import * as quiz from './quiz.js';
 import { homeMeta, curriculumMeta, pathMeta, lessonMeta, notFoundMeta, legalMeta, routeOf, roadmapName, FAQ } from './seo.js';
 
 const ready = new Set(READY);
@@ -140,7 +141,7 @@ function trackMap() {
 const footer = (cls = 'footer wrap') => `
   <footer class="${cls}" data-nosnippet>
     <p><b>${SITE.name}</b> is free to use: no fee, no sign-up, no ads. ${SITE.copyright}. The code and lessons may not be copied or reused without permission.</p>
-    <nav aria-label="Site"><a href="${href(routeOf.updates())}">What's new</a><a href="${href(routeOf.privacy())}">Privacy</a><a href="${href(routeOf.terms())}">Terms &amp; licence</a>${SITE.support ? `<a href="${SITE.support}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>` : ''}<a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+    <nav aria-label="Site"><a href="${href(routeOf.review())}">Quiz review</a><a href="${href(routeOf.updates())}">What's new</a><a href="${href(routeOf.privacy())}">Privacy</a><a href="${href(routeOf.terms())}">Terms &amp; licence</a>${SITE.support ? `<a href="${SITE.support}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>` : ''}<a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
     <p class="version"><a href="${SITE.repo}/commits/main" target="_blank" rel="noopener noreferrer" title="The code changes behind each version">${BUILD.text}</a> · <a href="${href('version.json')}">version.json</a></p>
   </footer>`;
 const anyComing = () => ALL.some((l) => !ready.has(l.id));
@@ -176,6 +177,7 @@ function home() {
           <a class="btn" href="#paths">Choose a path</a>
         </div>
         <p class="scope">${PUBLISHED.length} lessons · ${PUBLISHED_TRACKS.length} tracks · ${PATHS.length} paths · free, no sign-up</p>
+        <p class="qz-home" id="qz-home" hidden></p>
         ${UPDATES[0] ? `<p class="latest"><span>New ${fmtDate(UPDATES[0].date)}</span> <a href="${href(routeOf.updates())}">${esc(UPDATES[0].title)}</a></p>` : ''}
         <p class="comfort">Prefer larger text, more contrast or slower animation? <button type="button" class="text-btn" id="open-display">Open Display settings</button></p>
       </div>
@@ -271,6 +273,13 @@ function home() {
   document.getElementById('open-display').addEventListener('click', () => prefs.open('size'));
   const stopShow = mountShowcase();
   const stopReel = mountReel();
+  { // quiz progress: questions due, streak, points
+    const qs = quiz.summary(), el = document.getElementById('qz-home');
+    if (el && qs.played) {
+      el.hidden = false;
+      el.innerHTML = `${qs.due ? `<a class="btn sm primary" href="${href(routeOf.review())}">Review ${qs.due} question${qs.due === 1 ? '' : 's'}</a>` : '<span>All reviews done for today</span>'}${qs.streak ? `<span>${qs.streak}-day streak</span>` : ''}<span>${qs.xp} points</span>`;
+    }
+  }
   cleanup = () => { stopShow(); stopReel(); };
 }
 
@@ -481,6 +490,7 @@ async function lessonView(id, query, tk) {
     pl.stages.length && ['fits', 'Where it fits'],
     ['tools', 'Tools that do this'],
     lesson.pitfalls?.length && ['mistakes', 'Common mistakes'],
+    ['quiz', 'Quiz'],
     ['sources', 'Sources'],
   ].filter(Boolean);
   const related = meta.track.lessons.filter((l) => l.id !== id && ready.has(l.id)).slice(0, 4);
@@ -553,6 +563,10 @@ async function lessonView(id, query, tk) {
 
       ${lesson.pitfalls?.length ? `<section class="r-sec" id="s-mistakes"><h2>Common mistakes</h2>
         <ul class="warns">${lesson.pitfalls.map((t) => `<li><span aria-hidden="true">!</span><p>${esc(t)}</p></li>`).join('')}</ul></section>` : ''}
+
+      <section class="r-sec quiz-sec" id="s-quiz"><h2>Test yourself</h2>
+        <p class="lead">Five quick questions. Answering from memory is what makes it stick: you see at once whether you were right and why, missed questions come back at the end, and every question returns for a short review over the next days.</p>
+        <div class="qz" id="qz"><button type="button" class="btn primary" id="qz-start">Start the quiz</button><span class="qz-best" id="qz-best"></span></div></section>
 
       <section class="r-sec" id="s-sources"><h2>Sources</h2>
         <ol class="srcs">${(lesson.sources || []).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></li>`).join('')}</ol></section>
@@ -745,6 +759,26 @@ async function lessonView(id, query, tk) {
   $('layout-reset').addEventListener('click', () => { lay = structuredClone(DEF); try { localStorage.removeItem('azh:layout'); } catch { /* ignore */ } applyLayout(); });
   applyLayout();
 
+  // ---- the quiz at the end of the article (feature 004); the section goes away if this lesson has none yet
+  quiz.loadQuiz(id).then((qs) => {
+    const sec = $('s-quiz'); if (!sec) return;
+    if (!qs.length) { sec.remove(); document.querySelector('.toc a[href="#s-quiz"]')?.remove(); return; }
+    const stars = quiz.load().stars[id] || 0;
+    $('qz-best').textContent = stars ? `Your best: ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}` : `${qs.length} questions · about 2 minutes`;
+    $('qz-start').addEventListener('click', () => quiz.playRound($('qz'), qs.map((q) => ({ lessonId: id, q })), {
+      lessonId: id, reviewHref: href(routeOf.review()),
+      // pictures use the default inputs, which the questions are written against
+      picture: (svg, _id, k) => quizPicture(svg, createScene(lesson.build, {}), k),
+      stepTitle: (_id, k) => scene.steps[k]?.title,
+      // wrong answer: bring the animation into view at that step and play it, so the idea is seen again
+      watch: (_id, k) => {
+        $('board').scrollIntoView({ behavior: motion.off ? 'auto' : 'smooth', block: 'start' });
+        player.pause(); player.seek(Math.max(0, k - 1), { animate: false }).then(() => setTimeout(() => player.seek(k, { animate: true }), motion.off ? 0 : 600));
+        $('board').classList.remove('replay'); void $('board').offsetWidth; $('board').classList.add('replay');
+      },
+    }));
+  });
+
   // ---- stage + player
   const stage = new Stage($('stage'));
   stage.setScene(scene);
@@ -902,6 +936,49 @@ function newsView() {
   if (prefs.get('news') === true) show();
 }
 
+/** Plays one step of a lesson animation in a quiz card: from the step before into this one, repeating. */
+function quizPicture(svg, sc, k) {
+  const stage = new Stage(svg);
+  stage.setScene(sc);
+  const play = () => { stage.goto(Math.max(0, k - 1), { animate: false }); stage.goto(k, { animate: !motion.off }); };
+  play();
+  const t = motion.off ? 0 : setInterval(play, 4200);
+  return () => { clearInterval(t); stage.destroy(); };
+}
+
+// ---- quiz review: questions due today from every lesson, mixed (feature 004) ---------------
+async function reviewView() {
+  setMeta(reviewMeta(), routeOf.review());
+  app.innerHTML = `<main class="view">
+    <header class="page-head wrap"><span class="eyebrow">Spaced review</span><h1>Review</h1>
+      <p>Questions from lessons you played, due today. Answering them again at growing gaps (1, 3, 7, 16 and 35 days) is the most reliable way to keep what you learnt. Saved in this browser only.</p></header>
+    <div class="wrap"><section class="r-sec quiz-sec"><div class="qz" id="qz"><p role="status">Loading your questions…</p></div></section></div>${footer()}</main>`;
+  const root = document.getElementById('qz');
+  const dueCards = quiz.due().slice(0, 10);
+  const byLesson = new Map();
+  for (const c of dueCards) if (!byLesson.has(c.lessonId)) byLesson.set(c.lessonId, await quiz.loadQuiz(c.lessonId));
+  const items = dueCards.map((c) => {
+    const q = (byLesson.get(c.lessonId) || []).find((x) => quiz.cardKey(c.lessonId, x) === c.key);
+    const meta = byId(c.lessonId);
+    return q && { lessonId: c.lessonId, q, lessonTitle: meta?.title };
+  }).filter(Boolean);
+  if (!root.isConnected) return;
+  if (!items.length) {
+    const s = quiz.summary(), nd = quiz.nextDue();
+    root.innerHTML = `<div class="qz-end"><h3>${s.played ? 'All caught up!' : 'Nothing to review yet'}</h3><p>${s.played ? `Your next review is due on ${fmtDate(nd)}. ${s.streak ? `You are on a ${s.streak}-day streak.` : ''}` : 'Play the quiz at the end of any lesson. Its questions come back here when they are due.'}</p><div class="cta"><a class="btn primary" href="${lessonHref(nextUp(readyAll()).id)}">Go to a lesson</a></div></div>`;
+    return;
+  }
+  const scenes = new Map();
+  const sceneOf = async (lid) => { if (!scenes.has(lid)) scenes.set(lid, createScene((await lessonModule(lid)).build, {})); return scenes.get(lid); };
+  for (const lid of new Set(items.map((x) => x.lessonId))) { try { await sceneOf(lid); } catch { /* picture questions fall back to text */ } }
+  quiz.playRound(root, items, {
+    reviewHref: href(routeOf.review()),
+    picture: async (svg, lid, k) => quizPicture(svg, await sceneOf(lid), k),
+    stepTitle: (lid, k) => scenes.get(lid)?.steps[k]?.title,
+    watch: (lid, k) => { location.href = `${lessonHref(lid)}?step=${k + 1}#board`; },
+  });
+}
+
 function updatesView() {
   setMeta(updatesMeta(), routeOf.updates());
   app.innerHTML = `<main class="view">
@@ -977,6 +1054,7 @@ function route() {
   else if (parts[0] === 'learn' && parts.length === 2) lessonView(parts[1], query, tk);
   else if (parts[0] === 'updates' && parts.length === 1) updatesView();
   else if (parts[0] === 'news' && parts.length === 1) newsView();
+  else if (parts[0] === 'review' && parts.length === 1) reviewView();
   else if (parts[0] === 'privacy' && parts.length === 1) legalView('privacy');
   else if (parts[0] === 'terms' && parts.length === 1) legalView('terms');
   else notFound();

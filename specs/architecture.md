@@ -11,6 +11,8 @@ assets/js/curriculum.js    PATHS and TRACKS: every lesson id, title, blurb and t
 assets/js/seo.js           routes, page titles, descriptions, FAQ
 assets/js/legal.js         privacy notice and terms, as data
 assets/js/showcase.js      which lessons the home page carousel and picture reel show
+assets/js/quiz.js          the lesson quiz game and spaced review (feature 004); progress in localStorage azh:quiz
+quizzes/<id>.js            five questions per lesson, written only from that lesson; validated by tools/check.mjs
 assets/js/updates.js       the public changelog: /updates/, the home page "New" line and feed.xml (RSS)
 assets/js/langnote.js      the one-line "lessons are in English" note, per browser language
 assets/js/boot.js          classic script in <head>: applies saved display settings before first paint

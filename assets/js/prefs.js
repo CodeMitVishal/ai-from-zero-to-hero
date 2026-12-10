@@ -131,6 +131,6 @@ export function mountDisplay(btn, privacy) {
 
 /** Remove everything this site has stored on the device. */
 export function clearAll() {
-  try { ['azh:prefs', 'azh:theme', 'azh:done', 'azh:layout'].forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
+  try { ['azh:prefs', 'azh:theme', 'azh:done', 'azh:layout', 'azh:quiz'].forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
   saved = {};
 }

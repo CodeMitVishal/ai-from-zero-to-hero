@@ -4,6 +4,16 @@
 export const UPDATES = [
   {
     date: '2026-12-10',
+    title: 'A quiz game at the end of every lesson',
+    items: [
+      'Every lesson now ends with five quick questions. See at once whether you were right and why; questions you miss come back at the end of the round.',
+      'Picture questions play the lesson\'s own animation and ask what is happening. Get one wrong and "Watch step N again" replays exactly the part of the animation that explains it.',
+      'Earn points, combos for answers in a row, up to three stars per lesson and a daily streak.',
+      'Questions return for a short review after 1, 3, 7, 16 and 35 days on the new Review page, the proven way to remember what you learnt. Saved in your browser only.',
+    ],
+  },
+  {
+    date: '2026-12-10',
     title: 'Arrange lessons your way, and live AI news',
     items: [
       'Layout button on every lesson: drag the picture, explanation and panels into any order, resize any block by dragging its corner (a third, half, two thirds or full width, and taller pictures or bigger text). Saved in your browser only.',
