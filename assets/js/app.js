@@ -511,7 +511,7 @@ async function lessonView(id, query, tk) {
     <header class="lesson-head"><h1>${esc(lesson.title || meta.title)}</h1><p>${esc(lesson.tagline || meta.blurb)}</p></header>
 
     <div class="layout-bar"><button type="button" class="icon-btn layout-btn" id="layout-btn" aria-pressed="false" title="Move and resize the picture, explanation and panels">${ic('layout')}<span>Layout</span></button>
-      <div class="layout-actions" id="layout-actions" hidden><span>Drag a block, or use its arrows. Saved in this browser only.</span><button type="button" class="text-btn" id="layout-reset">Reset layout</button><button type="button" class="btn sm primary" id="layout-done">Done</button></div></div>
+      <div class="layout-actions" id="layout-actions" hidden><span>Drag a block by its title bar, resize it from its blue corner, or use its arrows. Saved in this browser only.</span><button type="button" class="text-btn" id="layout-reset">Reset layout</button><button type="button" class="btn sm primary" id="layout-done">Done</button></div></div>
     <div class="bench board" id="board">
       <section class="stage-card blk" id="stage-card" data-blk="picture" aria-label="Animation">
         <div class="well"><svg id="stage" role="img" aria-label="Animated diagram explaining ${esc((lesson.title || meta.title).toLowerCase())}, step by step. The current step is described in the caption below."></svg></div>
@@ -631,29 +631,35 @@ async function lessonView(id, query, tk) {
     const h = document.createElement('div');
     h.className = 'blk-resize';
     h.setAttribute('aria-hidden', 'true');
-    h.title = sizable ? 'Drag sideways to change the width, down to make it bigger' : 'Drag sideways to change the width';
+    h.title = sizable ? 'Drag sideways to change the width, down to make it bigger' : 'Drag sideways to change the width, down to make it taller';
     b.append(h);
     h.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
       h.setPointerCapture(e.pointerId);
       const k2 = b.dataset.blk, key = k2 === 'picture' ? 'pic' : 'cap';
-      const start = { x: e.clientX, y: e.clientY, span: lay.span[k2], size: lay[key] };
+      const start = { x: e.clientX, y: e.clientY, span: lay.span[k2], size: lay[key], h: lay.h?.[k2] || b.getBoundingClientRect().height };
       const col = (board.getBoundingClientRect().width + 18) / 12;
       b.classList.add('resizing');
       const onMove = (ev) => {
         lay.span[k2] = Math.max(3, Math.min(12, Math.round(start.span + (ev.clientX - start.x) / col)));
         if (sizable) lay[key] = Math.round(Math.max(0.6, Math.min(2, start.size + (ev.clientY - start.y) / 400)) * 100) / 100;
+        else { lay.h = lay.h || {}; lay.h[k2] = Math.max(0, Math.round(start.h + ev.clientY - start.y)); }
         applyLayout();
       };
       const onUp = () => { h.removeEventListener('pointermove', onMove); h.removeEventListener('pointerup', onUp); h.removeEventListener('pointercancel', onUp); b.classList.remove('resizing'); saveLayout(); };
       h.addEventListener('pointermove', onMove); h.addEventListener('pointerup', onUp); h.addEventListener('pointercancel', onUp);
     });
   });
+  const GAP = 18, ROW = 2;
+  const fit = (b) => { b.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((b.getBoundingClientRect().height + GAP) / ROW)); };
+  const ro = new ResizeObserver((entries) => entries.forEach((en) => fit(en.target)));
+  blocks.forEach((b) => ro.observe(b));
   const applyLayout = () => {
     lay.order.forEach((k, i) => { const b = board.querySelector(`[data-blk="${k}"]`); if (b) b.style.order = i; });
     blocks.forEach((b) => {
       const n = lay.span[b.dataset.blk] || 12;
       b.style.setProperty('--span', n);
+      b.style.minHeight = lay.h?.[b.dataset.blk] ? lay.h[b.dataset.blk] + 'px' : '';
       const w = b.querySelector('[data-act="width"]'); if (w) w.textContent = `Width: ${widthName(n)}`;
     });
     board.style.setProperty('--pic', lay.pic);
@@ -671,24 +677,65 @@ async function lessonView(id, query, tk) {
     applyLayout(); saveLayout();
     if (act === 'up' || act === 'down') btn.focus();
   });
-  // drag and drop (mouse and pen); the arrow buttons do the same by keyboard and touch
-  let dragK = null;
+  // drag by the block's title bar, with mouse, pen or finger. The layout changes live under the pointer:
+  // the block goes before or after the one nearest the pointer, and when it lands beside a narrower block it
+  // narrows itself to fill the rest of that row. The grid fills gaps on its own (grid-auto-flow: dense).
+  let drag = null;
+  const ghost = document.createElement('div');
+  ghost.className = 'blk-ghost'; ghost.hidden = true; document.body.append(ghost);
+  const place = (px, py) => {
+    const me = board.querySelector('[data-blk="' + drag.k + '"]').getBoundingClientRect();
+    if (px >= me.left && px <= me.right && py >= me.top && py <= me.bottom) return; // still over itself
+    let best = null, bd = Infinity;
+    for (const el of blocks) {
+      if (el.dataset.blk === drag.k) continue;
+      const r = el.getBoundingClientRect();
+      const dx = Math.max(r.left - px, 0, px - r.right), dy = Math.max(r.top - py, 0, py - r.bottom);
+      const d = Math.hypot(dx, dy);
+      if (d < bd) { bd = d; best = { el, r }; }
+    }
+    if (!best) return;
+    const { el, r } = best, tk = el.dataset.blk;
+    const beside = py >= r.top && py <= r.bottom && (px < r.left || px > r.right || (lay.span[tk] || 12) < 12);
+    const after = beside ? px > r.left + r.width / 2 : py > r.top + r.height / 2;
+    const order = lay.order.filter((k) => k !== drag.k);
+    order.splice(order.indexOf(tk) + (after ? 1 : 0), 0, drag.k);
+    const span = { ...lay.span };
+    const room = 12 - (lay.span[tk] || 12), tspan = lay.span[tk] || 12;
+    // beside a narrower block: fill the rest of its row; above or below a narrower block: take its column
+    span[drag.k] = beside ? (room >= 3 ? Math.min(drag.span, room) : drag.span) : (tspan < 12 && px >= r.left && px <= r.right ? tspan : drag.span);
+    if (order.join() === lay.order.join() && span[drag.k] === lay.span[drag.k]) return;
+    lay.order = order; lay.span = span;
+    applyLayout();
+  };
   blocks.forEach((b) => {
-    b.addEventListener('dragstart', (e) => { if (!board.classList.contains('editing') || e.target.closest('.blk-resize, input, button')) { e.preventDefault(); return; } dragK = b.dataset.blk; b.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragK); });
-    b.addEventListener('dragend', () => { b.classList.remove('dragging'); blocks.forEach((x) => x.classList.remove('drop')); dragK = null; });
-    b.addEventListener('dragover', (e) => { if (dragK && dragK !== b.dataset.blk) { e.preventDefault(); b.classList.add('drop'); } });
-    b.addEventListener('dragleave', () => b.classList.remove('drop'));
-    b.addEventListener('drop', (e) => {
-      e.preventDefault(); b.classList.remove('drop');
-      if (!dragK || dragK === b.dataset.blk) return;
-      lay.order = lay.order.filter((k) => k !== dragK);
-      lay.order.splice(lay.order.indexOf(b.dataset.blk), 0, dragK);
-      applyLayout(); saveLayout();
+    const bar = b.querySelector('.blk-tools');
+    bar.addEventListener('pointerdown', (e) => {
+      if (!board.classList.contains('editing') || e.button > 0 || e.target.closest('button')) return;
+      e.preventDefault();
+      bar.setPointerCapture(e.pointerId);
+      drag = { k: b.dataset.blk, span: lay.span[b.dataset.blk] || 12, id: e.pointerId };
+      b.classList.add('dragging'); board.classList.add('is-dragging');
+      ghost.textContent = NAMES[drag.k]; ghost.hidden = false;
+      ghost.style.transform = 'translate(' + (e.clientX + 14) + 'px,' + (e.clientY + 14) + 'px)';
     });
+    bar.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      ghost.style.transform = 'translate(' + (e.clientX + 14) + 'px,' + (e.clientY + 14) + 'px)';
+      place(e.clientX, e.clientY);
+      // scroll the page when dragging near the top or bottom edge
+      if (e.clientY < 60) scrollBy(0, -14); else if (e.clientY > innerHeight - 60) scrollBy(0, 14);
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      b.classList.remove('dragging'); board.classList.remove('is-dragging');
+      ghost.hidden = true; drag = null; saveLayout();
+    };
+    bar.addEventListener('pointerup', end);
+    bar.addEventListener('pointercancel', end);
   });
   const setEditing = (on) => {
     board.classList.toggle('editing', on);
-    blocks.forEach((b) => { b.draggable = on; });
     $('layout-actions').hidden = !on;
     $('layout-btn').setAttribute('aria-pressed', on);
   };
