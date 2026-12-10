@@ -9,6 +9,7 @@ export const UPDATES = [
       'Every lesson now counts its quiz as the final step: a lesson with 11 animation steps shows "Step 12 of 12: Test your knowledge". After the last animation step, Next turns into Quiz, and the questions appear right where the animation was, so you never have to scroll away from the lesson. Back takes you to the animation again.',
       'On phones the whole animation now fits the screen. Tap the magnifier to enlarge it and swipe to read small labels. The player buttons sit in two tidy rows, and the home carousel shows "2 / 14" instead of rows of dots.',
       'The layout buttons only appear while you are arranging a lesson, and long code names wrap instead of making the page wider than small screens.',
+      'Every lesson animation was checked step by step on small and large phones, phones held sideways, tablets, laptops and wide screens. Two labels that overlapped in "Derivatives and gradients" now sit apart, and the page footer is tidier.',
     ],
   },
   {

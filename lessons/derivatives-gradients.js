@@ -117,7 +117,7 @@ export default {
         { x1: x0, y1: fx, x2: x0, y2: fx, tone: 'muted', width: 2, dashed: true, opacity: 0 },
       ],
       marks: [
-        { x: x0, y: fx, tone: 'amber', r: 8, label: `x = ${g(x0)}`, opacity: 1 },
+        { x: x0, y: fx, tone: 'amber', r: 8, label: `x = ${g(x0)}`, labelAt: 'left', opacity: 1 },
         { x: x0, y: fx, tone: 'teal', r: 6, label: '', opacity: 0 },
       ],
     });
@@ -142,7 +142,7 @@ export default {
           { x1: qx, y1: fx, x2: qx, y2: qy, tone: 'muted', width: 2, dashed: true, opacity: h ? 1 : 0 },
         ],
         marks: [
-          { x: x0, y: fx, tone: 'amber', r: 8, label: `x = ${g(x0)}`, opacity: 1 },
+          { x: x0, y: fx, tone: 'amber', r: 8, label: `x = ${g(x0)}`, labelAt: 'left', opacity: 1 },
           { x: qx, y: qy, tone: 'teal', r: 6, label: h ? `x + h = ${g(qx)}` : '', opacity: h ? 1 : 0 },
         ],
       });

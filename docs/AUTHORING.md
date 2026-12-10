@@ -77,7 +77,7 @@ values, plot points). Strings and tones switch.
 | `s.frame({...})` | dashed labelled container | `x y w h label tone` |
 | `s.matrix({...})` | heat-map grid | `x y cell gap values(2-D array) range[lo,hi] diverging showValues digits rowLabels colLabels title tone hl([[r,c],…]) hlRow hlCol` |
 | `s.bars({...})` | bar chart | `x y w h values labels max tone hl(index or array) hlTone showValues digits horizontal labelW title` |
-| `s.plot({...})` | 2-D chart | `x y w h xRange yRange xLabel yLabel title grid ticks` plus `series:[{points:[[x,y],…],tone,width,dashed,opacity}]`, `points:[{x,y,tone,r,hollow,opacity}]`, `marks:[{x,y,tone,r,label,opacity}]`, `lines:[{x1,y1,x2,y2,tone,width,dashed,opacity}]`, `regions:[{x0,y0,x1,y1,tone,opacity}]` (all in data coordinates) |
+| `s.plot({...})` | 2-D chart | `x y w h xRange yRange xLabel yLabel title grid ticks` plus `series:[{points:[[x,y],…],tone,width,dashed,opacity}]`, `points:[{x,y,tone,r,hollow,opacity}]`, `marks:[{x,y,tone,r,label,labelAt,opacity}]` (labelAt: above, below, left or right), `lines:[{x1,y1,x2,y2,tone,width,dashed,opacity}]`, `regions:[{x0,y0,x1,y1,tone,opacity}]` (all in data coordinates) |
 | `s.code({...})` | code / pseudo-code panel | `x y w lines hl([lineIndex,…]) title size` |
 | `s.packet({...})` | small solid dot, drawn on top (a unit of data moving) | `x y r tone` |
 

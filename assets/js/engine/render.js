@@ -222,7 +222,11 @@ const make = {
       for (const q of p.marks) {
         const mx = sx(q.x), my = sy(q.y);
         out += `<circle class="mk t-${q.tone || 'amber'}" opacity="${q.opacity ?? 1}" cx="${r2(mx)}" cy="${r2(my)}" r="${q.r || 7}"/>`;
-        if (q.label) out += `<text class="mkl t-${q.tone || 'amber'}" opacity="${q.opacity ?? 1}" text-anchor="middle" x="${r2(mx)}" y="${r2(my - (q.r || 7) - 7)}">${esc(q.label)}</text>`;
+        // labelAt: 'above' (default) | 'below' | 'left' | 'right', so two marks close together keep their labels apart
+        const at = q.labelAt || 'above', rr = q.r || 7;
+        const lx = at === 'left' ? mx - rr - 6 : at === 'right' ? mx + rr + 6 : mx;
+        const ly = at === 'below' ? my + rr + 16 : at === 'left' || at === 'right' ? my + 4 : my - rr - 7;
+        if (q.label) out += `<text class="mkl t-${q.tone || 'amber'}" opacity="${q.opacity ?? 1}" text-anchor="${at === 'left' ? 'end' : at === 'right' ? 'start' : 'middle'}" x="${r2(lx)}" y="${r2(ly)}">${esc(q.label)}</text>`;
       }
       g.innerHTML = out;
     };

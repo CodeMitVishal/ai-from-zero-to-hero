@@ -1163,3 +1163,11 @@ html { scroll-padding-top: 100px; }
 .quiz-sec #qz-go { margin-top: 6px; }
 @media (max-width: 640px) { .stage-quiz { padding: 8px; } .stage-quiz .qz { padding: 16px 14px; } .stage-quiz .qz-q { font-size: calc(18px * var(--fz)); } }
 @media (max-width: 640px) { .stage-card.quizzing .dock #b-restart { grid-column: 1 / 5; } .stage-card.quizzing .dock .speed { grid-column: 5 / 9; } .stage-card.quizzing .dock #b-full { grid-column: 9 / 13; } }
+/* footer: about text and links on one row, lined up on their first line; the version gets a quiet row of its own
+   (.footer p caps width at 62ch, which kept the version squeezed in beside the links) */
+.footer { row-gap: 18px; }
+.footer nav { margin-top: -5px; }
+.footer .version { flex: 1 0 100%; max-width: none; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink-3); }
+.footer .version a { color: var(--ink-3); }
+.footer .version a:hover { color: var(--ink); }
+@media (max-width: 720px) { .footer nav { margin-top: 0; } }
