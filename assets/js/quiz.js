@@ -47,14 +47,22 @@ function touchStreak(s) {
  * Plays a round in `root`. items: [{ lessonId, q, lessonTitle? }].
  * opts: { lessonId (for stars), onDone(result), reviewHref,
  *         picture(svg, lessonId, stepIndex) -> cleanup   plays a step of the lesson's animation inside the card,
- *         watch(lessonId, stepIndex)                     "Watch step N again" after a wrong answer,
+ *         watch(lessonId, stepIndex)                     "Open step N in the lesson" after a wrong answer (only on click;
+ *                                                        "Replay step N" plays the step inside the quiz first),
  *         stepTitle(lessonId, stepIndex) -> string }
  */
 export function playRound(root, items, opts = {}) {
   let queue = shuffle(items).map((it) => ({ ...it, first: true }));
   const total = queue.length, results = new Map();
-  let i = 0, combo = 0, gained = 0, answered = false, retry = false, stopPic = null;
-  const clearPic = () => { try { stopPic?.(); } catch { /* ignore */ } stopPic = null; };
+  let i = 0, combo = 0, gained = 0, answered = false, retry = false, stopPic = null, stopReplay = null;
+  const clearPic = () => {
+    try { stopPic?.(); } catch { /* ignore */ } stopPic = null;
+    try { stopReplay?.(); } catch { /* ignore */ } stopReplay = null;
+  };
+  // the quiz scrolls inside its own box (the lesson's picture area), never the page
+  const box = () => root.parentElement;
+  const toTop = () => { const b = box(); if (b && b.scrollHeight > b.clientHeight) b.scrollTop = 0; };
+  const toEnd = () => { const b = box(); if (b && b.scrollHeight > b.clientHeight) b.scrollTo({ top: b.scrollHeight, behavior: motion.off ? 'auto' : 'smooth' }); };
   const st = load();
 
   const head = () => `<div class="qz-head">
@@ -76,6 +84,7 @@ export function playRound(root, items, opts = {}) {
           : `<form class="qz-num"><label><span class="sr">Your answer</span><input type="text" inputmode="decimal" autocomplete="off" required placeholder="Type a number">${q.unit ? `<span>${esc(q.unit)}</span>` : ''}</label><button class="btn primary" type="submit">Check</button></form>`}
         <div class="qz-fb" aria-live="polite"></div>
       </div>`;
+    toTop();
     root.querySelector('#qz-q').focus({ preventScroll: true });
     const svg = root.querySelector('.qz-pic svg');
     if (svg) Promise.resolve(opts.picture(svg, it.lessonId, q.show - 1)).then((stop) => { if (svg.isConnected) stopPic = stop; else stop?.(); }).catch(() => root.querySelector('.qz-pic')?.remove());
@@ -106,13 +115,29 @@ export function playRound(root, items, opts = {}) {
     fb.className = `qz-fb ${ok ? 'ok' : 'no'}`;
     fb.innerHTML = `<p class="qz-verdict"><span aria-hidden="true">${ok ? '✓' : '✗'}</span> ${ok ? (combo >= 3 && it.first ? `Right, ${combo} in a row!` : 'Right!') : `Not quite. The answer is <b>${esc(shown)}</b>.`}</p>
       <p class="qz-why">${esc(q.why)}</p>
-      ${!ok && q.step && opts.watch ? `<button type="button" class="btn qz-watch"><span aria-hidden="true">▶</span> Watch step ${q.step} again${opts.stepTitle ? `: ${esc(opts.stepTitle(it.lessonId, q.step - 1) || '')}` : ''}</button>` : ''}
+      ${!ok && q.step ? `<div class="qz-help">
+        <p class="qz-help-t">Explained in step ${q.step}${opts.stepTitle ? `: <b>${esc(opts.stepTitle(it.lessonId, q.step - 1) || '')}</b>` : ''}</p>
+        <div class="qz-help-b">${opts.picture ? `<button type="button" class="btn sm qz-replay-btn" aria-expanded="false"><span aria-hidden="true">▶</span> Replay step ${q.step} here</button>` : ''}${opts.watch ? `<button type="button" class="text-btn qz-watch">Open step ${q.step} in the lesson</button>` : ''}</div>
+        <div class="qz-replay" hidden><svg role="img" aria-label="Step ${q.step} of the lesson animation"></svg></div></div>` : ''}
       <button type="button" class="btn primary qz-next">${i + 1 < queue.length ? 'Next question' : 'See your result'} <kbd>Enter</kbd></button>`;
     if (ok && !motion.off) root.querySelector('.qz-card').classList.add('pop');
     root.querySelector('.qz-head').outerHTML = head();
     fb.querySelector('.qz-next').addEventListener('click', next);
     fb.querySelector('.qz-watch')?.addEventListener('click', () => opts.watch(it.lessonId, q.step - 1));
+    // replay the step that explains this question inside the feedback; the round stays where it is
+    fb.querySelector('.qz-replay-btn')?.addEventListener('click', (e) => {
+      const btn = e.currentTarget, rp = fb.querySelector('.qz-replay'), open = rp.hidden;
+      try { stopReplay?.(); } catch { /* ignore */ } stopReplay = null;
+      rp.hidden = !open; btn.setAttribute('aria-expanded', open);
+      btn.innerHTML = open ? '<span aria-hidden="true">■</span> Hide the replay' : `<span aria-hidden="true">▶</span> Replay step ${q.step} here`;
+      if (open) {
+        const svg = rp.querySelector('svg');
+        Promise.resolve(opts.picture(svg, it.lessonId, q.step - 1)).then((stop) => { if (svg.isConnected && !rp.hidden) stopReplay = stop; else stop?.(); }).catch(() => rp.remove());
+        toEnd();
+      }
+    });
     fb.querySelector('.qz-next').focus({ preventScroll: true });
+    toEnd();
   };
 
   const next = () => {
@@ -136,6 +161,7 @@ export function playRound(root, items, opts = {}) {
       <p><b>${right} of ${total}</b> right first time · <b>+${gained}</b> points · ${st.streak.days}-day streak · ${st.xp} points in total</p>
       <p class="qz-sched">${right === total ? 'These questions come back for a quick review in 3 days' : 'The ones you missed come back for a quick review tomorrow, the others in 3 days'}, then at longer gaps: the best way to keep what you learnt.</p>
       <div class="cta"><button type="button" class="btn" id="qz-again">Play again</button>${left && opts.reviewHref ? `<a class="btn primary" href="${opts.reviewHref}">Review ${left} due question${left === 1 ? '' : 's'}</a>` : ''}</div></div>`;
+    toTop();
     root.querySelector('#qz-again').addEventListener('click', () => playRound(root, items, opts));
     opts.onDone?.({ right, total, stars, gained });
   };

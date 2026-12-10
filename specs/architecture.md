@@ -21,7 +21,7 @@ assets/js/presence.js      optional live counter (minimal MQTT over WebSocket)
 assets/js/app.js           the shell: header links, language note, live counter, router, newer-version check
 assets/js/ui.js            what every view shares: links, icons, progress, footer, page meta, nav state
 assets/js/views/home.js    the home page (hero, showcase, coverflow of lessons, paths)
-assets/js/views/lesson.js  a lesson: animation, controls, text, layout editing, quiz
+assets/js/views/lesson.js  a lesson: one-screen studio (steps, animation, explanation, inputs), article, quiz
 assets/js/views/pages.js   curriculum, a path, AI news, quiz review, what's new, privacy, terms
 assets/js/engine/scene.js  pure scene builder; runs in Node and the browser
 assets/js/engine/render.js SVG renderer (class Stage)

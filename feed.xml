@@ -7,6 +7,13 @@
   <description>New lessons, paths and improvements to the free animated AI course.</description>
   <language>en</language>
   <item>
+    <title>Each lesson now fits on one screen, and the quiz stays still</title>
+    <link>https://codemitvishal.github.io/ai-from-zero-to-hero/updates/#u-2026-12-10-7</link>
+    <guid isPermaLink="false">https://codemitvishal.github.io/ai-from-zero-to-hero/updates/2026-12-10-7</guid>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+    <description>On a laptop or desktop you now see the whole lesson at once: the steps and your progress on the left, the animation in the middle, and the explanation and inputs on the right. No more scrolling between the picture and the text. Tablets show the picture and the explanation side by side. On phones the picture, player and explanation come first, and the steps and inputs open with a tap. The quiz keeps its place: moving to the next question no longer moves the page. After a wrong answer you can replay the step that explains it right inside the quiz, or choose to open that step in the lesson. Nothing takes you away on its own.</description>
+  </item>
+  <item>
     <title>The quiz is the last step of every lesson, and a better fit on phones</title>
     <link>https://codemitvishal.github.io/ai-from-zero-to-hero/updates/#u-2026-12-10-6</link>
     <guid isPermaLink="false">https://codemitvishal.github.io/ai-from-zero-to-hero/updates/2026-12-10-6</guid>

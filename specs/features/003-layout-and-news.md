@@ -1,6 +1,6 @@
 # 003 Movable lesson layout and in-browser AI news
 
-Status: shipped (2026-12-10)
+Status: shipped (2026-12-10). The movable layout is superseded by feature 005 (one-screen lesson); the AI news part stands.
 
 ## Why
 

@@ -7,7 +7,7 @@ Anything stored or fetched: `specs/privacy-security.md` (every localStorage key 
 |---|---|
 | app.js | the shell only: header links, language note, live counter, router, newer-version check (about 170 lines) |
 | ui.js | shared by every view: `href`, `esc`, `ic`/`ICON`, progress `store`, `footer`, `setMeta`, `notFound`, `nav` (cleanup + token), `hooks` |
-| views/lesson.js | a lesson page: animation, controls, text, layout editing, quiz. Open this for anything on a lesson |
+| views/lesson.js | a lesson page: the one-screen studio (steps, animation, explanation, inputs), the article, the quiz. Open this for anything on a lesson |
 | views/home.js | the home page: hero, showcase, coverflow, paths |
 | views/pages.js | curriculum, path, AI news, quiz review, what's new, privacy, terms |
 | quiz.js | quiz game, spaced review (Leitner boxes), progress in `azh:quiz` |

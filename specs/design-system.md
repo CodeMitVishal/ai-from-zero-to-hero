@@ -76,9 +76,13 @@ animation is set to Still.
 
 ## Components
 
-Top bar (glass): brand, Paths, Curriculum, support, live counter, Display. Lesson page: breadcrumb, title,
-stage card (well, caption, dock, hint) at full width, rail (controls, steps) under it, then one article
-(In short, How it works, Where it fits, Tools, Common mistakes, Sources, More in this track), support card, pager.
+Top bar (glass): brand, Paths, Curriculum, support, live counter, Display. Lesson page: the studio, one
+screen that fills the window under the top bar (feature 005): header (breadcrumb, title, tagline), Steps rail
+on the left (progress, step list, the quiz as last step), stage card in the middle (well, or the quiz in its
+place, and the dock), explanation and inputs on the right. Lists and long texts scroll inside their column,
+never the page. Landscape tablets use two columns; phones and portrait tablets stack the blocks, with Steps
+and inputs folded on phones. Below the studio: one article (In short, How it works, Where it fits, Tools,
+Common mistakes, Quiz, Sources, More in this track), support card, pager.
 Home: hero with carousel, picture reel, paths, anatomy strip, track map, FAQ. Reuse these before inventing
 a new component, and keep one way of doing each thing (one button style per level, one card style).
 

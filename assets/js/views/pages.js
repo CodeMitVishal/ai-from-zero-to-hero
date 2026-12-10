@@ -131,7 +131,8 @@ export async function reviewView() {
     reviewHref: href(routeOf.review()),
     picture: async (svg, lid, k) => quizPicture(svg, await sceneOf(lid), k),
     stepTitle: (lid, k) => scenes.get(lid)?.steps[k]?.title,
-    watch: (lid, k) => { location.href = `${lessonHref(lid)}?step=${k + 1}#board`; },
+    // opens in a new tab, so the review round is not lost
+    watch: (lid, k) => { window.open(`${lessonHref(lid)}?step=${k + 1}`, '_blank', 'noopener'); },
   });
 }
 

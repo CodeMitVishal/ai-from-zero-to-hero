@@ -4,6 +4,15 @@
 export const UPDATES = [
   {
     date: '2026-12-10',
+    title: 'Each lesson now fits on one screen, and the quiz stays still',
+    items: [
+      'On a laptop or desktop you now see the whole lesson at once: the steps and your progress on the left, the animation in the middle, and the explanation and inputs on the right. No more scrolling between the picture and the text.',
+      'Tablets show the picture and the explanation side by side. On phones the picture, player and explanation come first, and the steps and inputs open with a tap.',
+      'The quiz keeps its place: moving to the next question no longer moves the page. After a wrong answer you can replay the step that explains it right inside the quiz, or choose to open that step in the lesson. Nothing takes you away on its own.',
+    ],
+  },
+  {
+    date: '2026-12-10',
     title: 'The quiz is the last step of every lesson, and a better fit on phones',
     items: [
       'Every lesson now counts its quiz as the final step: a lesson with 11 animation steps shows "Step 12 of 12: Test your knowledge". After the last animation step, Next turns into Quiz, and the questions appear right where the animation was, so you never have to scroll away from the lesson. Back takes you to the animation again.',
