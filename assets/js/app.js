@@ -372,7 +372,8 @@ function mountReel() {
       let d = i - cur; if (d > n / 2) d -= n; if (d < -n / 2) d += n;
       const a = Math.abs(d), show = a <= (narrow ? 1 : 2);
       li.style.transform = `translateX(calc(-50% + ${d * (narrow ? 78 : 58)}%)) translateZ(${-a * 160}px) rotateY(${d === 0 ? 0 : d < 0 ? 38 : -38}deg) scale(${1 - a * 0.06})`;
-      li.style.opacity = show ? String(1 - a * 0.28) : '0';
+      li.style.opacity = show ? '1' : '0';
+      li.style.setProperty('--dim', String(Math.min(0.7, a * 0.3))); // faded by an overlay, so the text itself keeps full contrast
       li.style.zIndex = String(10 - a);
       li.style.pointerEvents = show ? 'auto' : 'none';
       li.classList.toggle('on', d === 0);

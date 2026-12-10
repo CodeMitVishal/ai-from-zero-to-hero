@@ -1046,3 +1046,6 @@ html { scroll-padding-top: 100px; }
 /* masonry: rows of 2px, each block spans its own height (set by app.js), so short blocks stack under each other */
 .board { row-gap: 0; grid-auto-rows: 2px; align-items: start; }
 .board > .blk { align-self: start; }
+/* coverflow side cards: fade with an overlay instead of opacity (keeps text contrast for checkers and readers) */
+.cf-item .reel-card { position: relative; }
+.cf-item .reel-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--bg); opacity: var(--dim, 0); transition: opacity .7s; pointer-events: none; }
