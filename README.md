@@ -17,3 +17,6 @@ If it helps you, you can [buy me a coffee](https://buymeacoffee.com/codemitvisha
 ## Working on it
 
 Start with [AGENTS.md](AGENTS.md) and the [specs](specs/README.md).
+
+
+_Last checked: 10 December 2026_
