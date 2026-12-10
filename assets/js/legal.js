@@ -36,7 +36,7 @@ export const LEGAL = {
         ],
         list: [
           'Your progress: which lessons you have finished, so the site can show ticks and a Continue button.',
-          'Your display settings: theme, colour, font, text size, animation speed and your choice about the live counter.',
+          'Your display settings: theme, colour, font, text size, animation speed, your choice about the live counter, and whether you closed the note about the lessons being in English.',
         ],
         after: ['These exist only to provide features you use, so no consent banner is needed for them. You can delete them at any time with the button at the bottom of this page, or by clearing site data in your browser.'],
       },

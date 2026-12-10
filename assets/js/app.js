@@ -8,9 +8,12 @@ import { motion } from './engine/motion.js';
 import { startPresence } from './presence.js';
 import { SITE } from './site.js';
 import { SHOWCASE, REEL } from './showcase.js';
+import { UPDATES } from './updates.js';
+import { LANG_NOTE, RTL, noteLanguage } from './langnote.js';
 import { PUBLISHED, PUBLISHED_TRACKS } from './published.js';
 import { LEGAL, legalHtml } from './legal.js';
 import * as prefs from './prefs.js';
+import { updatesMeta } from './seo.js';
 import { homeMeta, curriculumMeta, pathMeta, lessonMeta, notFoundMeta, legalMeta, routeOf, roadmapName, FAQ } from './seo.js';
 
 const ready = new Set(READY);
@@ -71,6 +74,19 @@ const nextUp = (seq) => { const done = store.done; const r = seq.filter((l) => r
 // ---- display settings + the privacy choice ------------------------------------------
 prefs.mountDisplay(document.getElementById('display-btn'), href(routeOf.privacy()));
 
+// ---- the lessons are in English: tell visitors who read another language, in theirs ----------
+{
+  const lang = noteLanguage();
+  if (lang && !prefs.get('langnote')) {
+    const n = document.createElement('div');
+    n.className = 'langnote wrap';
+    n.setAttribute('role', 'note');
+    n.innerHTML = `<p lang="${lang}" dir="${RTL.has(lang) ? 'rtl' : 'ltr'}">${esc(LANG_NOTE[lang])}</p><p lang="en">The lessons are in English only. Your browser can translate the page.</p><button type="button" class="icon-btn" aria-label="Close this note"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    document.querySelector('.topbar').after(n);
+    n.querySelector('button').addEventListener('click', () => { prefs.set('langnote', true); n.remove(); });
+  }
+}
+
 // ---- live counter ----------------------------------------------------------------
 // Off until the visitor turns it on: it connects to a third-party relay (see legal.js).
 const liveEl = document.getElementById('live');
@@ -117,7 +133,7 @@ function trackMap() {
 const footer = (cls = 'footer wrap') => `
   <footer class="${cls}">
     <p><b>${SITE.name}</b> is free to use: no fee, no sign-up, no ads. ${SITE.copyright}. The code and lessons may not be copied or reused without permission.</p>
-    <nav aria-label="Site"><a href="${href(routeOf.privacy())}">Privacy</a><a href="${href(routeOf.terms())}">Terms &amp; licence</a>${SITE.support ? `<a href="${SITE.support}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>` : ''}<a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+    <nav aria-label="Site"><a href="${href(routeOf.updates())}">What's new</a><a href="${href(routeOf.privacy())}">Privacy</a><a href="${href(routeOf.terms())}">Terms &amp; licence</a>${SITE.support ? `<a href="${SITE.support}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>` : ''}<a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
   </footer>`;
 const anyComing = () => ALL.some((l) => !ready.has(l.id));
 
@@ -152,6 +168,7 @@ function home() {
           <a class="btn" href="#paths">Choose a path</a>
         </div>
         <p class="scope">${PUBLISHED.length} lessons · ${PUBLISHED_TRACKS.length} tracks · ${PATHS.length} paths · free, no sign-up</p>
+        ${UPDATES[0] ? `<p class="latest"><span>New ${fmtDate(UPDATES[0].date)}</span> <a href="${href(routeOf.updates())}">${esc(UPDATES[0].title)}</a></p>` : ''}
         <p class="comfort">Prefer larger text, more contrast or slower animation? <button type="button" class="text-btn" id="open-display">Open Display settings</button></p>
       </div>
       <section class="showcase" id="showcase" aria-roledescription="carousel" aria-label="Lessons in motion">
@@ -646,6 +663,18 @@ async function lessonView(id, query, tk) {
   };
 }
 
+// ---- updates (changelog) ------------------------------------------------------------
+const fmtDate = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+function updatesView() {
+  setMeta(updatesMeta(), routeOf.updates());
+  app.innerHTML = `<main class="view">
+    <header class="page-head wrap"><span class="eyebrow">${esc(SITE.name)}</span><h1>What's new</h1>
+      <p>New lessons, paths and improvements, newest first. The course is updated regularly; follow along with the <a href="${href('feed.xml')}">RSS feed</a> or by watching the <a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">project on GitHub</a>.</p></header>
+    <div class="wrap"><div class="doc updates">
+      ${UPDATES.map((u) => `<section id="u-${u.date}"><p class="u-date"><time datetime="${u.date}">${fmtDate(u.date)}</time></p><h2>${esc(u.title)}</h2><ul>${u.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}
+    </div></div>${footer()}</main>`;
+}
+
 // ---- privacy notice / terms ----------------------------------------------------------
 function legalView(key) {
   const doc = LEGAL[key];
@@ -709,6 +738,7 @@ function route() {
   else if (parts[0] === 'curriculum' && parts.length === 1) curriculum();
   else if (parts[0] === 'path' && parts.length === 2) pathView(parts[1]);
   else if (parts[0] === 'learn' && parts.length === 2) lessonView(parts[1], query, tk);
+  else if (parts[0] === 'updates' && parts.length === 1) updatesView();
   else if (parts[0] === 'privacy' && parts.length === 1) legalView('privacy');
   else if (parts[0] === 'terms' && parts.length === 1) legalView('terms');
   else notFound();

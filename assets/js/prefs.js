@@ -23,7 +23,7 @@ const listeners = new Set();
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
 const nearestSize = () => { const v = Number(d.style.getPropertyValue('--fzu')) || 1; return OPTIONS.size.items.map(([x]) => x).reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a)); };
-export const get = (key) => (key === 'size' ? nearestSize() : key === 'live' ? saved.live : d.dataset[key]);
+export const get = (key) => (key === 'size' ? nearestSize() : key === 'live' || key === 'langnote' ? saved[key] : d.dataset[key]);
 
 function apply(key, value) {
   if (key === 'size') { d.style.setProperty('--fzu', String(value)); d.dataset.size = value > 1.1 ? 'large' : 'normal'; }

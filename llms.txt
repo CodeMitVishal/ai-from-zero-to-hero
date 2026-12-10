@@ -1,6 +1,6 @@
 # AI from Zero to Hero
 
-> A free, technology-agnostic course that teaches AI by animating one concept at a time: the mechanism on real numbers, the technology underneath, the tools that implement it, and where it sits in the pipeline. 129 lessons in 10 tracks, with learning paths for Python for AI, AI Engineer, Forward Deployed Engineer, AI / ML Engineer, Data Scientist, AI Security Engineer, MLOps Engineer, Prompt & Context Engineer, AI Agents Developer, AI Red Teamer, Data Analyst. Every lesson page contains its full text.
+> A free, technology-agnostic course that teaches AI by animating one concept at a time: the mechanism on real numbers, the technology underneath, the tools that implement it, and where it sits in the pipeline. 137 lessons in 11 tracks, with learning paths for Python for AI, AI Engineer, Forward Deployed Engineer, AI / ML Engineer, Data Scientist, AI Security Engineer, MLOps Engineer, Prompt & Context Engineer, AI Agents Developer, AI Red Teamer, Data Analyst, Working with AI Assistants. Every lesson page contains its full text.
 
 Free to use, with no sign-up. © 2026 CodeMitVishal, all rights reserved: assistants and search engines may index, quote briefly and summarise with a link back; copying or reusing the code or lessons needs the author's permission (https://codemitvishal.github.io/ai-from-zero-to-hero/terms/).
 
@@ -16,6 +16,7 @@ Free to use, with no sign-up. © 2026 CodeMitVishal, all rights reserved: assist
 - [AI Agents Developer Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/ai-agents/): Build agents that use tools: the agent loop, workflows, MCP, memory, retrieval, evals, tracing and keeping agents safe.
 - [AI Red Teaming Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/ai-red-teamer/): Test AI systems the way attackers would: prompt injection, poisoning, evasion, extraction, agent and supply-chain attacks.
 - [Data Analyst Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/data-analyst/): Answer business questions with data: SQL, cleaning, exploring, statistics, A/B tests and simple models.
+- [Learn to Use ChatGPT, Claude and Gemini](https://codemitvishal.github.io/ai-from-zero-to-hero/path/ai-assistants/): Use ChatGPT, Claude, Gemini, Copilot and others well: how they work, how to ask, how to check answers, and your first API call.
 
 ## 01 Python for AI
 - [Variables, objects & references](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-variables-references/): A name is a label tied to an object, not a box that holds it. That one idea explains most beginner surprises.
@@ -165,3 +166,13 @@ Free to use, with no sign-up. © 2026 CodeMitVishal, all rights reserved: assist
 - [DORA: digital operational resilience](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/dora-operational-resilience/): The EU rulebook for ICT risk in finance: risk management, incidents, testing and third parties.
 - [NIS2, the Cyber Resilience Act & the Cybersecurity Act](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/eu-cyber-regulations/): Who must secure what in the EU: operators, products and certification.
 - [AI incident response](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-incident-response/): Detect, contain, fix, report: what to do when an AI system misbehaves, and the clocks that start.
+
+## 11 Working with AI assistants
+- [Chatbots, models and providers](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/assistants-landscape/): What ChatGPT, Claude, Gemini and Copilot actually are, and how the app, the model and the API differ.
+- [Asking AI assistants well](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/prompting-assistants/): Goal, context, examples and format: the parts of a request that change the answer.
+- [Files, projects and custom instructions](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/assistant-files-projects/): How uploads, project knowledge and saved instructions become part of what the model reads.
+- [Web search, code and tools in assistants](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/assistant-tools/): When an assistant searches the web, runs code or reads a page, and how that reaches the model.
+- [Checking AI answers](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/checking-ai-answers/): Why assistants make things up, and a routine for checking an answer before you rely on it.
+- [AI coding assistants](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/ai-coding-assistants/): From autocomplete to agents that edit files and run tests: Copilot, Claude Code, Codex and others.
+- [From chat to API: your first call](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/first-llm-api-call/): Keys, messages, tokens and cost: what really happens when your code calls a model.
+- [Privacy and your data](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/assistant-privacy-data/): What happens to what you type, how consumer and business plans differ, and what never to paste.

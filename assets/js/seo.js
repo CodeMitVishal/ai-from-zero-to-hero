@@ -17,6 +17,7 @@ export const routeOf = {
   path: (id) => `path/${id}/`,
   learn: (id) => `learn/${id}/`,
   privacy: () => 'privacy/',
+  updates: () => 'updates/',
   terms: () => 'terms/',
 };
 
@@ -33,6 +34,7 @@ const ROADMAP = {
   'ai-agents': 'AI Agents Developer Roadmap',
   'ai-red-teamer': 'AI Red Teaming Roadmap',
   'data-analyst': 'Data Analyst Roadmap',
+  'ai-assistants': 'Learn to Use ChatGPT, Claude and Gemini',
 };
 export const roadmapName = (id) => ROADMAP[id];
 
@@ -111,13 +113,14 @@ export function lessonMeta(meta, lesson) {
     description: clip(`${tagline} Animated step by step, with the maths, the tools and the pitfalls.`, 200),
   };
 }
+export const updatesMeta = () => ({ title: `What's New: Course Updates | ${brand}`, description: 'New lessons, paths and improvements to the free animated AI course, newest first. Follow along with the RSS feed.' });
 export const notFoundMeta = () => ({ title: `Page not found | ${brand}`, description: '' });
 export const legalMeta = (doc) => ({ title: `${doc.title} | ${brand}`, description: doc.lede });
 
 /** Every indexable route, for the sitemap. */
 export function allRoutes(readyIds) {
   const ready = new Set(readyIds);
-  return ['', 'curriculum/', ...PATHS.map((p) => routeOf.path(p.id)), ...PUBLISHED.filter((l) => ready.has(l.id)).map((l) => routeOf.learn(l.id)), routeOf.privacy(), routeOf.terms()];
+  return ['', 'curriculum/', ...PATHS.map((p) => routeOf.path(p.id)), ...PUBLISHED.filter((l) => ready.has(l.id)).map((l) => routeOf.learn(l.id)), routeOf.updates(), routeOf.privacy(), routeOf.terms()];
 }
 
 /** Answer-first questions shown on the home page (and baked into its static HTML). */

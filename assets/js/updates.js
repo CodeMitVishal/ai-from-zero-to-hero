@@ -1,0 +1,32 @@
+// updates.js — the public changelog: what changed on the site, newest first.
+// Shown at /updates/, on the home page (latest entry) and in /feed.xml (RSS) for anyone who follows along.
+// Add one entry per release, at the top. Keep it short and written for learners, not developers.
+export const UPDATES = [
+  {
+    date: '2026-12-10',
+    title: 'Working with AI assistants, five new paths and easier reading',
+    items: [
+      'New track: Working with AI assistants. How ChatGPT, Claude, Gemini and Copilot work, how to ask them well, how to check their answers, coding assistants, your first API call, and what happens to your data.',
+      'Five new learning paths, each based on a public roadmap: MLOps Engineer, Prompt & Context Engineer, AI Agents Developer, AI Red Teamer and Data Analyst. A sixth, Working with AI Assistants, is for everyday users.',
+      'Paths are now focused: each one shows only the lessons its role needs, with a pointer to Python for AI if you are new to coding.',
+      'Lessons are easier to read: a larger animation, clearer step captions, and one article instead of tabs, starting with the key points.',
+    ],
+  },
+  {
+    date: '2026-11-29',
+    title: 'Python, AI security and display settings',
+    items: [
+      'New tracks: Python for AI (14 lessons) and AI security & governance (19 lessons), plus spec-driven development.',
+      'Every lesson was reviewed again against papers and official documentation.',
+      'Display settings: four themes, six colours, four fonts, larger text and calmer or no animation.',
+      'Privacy notice, terms, and a live visitor counter that stays off unless you turn it on.',
+    ],
+  },
+  {
+    date: '2026-11-28',
+    title: 'AI from Zero to Hero is live',
+    items: [
+      '95 animated lessons in eight tracks, from vectors to deployed AI agents, with paths for AI Engineer, Forward Deployed Engineer, AI / ML Engineer and Data Scientist.',
+    ],
+  },
+];

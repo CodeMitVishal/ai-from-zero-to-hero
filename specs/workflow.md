@@ -35,6 +35,7 @@ Builder and reviewer are always different agents.
 - [ ] Checked at 375, 768, 1280 and 1920 px; at the largest text size; in every theme; with animation off
 - [ ] No console errors; no request to another host (other than the opt-in live counter)
 - [ ] Specs updated if behaviour, design, privacy or structure changed
+- [ ] A dated entry added at the top of `assets/js/updates.js` for anything a learner would notice
 - [ ] `npm run build` run; social cards made for new lessons
 - [ ] Committed and pushed; the live site checked
 

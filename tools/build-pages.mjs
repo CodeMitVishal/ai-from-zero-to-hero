@@ -19,6 +19,8 @@ import { PUBLISHED, PUBLISHED_TRACKS, publishedIn } from '../assets/js/published
 import { SITE } from '../assets/js/site.js';
 import { homeMeta, curriculumMeta, pathMeta, lessonMeta, notFoundMeta, legalMeta, routeOf, roadmapName, allRoutes, FAQ } from '../assets/js/seo.js';
 import { LEGAL, legalHtml } from '../assets/js/legal.js';
+import { UPDATES } from '../assets/js/updates.js';
+import { updatesMeta } from '../assets/js/seo.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const basePath = new URL(SITE.url).pathname; // e.g. /ai-from-zero-to-hero/
@@ -83,6 +85,7 @@ function page({ route, meta, body, ld = [], noindex = false, absolute = false, o
   <link rel="apple-touch-icon" href="${pre}assets/icon-180.png">
   <link rel="manifest" href="${pre}manifest.webmanifest">
   <link rel="license" href="${pre}terms/">
+  <link rel="alternate" type="application/rss+xml" title="${esc(SITE.name)}: what's new" href="${pre}feed.xml">
   <script src="${pre}assets/js/boot.js"></script>
   <link rel="preload" href="${pre}assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="${pre}assets/fonts/fraunces-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -137,7 +140,7 @@ const rel = (fromRoute, toRoute) => {
   return (depth ? '../'.repeat(depth) : './') + toRoute;
 };
 const lessonLink = (from, l) => (isReady(l.id) ? `<a href="${rel(from, routeOf.learn(l.id))}">${esc(l.title)}</a>` : esc(l.title));
-const footerHtml = (from) => `<p class="pr-foot">${esc(SITE.name)} is free to use: no fee, no sign-up, no ads. ${esc(SITE.copyright)}. The code and lessons may not be copied or reused without permission. <a href="${rel(from, routeOf.privacy())}">Privacy</a> · <a href="${rel(from, routeOf.terms())}">Terms and licence</a>${SITE.support ? ` · <a href="${esc(SITE.support)}" rel="noopener noreferrer">Buy me a coffee</a>` : ''} · <a href="${esc(SITE.repo)}" rel="noopener noreferrer">GitHub</a></p>`;
+const footerHtml = (from) => `<p class="pr-foot">${esc(SITE.name)} is free to use: no fee, no sign-up, no ads. ${esc(SITE.copyright)}. The code and lessons may not be copied or reused without permission. <a href="${rel(from, routeOf.updates())}">What's new</a> · <a href="${rel(from, routeOf.privacy())}">Privacy</a> · <a href="${rel(from, routeOf.terms())}">Terms and licence</a>${SITE.support ? ` · <a href="${esc(SITE.support)}" rel="noopener noreferrer">Buy me a coffee</a>` : ''} · <a href="${esc(SITE.repo)}" rel="noopener noreferrer">GitHub</a></p>`;
 const curriculumHtml = (from) => TRACKS.map((t) => `
       <h3>${t.no} · ${esc(t.title)}</h3>
       <p>${esc(t.blurb)}</p>
@@ -277,7 +280,7 @@ const out = (route, html) => {
   writeFileSync(file, html);
 };
 // clear previously generated lesson/path folders so removed lessons do not linger
-for (const d of ['learn', 'path', 'curriculum', 'privacy', 'terms']) if (existsSync(resolve(root, d))) rmSync(resolve(root, d), { recursive: true });
+for (const d of ['learn', 'path', 'curriculum', 'privacy', 'terms', 'updates']) if (existsSync(resolve(root, d))) rmSync(resolve(root, d), { recursive: true });
 
 out('', page({ route: '', meta: homeMeta(), body: homeBody(), ld: [siteLd, courseLd, faqLd] }));
 out('curriculum/', page({ route: 'curriculum/', meta: curriculumMeta(), body: curriculumBody(), ld: [crumbs([['Home', ''], ['Curriculum', 'curriculum/']]), listLd('AI curriculum', ALL.filter((l) => isReady(l.id)))] }));
@@ -291,6 +294,36 @@ for (const L of lessons.values()) {
     route: r, meta: lessonMeta(L.meta, L.mod), body: lessonBody(L), ogImage: `assets/og/${L.meta.id}.png`, ogAlt: lessonAlt(L.meta, L.mod),
     ld: [lessonLd(L), crumbs([['Home', ''], [L.meta.track.title, 'curriculum/'], [L.mod.title, r]])],
   }));
+}
+{
+  const r = routeOf.updates();
+  out(r, page({ route: r, meta: updatesMeta(), ld: [crumbs([['Home', ''], ["What's new", r]])], body: `    <main class="prerender wrap">
+      <p><a href="${rel(r, '')}">Home</a></p>
+      <h1>What's new</h1>
+      <p>New lessons, paths and improvements, newest first. Follow along with the <a href="${rel(r, 'feed.xml')}">RSS feed</a>.</p>
+      ${UPDATES.map((u) => `<h2>${u.date}: ${esc(u.title)}</h2>\n      <ul>${u.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('\n      ')}
+      ${footerHtml(r)}
+    </main>` }));
+  const x = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const rfc = (d) => new Date(d + 'T09:00:00Z').toUTCString();
+  out('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>${x(SITE.name)}: what's new</title>
+  <link>${SITE.url}${r}</link>
+  <atom:link href="${SITE.url}feed.xml" rel="self" type="application/rss+xml"/>
+  <description>New lessons, paths and improvements to the free animated AI course.</description>
+  <language>en</language>
+${UPDATES.map((u) => `  <item>
+    <title>${x(u.title)}</title>
+    <link>${SITE.url}${r}#u-${u.date}</link>
+    <guid isPermaLink="false">${SITE.url}updates/${u.date}</guid>
+    <pubDate>${rfc(u.date)}</pubDate>
+    <description>${x(u.items.join(' '))}</description>
+  </item>`).join('\n')}
+</channel>
+</rss>
+`);
 }
 for (const doc of [LEGAL.privacy, LEGAL.terms]) out(doc.route, page({ route: doc.route, meta: legalMeta(doc), body: legalBody(doc), ld: [crumbs([['Home', ''], [doc.title, doc.route]])] }));
 out('manifest.webmanifest', JSON.stringify({

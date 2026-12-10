@@ -128,5 +128,13 @@ export default [
   "eu-ai-act",
   "dora-operational-resilience",
   "eu-cyber-regulations",
-  "ai-incident-response"
+  "ai-incident-response",
+  "assistants-landscape",
+  "prompting-assistants",
+  "assistant-files-projects",
+  "assistant-tools",
+  "checking-ai-answers",
+  "ai-coding-assistants",
+  "first-llm-api-call",
+  "assistant-privacy-data"
 ];

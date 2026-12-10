@@ -70,6 +70,11 @@ export const PATHS = [
     long: 'A data analyst turns raw data into answers people can act on. This path covers getting data out of systems with SQL and pipelines, cleaning it, exploring it with summary statistics and charts, the statistics behind confident conclusions (distributions, the central limit theorem, hypothesis tests and A/B tests), and the first models an analyst reaches for.',
     sources: [{ title: 'roadmap.sh: Data Analyst Roadmap', url: 'https://roadmap.sh/data-analyst' }],
   },
+  {
+    id: 'ai-assistants', code: 'U', title: 'Working with AI Assistants', icon: 'chat', color: 'var(--c-teal)',
+    blurb: 'Use ChatGPT, Claude, Gemini, Copilot and others well: how they work, how to ask, how to check answers, and your first API call.',
+    long: 'For anyone who wants to get real work done with AI assistants, no coding needed to start. This path explains what is actually behind a chatbot, how the big providers differ, how to write requests that work, how files, projects and tools change what the assistant sees, how to check answers before you rely on them, how coding assistants work, how to make your first API call, and what happens to your data.',
+  },
 ];
 
 const L = (id, title, blurb, paths) => ({ id, title, blurb, paths: paths.split('').map((c) => PATHS.find((p) => p.code === c).id) });
@@ -262,6 +267,20 @@ export const TRACKS = [
       L('dora-operational-resilience', 'DORA: digital operational resilience', 'The EU rulebook for ICT risk in finance: risk management, incidents, testing and third parties.', 'FS'),
       L('eu-cyber-regulations', 'NIS2, the Cyber Resilience Act & the Cybersecurity Act', 'Who must secure what in the EU: operators, products and certification.', 'FS'),
       L('ai-incident-response', 'AI incident response', 'Detect, contain, fix, report: what to do when an AI system misbehaves, and the clocks that start.', 'FSR'),
+    ],
+  },
+  {
+    id: 'ai-assistants', no: '11', title: 'Working with AI assistants',
+    blurb: 'ChatGPT, Claude, Gemini, Copilot and friends: what they are, how to use them well, and how to stay safe.',
+    lessons: [
+      L('assistants-landscape', 'Chatbots, models and providers', 'What ChatGPT, Claude, Gemini and Copilot actually are, and how the app, the model and the API differ.', 'UAE'),
+      L('prompting-assistants', 'Asking AI assistants well', 'Goal, context, examples and format: the parts of a request that change the answer.', 'UE'),
+      L('assistant-files-projects', 'Files, projects and custom instructions', 'How uploads, project knowledge and saved instructions become part of what the model reads.', 'UE'),
+      L('assistant-tools', 'Web search, code and tools in assistants', 'When an assistant searches the web, runs code or reads a page, and how that reaches the model.', 'UEG'),
+      L('checking-ai-answers', 'Checking AI answers', 'Why assistants make things up, and a routine for checking an answer before you rely on it.', 'UAED'),
+      L('ai-coding-assistants', 'AI coding assistants', 'From autocomplete to agents that edit files and run tests: Copilot, Claude Code, Codex and others.', 'UAG'),
+      L('first-llm-api-call', 'From chat to API: your first call', 'Keys, messages, tokens and cost: what really happens when your code calls a model.', 'UAEG'),
+      L('assistant-privacy-data', 'Privacy and your data', 'What happens to what you type, how consumer and business plans differ, and what never to paste.', 'UARS'),
     ],
   },
 ];
