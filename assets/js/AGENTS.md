@@ -5,7 +5,11 @@ Anything stored or fetched: `specs/privacy-security.md` (every localStorage key 
 
 | File | What it is |
 |---|---|
-| app.js | router and every view. List its sections with `grep -n "^// ----" assets/js/app.js`, then read only the one you need |
+| app.js | the shell only: header links, language note, live counter, router, newer-version check (about 170 lines) |
+| ui.js | shared by every view: `href`, `esc`, `ic`/`ICON`, progress `store`, `footer`, `setMeta`, `notFound`, `nav` (cleanup + token), `hooks` |
+| views/lesson.js | a lesson page: animation, controls, text, layout editing, quiz. Open this for anything on a lesson |
+| views/home.js | the home page: hero, showcase, coverflow, paths |
+| views/pages.js | curriculum, path, AI news, quiz review, what's new, privacy, terms |
 | quiz.js | quiz game, spaced review (Leitner boxes), progress in `azh:quiz` |
 | engine/ | scene.js (build → steps), render.js (Stage, SVG), player.js (play/seek), motion.js |
 | curriculum.js | tracks, lessons, paths: the course map. seo.js: titles, routes, structured data |
@@ -14,4 +18,5 @@ Anything stored or fetched: `specs/privacy-security.md` (every localStorage key 
 | site.js | site constants (base URL, repo). boot.js, langnote.js, presence.js, news.js, showcase.js, hero-scene.js: small single-purpose modules |
 
 Generated, never edit: `ready.js`, `version.js` (run `npm run build`).
+A view sets `nav.cleanup` to undo its listeners and timers; an async view checks `tk === nav.token` before writing to the page.
 After a change: `node --check <file>`, `npm run build`, then check it in the browser (`npm run serve`, port 8123).

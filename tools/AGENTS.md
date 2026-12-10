@@ -12,5 +12,5 @@ Loaded only when you work in this folder.
 | indexnow.mjs | tells Bing and others about every page, after Pages has published |
 | fetch-fonts.mjs, manifest.mjs | self-hosted fonts, web manifest |
 
-A new page type needs: a route in seo.js, a view in app.js, a prerender in build-pages.mjs, and its folder in
+A new page type needs: a route in seo.js, a view in assets/js/views/pages.js plus its router line in app.js, a prerender in build-pages.mjs, and its folder in
 the root `.ignore` (build output stays out of search).

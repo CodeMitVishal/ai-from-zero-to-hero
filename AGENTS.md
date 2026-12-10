@@ -22,7 +22,7 @@ AI from Zero to Hero: a free, static, animated AI course on GitHub Pages. Built 
   - `assets/js/ready.js`, `assets/js/version.js`, `assets/css/fonts.css`.
 - No dependencies, no bundler, no framework, no third-party requests.
 - Commits: one short subject line, no body, no co-author or tool attribution, authored as the repository owner with the no-reply address (see the publish skill).
-- In big files, read the section you need, not the whole file. For example, `grep -n "^// ----" assets/js/app.js` lists app.js's sections.
+- In big files, read the section you need, not the whole file. For example, `grep -n "^// ----" <file>` lists the sections of a view.
 
 ## Commands
 

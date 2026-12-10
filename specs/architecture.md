@@ -18,7 +18,11 @@ assets/js/langnote.js      the one-line "lessons are in English" note, per brows
 assets/js/boot.js          classic script in <head>: applies saved display settings before first paint
 assets/js/prefs.js         Display panel + the privacy choice; one JSON object in localStorage
 assets/js/presence.js      optional live counter (minimal MQTT over WebSocket)
-assets/js/app.js           router and views (home, curriculum, path, lesson, privacy, terms)
+assets/js/app.js           the shell: header links, language note, live counter, router, newer-version check
+assets/js/ui.js            what every view shares: links, icons, progress, footer, page meta, nav state
+assets/js/views/home.js    the home page (hero, showcase, coverflow of lessons, paths)
+assets/js/views/lesson.js  a lesson: animation, controls, text, layout editing, quiz
+assets/js/views/pages.js   curriculum, a path, AI news, quiz review, what's new, privacy, terms
 assets/js/engine/scene.js  pure scene builder; runs in Node and the browser
 assets/js/engine/render.js SVG renderer (class Stage)
 assets/js/engine/player.js playback (class Player)
@@ -48,14 +52,14 @@ Generated and never edited by hand: `index.html`, `curriculum/`, `path/`, `learn
 
 | URL | View | Source of content |
 |---|---|---|
-| `/` | home | `app.js`, `showcase.js`, `seo.js` FAQ |
+| `/` | home | `views/home.js`, `showcase.js`, `seo.js` FAQ |
 | `curriculum/` | all tracks | `curriculum.js` |
 | `path/<pathId>/` | one path, in order | `curriculum.js` |
 | `learn/<lessonId>/` | a lesson. `?path=<id>` keeps the path's order, `?step=<n>` opens a step | `lessons/<id>.js` |
 | `privacy/`, `terms/` | legal pages | `legal.js` |
 
 Every route exists twice, on purpose: as a pre-rendered HTML file with the page's full text (for search
-engines, AI assistants and visitors without JavaScript), and as a view in `app.js`, which replaces that
+engines, AI assistants and visitors without JavaScript), and as a view in `views/` (routed by `app.js`), which replaces that
 text with the interactive version on load and then navigates with the History API. Both render from the
 same data modules, so they cannot drift. All links are built from `BASE` so the site works under a sub-path.
 
@@ -94,6 +98,6 @@ sitemap, robots.txt, llms.txt, web manifest). Run it after changing a lesson, th
 |---|---|
 | a lesson | one `L(...)` line in `curriculum.js`; `lessons/<id>.js`; optional `SEARCH_NAME` entry in `seo.js`; build; `node tools/og.mjs <id>` |
 | a track | a new object in `TRACKS` (give it the next `no`), then its lessons |
-| a path | a new entry in `PATHS` with a unique one-letter `code`, add that letter to its lessons, add its name to `ROADMAP` in `seo.js`, add an icon to `ICON` in `app.js` if needed |
-| a page | a route in `seo.js`, a view in `app.js`, a body and an `out(...)` call in `build-pages.mjs` |
+| a path | a new entry in `PATHS` with a unique one-letter `code`, add that letter to its lessons, add its name to `ROADMAP` in `seo.js`, add an icon to `ICON` in `ui.js` if needed |
+| a page | a route in `seo.js`, a view in `views/pages.js` and its line in the router in `app.js`, a body and an `out(...)` call in `build-pages.mjs` |
 | a theme, colour, font or motion mode | `OPTIONS` in `prefs.js` + a CSS block in `site.css` (see design-system.md) |
