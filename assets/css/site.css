@@ -1029,3 +1029,8 @@ html { scroll-padding-top: 100px; }
 [data-motion='off'] .cf-item { transition: none; }
 @media (pointer: coarse) { .cf-dots button { width: 30px; height: 44px; } }
 @media (max-width: 640px) { .cf-stage { height: calc(400px * var(--fz)); } }
+
+/* ============================================================ version stamp and newer-version bar */
+.footer .version { flex-basis: 100%; margin: 0; font-size: calc(12.5px * var(--fz)); }
+.newver { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 16px; background: var(--bg); box-shadow: var(--raise), 0 10px 30px rgba(0, 0, 0, .18); font-size: calc(14.5px * var(--fz)); max-width: calc(100vw - 24px); }
+@media (max-width: 560px) { .newver { flex-wrap: wrap; } }

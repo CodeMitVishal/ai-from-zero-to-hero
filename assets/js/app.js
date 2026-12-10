@@ -7,6 +7,7 @@ import { Player } from './engine/player.js';
 import { motion } from './engine/motion.js';
 import { startPresence } from './presence.js';
 import { SITE } from './site.js';
+import { BUILD } from './version.js';
 import { SHOWCASE, REEL } from './showcase.js';
 import { UPDATES } from './updates.js';
 import { LANG_NOTE, RTL, noteLanguage } from './langnote.js';
@@ -37,6 +38,7 @@ document.querySelector('.nav a[data-nav="curriculum"]').href = href('curriculum/
 document.querySelector('.nav a[data-nav="news"]')?.setAttribute('href', href('news/'));
 
 const ICON = {
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
   play: '<path d="M7 4.5v15l12-7.5z"/>',
   pause: '<path d="M7 4.5h3.6v15H7zM13.4 4.5H17v15h-3.6z"/>',
   prev: '<path d="M15 6l-6 6 6 6"/>',
@@ -139,6 +141,7 @@ const footer = (cls = 'footer wrap') => `
   <footer class="${cls}">
     <p><b>${SITE.name}</b> is free to use: no fee, no sign-up, no ads. ${SITE.copyright}. The code and lessons may not be copied or reused without permission.</p>
     <nav aria-label="Site"><a href="${href(routeOf.updates())}">What's new</a><a href="${href(routeOf.privacy())}">Privacy</a><a href="${href(routeOf.terms())}">Terms &amp; licence</a>${SITE.support ? `<a href="${SITE.support}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>` : ''}<a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+    <p class="version"><a href="${SITE.repo}/commits/main" target="_blank" rel="noopener noreferrer" title="The code changes behind each version">${BUILD.text}</a> · <a href="${href('version.json')}">version.json</a></p>
   </footer>`;
 const anyComing = () => ALL.some((l) => !ready.has(l.id));
 
@@ -964,3 +967,25 @@ addEventListener('popstate', () => {
   route();
 });
 route();
+
+/* Newer version check: browsers may keep the site's files for up to 10 minutes. If the server already has a
+   newer build, offer a reload that fetches every file again (a plain reload would reuse the cached ones). */
+async function checkVersion() {
+  try {
+    const live = await (await fetch(href('version.json'), { cache: 'no-store' })).json();
+    if (!live?.built || live.built <= BUILD.built || document.getElementById('newver')) return;
+    const bar = document.createElement('div');
+    bar.id = 'newver'; bar.className = 'newver'; bar.setAttribute('role', 'status');
+    bar.innerHTML = `<span>A newer version of the site is available (${esc(live.version)}).</span><button type="button" class="btn primary">Reload</button><button type="button" class="icon-btn" aria-label="Not now">${ic('close')}</button>`;
+    bar.querySelector('.btn').addEventListener('click', async (e) => {
+      e.currentTarget.disabled = true; e.currentTarget.textContent = 'Updating…';
+      const urls = new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.startsWith(location.origin) && /\.(js|css|woff2)(\?|$)/.test(u)));
+      await Promise.allSettled([...urls, location.href].map((u) => fetch(u, { cache: 'reload' })));
+      location.reload();
+    });
+    bar.querySelector('.icon-btn').addEventListener('click', () => bar.remove());
+    document.body.append(bar);
+  } catch { /* offline or blocked: nothing to say */ }
+}
+setTimeout(checkVersion, 2500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });

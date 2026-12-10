@@ -32,6 +32,6 @@ node tools/indexnow.mjs       tell Bing and other IndexNow engines about every p
 
 ## Always
 
-- Generated files (`index.html`, `learn/`, `path/`, `curriculum/`, `privacy/`, `terms/`, `404.html`, `sitemap.xml`, `robots.txt`, `llms.txt`, `manifest.webmanifest`, `assets/js/ready.js`, `assets/css/fonts.css`) are never edited by hand. Change the source and run the build.
+- Generated files (`index.html`, `learn/`, `path/`, `curriculum/`, `privacy/`, `terms/`, `404.html`, `sitemap.xml`, `robots.txt`, `llms.txt`, `manifest.webmanifest`, `assets/js/ready.js`, `assets/js/version.js`, `version.json`, `assets/css/fonts.css`) are never edited by hand. Change the source and run the build.
 - No dependencies, no bundler, no framework, no third-party requests.
 - Commits: one short subject line, no body, no co-author or tool attribution, authored as the repository owner.

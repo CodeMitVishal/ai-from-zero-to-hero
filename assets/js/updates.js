@@ -7,6 +7,7 @@ export const UPDATES = [
     title: 'Arrange lessons your way, and live AI news',
     items: [
       'Layout button on every lesson: drag the picture, explanation and panels into any order, resize any block by dragging its corner (a third, half, two thirds or full width, and taller pictures or bigger text). Saved in your browser only.',
+      'The bottom of every page shows which version of the site you are on, and a Reload bar appears when a newer version has been published.',
       'The home page shows lesson pictures in a turning 3D carousel instead of a scrolling strip, and the steps list no longer scrolls inside a box.',
       'AI news: the ten most discussed announcements from official AI sources in the last two weeks, plus new versions of the official AI developer kits. It loads in your browser only when you choose.',
     ],
