@@ -1,0 +1,24 @@
+# Search ignore (ripgrep and Claude Code's Grep/Glob honour this). These files stay committed: GitHub Pages
+# serves them. They are build output, never edited by hand; read one by path when you need to check it.
+/index.html
+/404.html
+/learn/
+/path/
+/curriculum/
+/privacy/
+/terms/
+/review/
+/updates/
+/news/
+/sitemap.xml
+/robots.txt
+/llms.txt
+/feed.xml
+/version.json
+/manifest.webmanifest
+/assets/js/ready.js
+/assets/js/version.js
+/assets/css/fonts.css
+/og/
+# research notes behind the curriculum: 160 KB, read only when planning new lessons
+/docs/curriculum-research.md

@@ -27,6 +27,10 @@ Spec-driven: decide what and why in writing, then how, then build, then check ag
 
 Builder and reviewer are always different agents.
 
+## Context for agents
+
+Agents read the root AGENTS.md, the constitution, and only the specs and folder AGENTS.md files for the area they change (D17). Briefs for helper agents point at those files and the matching skill instead of restating rules.
+
 ## Definition of done
 
 - [ ] Acceptance criteria in the spec are each demonstrated

@@ -1,5 +1,7 @@
 # Specs
 
+Read `constitution.md`, then only the rows below that match your change. Each spec stands alone.
+
 The specs are the source of truth for this project. Code follows them. When the two disagree, either the
 code is wrong or the spec is out of date: fix whichever it is in the same change.
 

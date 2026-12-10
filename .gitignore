@@ -1,3 +1,4 @@
 .shots/
-.claude/
+.claude/*
+!.claude/skills/
 media/

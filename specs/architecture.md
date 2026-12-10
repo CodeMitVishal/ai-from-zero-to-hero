@@ -35,11 +35,14 @@ tools/                     Node scripts: check, shot, pageshot, manifest, build-
 promo.html                 the product video as a page that can draw any instant (tools/video.mjs renders it)
 docs/AUTHORING.md          how to write a lesson (the engine API and the quality bar)
 specs/                     this folder
+AGENTS.md, */AGENTS.md     agent instructions: root (always loaded) and per folder (lessons, quizzes, assets/js, tools), D17
+.claude/skills/            agent workflows loaded on demand: new-lesson, new-quiz, publish
+.ignore                    keeps build output out of agent and ripgrep searches
 ```
 
 Generated and never edited by hand: `index.html`, `curriculum/`, `path/`, `learn/`, `privacy/`, `terms/`,
-`404.html`, `sitemap.xml`, `robots.txt`, `llms.txt`, `manifest.webmanifest`, `assets/js/ready.js`,
-`assets/css/fonts.css`.
+`review/`, `updates/`, `news/`, `404.html`, `sitemap.xml`, `robots.txt`, `llms.txt`, `feed.xml`, `manifest.webmanifest`,
+`version.json`, `assets/js/ready.js`, `assets/js/version.js`, `assets/css/fonts.css`. All are listed in `.ignore`.
 
 ## Routes
 

@@ -4,6 +4,8 @@ Newest first. One entry per decision that someone might later want to undo: what
 
 ## 2026-12-10
 
+**D17. Agent context is loaded by area, not all at once.** The root AGENTS.md (read by every agent session) holds only what applies everywhere; each code folder has a short AGENTS.md that loads when an agent works there; workflows are skills that load when used; build output and the 160 KB research notes are in `.ignore`, so searches return source only. Why: a session used to start by reading every spec (about 40 KB) and a search for a common term returned all 155 built pages. Cost: rules now live in more places, so a rule that changes must be changed where it lives (folder AGENTS.md files link to AUTHORING.md instead of copying it).
+
 **D16. Every lesson ends with a quiz, and answered questions come back for spaced review.** Practice testing and spaced practice are the two study methods with the strongest evidence (feature 004). Questions live in quizzes/<id>.js, are written only from the lesson and checked by a second reviewer; progress stays in the browser. Cost: 5 more things to keep true per lesson; a lesson change must update its quiz.
 
 **D14. Lessons are one article, not tabs; the stage spans the full width.** Tabs hid most of the text from readers and from search engines, and the side rail shrank the diagram. Cost: a longer page; the controls and step list now sit under the picture.
