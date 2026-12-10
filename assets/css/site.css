@@ -994,3 +994,38 @@ html { scroll-padding-top: 100px; }
 @media (max-width: 900px) { .board > .blk.half { grid-column: span 12; } }
 @media (pointer: coarse) { .blk-tools .icon-btn { min-width: 44px; height: 44px; } }
 [data-size='large'] .bench.board { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+
+/* ============================================================ flexible blocks (feature 003, second round) */
+.board > .blk { grid-column: span var(--span, 12); }
+.board > .blk.half { grid-column: span var(--span, 6); }
+.board .panel .outline { max-height: none; overflow: visible; }
+.outline { max-height: none; overflow: visible; }
+.blk-resize { display: none; }
+.board.editing .blk-resize { display: block; position: absolute; right: -9px; bottom: -9px; width: 26px; height: 26px; border-radius: 8px; cursor: nwse-resize; touch-action: none; background: var(--accent); box-shadow: 0 2px 8px rgba(0, 0, 0, .2); z-index: 3; }
+.board.editing .blk-resize::before { content: ''; position: absolute; inset: 7px; border-right: 2px solid var(--accent-ink); border-bottom: 2px solid var(--accent-ink); border-radius: 0 0 3px 0; }
+.board.editing > .blk.resizing { outline-style: solid; }
+.board .stage-card .stage-svg { max-height: calc(max(380px, 100vh - 340px) * var(--pic)); }
+@media (max-width: 900px) { .board > .blk, .board > .blk.half { grid-column: span 12; } }
+
+/* ============================================================ 3D coverflow (replaces the scrolling reel) */
+#inside .section-head p { max-width: 42ch; }
+.cf { position: relative; }
+.cf-stage { position: relative; height: calc(430px * var(--fz)); perspective: 1400px; overflow: hidden; outline: none; }
+.cf-ring { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; transform-style: preserve-3d; }
+.cf-item { position: absolute; left: 50%; top: 10px; width: min(420px, 78vw); transition: transform .7s cubic-bezier(.2, .7, .2, 1), opacity .7s; will-change: transform; }
+.cf-item .reel-card { display: grid; gap: 6px; padding: 12px 12px 16px; border-radius: var(--r-md); background: var(--bg); box-shadow: var(--raise); }
+.cf-item:not(.on) .reel-card { cursor: pointer; }
+.cf-item .well { aspect-ratio: 1000 / 560; border-radius: 12px; margin-bottom: 6px; }
+.cf-item .well svg { display: block; width: 100%; height: 100%; }
+.cf-item .track-no, .cf-item h3, .cf-item p { padding: 0 6px; }
+.cf-item h3 { font: 500 calc(20px * var(--fz))/1.2 var(--font-display); letter-spacing: -.015em; }
+.cf-item p { font-size: calc(14.5px * var(--fz)); line-height: 1.5; color: var(--ink-2); }
+.cf-item.on .reel-card { box-shadow: var(--raise), 0 0 0 2px color-mix(in oklab, var(--accent) 50%, transparent); }
+.cf-nav { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
+.cf-dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
+.cf-dots button { width: 26px; height: 32px; display: grid; place-items: center; }
+.cf-dots button i { width: 8px; height: 8px; border-radius: 50%; background: var(--track); transition: width .2s, background .2s; }
+.cf-dots button[aria-current='true'] i { width: 22px; border-radius: 6px; background: var(--accent); }
+[data-motion='off'] .cf-item { transition: none; }
+@media (pointer: coarse) { .cf-dots button { width: 30px; height: 44px; } }
+@media (max-width: 640px) { .cf-stage { height: calc(400px * var(--fz)); } }

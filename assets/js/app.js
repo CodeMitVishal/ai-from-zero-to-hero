@@ -195,16 +195,24 @@ function home() {
     ${reel.length ? `<section class="section wrap" id="inside">
       <div class="section-head">
         <div><span class="eyebrow">A look inside</span><h2>Every idea is a picture you can play.</h2></div>
-        <div class="reel-nav"><button type="button" class="pbtn" id="reel-prev" aria-label="Scroll the pictures back">${ic('prev')}</button><button type="button" class="pbtn" id="reel-next" aria-label="Scroll the pictures forward">${ic('next')}</button></div>
+        <p>One picture from each track. It turns by itself; point at it or tap to stop, or use the arrows.</p>
       </div>
-      <ul class="reel" id="reel-row" aria-label="Sample lessons">
-        ${reel.map((l) => `<li><a class="reel-card" href="${lessonHref(l.id)}">
+      <div class="cf" id="cf" aria-roledescription="carousel" aria-label="Sample lessons">
+      <div class="cf-stage"><ul class="cf-ring" id="reel-row">
+        ${reel.map((l, i) => `<li class="cf-item" data-i="${i}"><a class="reel-card" href="${lessonHref(l.id)}" tabindex="-1">
           <div class="well"><svg data-lesson="${l.id}" aria-hidden="true"></svg></div>
           <span class="track-no">${l.track.no} · ${esc(l.track.title)}</span>
           <h3>${esc(l.title)}</h3>
           <p>${esc(l.blurb)}</p>
         </a></li>`).join('')}
-      </ul>
+      </ul></div>
+      <div class="cf-nav">
+        <button type="button" class="pbtn" id="reel-prev" aria-label="Previous picture">${ic('prev')}</button>
+        <div class="cf-dots" id="cf-dots" role="group" aria-label="Choose a picture">${reel.map((l, i) => `<button type="button" data-i="${i}" aria-label="${esc(l.title)}"><i></i></button>`).join('')}</div>
+        <button type="button" class="pbtn" id="cf-play" aria-label="Pause">${ic('pause')}</button>
+        <button type="button" class="pbtn" id="reel-next" aria-label="Next picture">${ic('next')}</button>
+      </div>
+      </div>
     </section>` : ''}
 
     <section class="section wrap" id="paths">
@@ -331,32 +339,68 @@ function mountShowcase() {
 }
 
 /** The picture reel: one still frame per sample lesson, drawn only when its card scrolls near the screen. */
+/** The picture reel as a 3D coverflow: the middle card faces you, its neighbours turn away in depth.
+ *  It advances by itself every few seconds and stops on hover, focus, tap, when off screen, and for good
+ *  when the visitor presses pause or chooses a card. With animation set to Still it never moves by itself. */
 function mountReel() {
-  const row = document.getElementById('reel-row');
-  if (!row) return () => {};
-  const stages = [];
-  const io = new IntersectionObserver((entries) => entries.forEach(async (e) => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    const svg = e.target.querySelector('svg');
+  const root = document.getElementById('cf');
+  if (!root) return () => {};
+  const items = [...root.querySelectorAll('.cf-item')], dots = [...root.querySelectorAll('#cf-dots button')];
+  const n = items.length, stages = new Map();
+  let cur = 0, stopped = motion.off, hover = false, visible = true, timer = 0;
+  const draw = async (i) => {
+    const li = items[(i + n) % n], svg = li.querySelector('svg');
+    if (stages.has(li)) return;
+    stages.set(li, null);
     try {
       const lesson = await lessonModule(svg.dataset.lesson);
       if (!svg.isConnected) return;
       const scene = createScene(lesson.build, {});
-      // show the busiest step: the one with the most visible elements
       let best = 0, max = -1;
-      scene.steps.forEach((st, i) => { const n = st.snap.filter((p) => p.opacity > 0.05 && !p.dim).length; if (n >= max) { max = n; best = i; } });
+      scene.steps.forEach((st, k) => { const c = st.snap.filter((p) => p.opacity > 0.05 && !p.dim).length; if (c >= max) { max = c; best = k; } });
       const stage = new Stage(svg);
-      stage.setScene(scene);
-      stage.goto(best, { animate: false });
-      stages.push(stage);
+      stage.setScene(scene); stage.goto(best, { animate: false });
+      stages.set(li, stage);
     } catch (err) { console.error(err); }
-  }), { rootMargin: '240px' });
-  row.querySelectorAll('.reel-card').forEach((c) => io.observe(c));
-  const by = (dir) => row.scrollBy({ left: dir * Math.max(280, row.clientWidth * 0.8), behavior: motion.off ? 'auto' : 'smooth' });
-  document.getElementById('reel-prev').addEventListener('click', () => by(-1));
-  document.getElementById('reel-next').addEventListener('click', () => by(1));
-  return () => { io.disconnect(); stages.forEach((st) => st.destroy()); };
+  };
+  const place = () => {
+    const narrow = root.clientWidth < 700;
+    items.forEach((li, i) => {
+      let d = i - cur; if (d > n / 2) d -= n; if (d < -n / 2) d += n;
+      const a = Math.abs(d), show = a <= (narrow ? 1 : 2);
+      li.style.transform = `translateX(calc(-50% + ${d * (narrow ? 78 : 58)}%)) translateZ(${-a * 160}px) rotateY(${d === 0 ? 0 : d < 0 ? 38 : -38}deg) scale(${1 - a * 0.06})`;
+      li.style.opacity = show ? String(1 - a * 0.28) : '0';
+      li.style.zIndex = String(10 - a);
+      li.style.pointerEvents = show ? 'auto' : 'none';
+      li.classList.toggle('on', d === 0);
+      li.setAttribute('aria-hidden', String(d !== 0));
+      li.querySelector('a').tabIndex = d === 0 ? 0 : -1;
+    });
+    dots.forEach((b, i) => { if (i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    for (let k = -2; k <= 2; k++) draw(cur + k);
+  };
+  const go = (i) => { cur = (i + n) % n; place(); };
+  const paused = () => stopped || hover || !visible || document.hidden || root.matches(':focus-within');
+  const tick = () => { clearTimeout(timer); timer = setTimeout(() => { if (!paused()) go(cur + 1); tick(); }, 3800 * motion.dwell); };
+  const paintPlay = () => { const b = document.getElementById('cf-play'); b.innerHTML = ic(stopped ? 'play' : 'pause'); b.setAttribute('aria-label', stopped ? 'Play' : 'Pause'); };
+  const stopForGood = () => { stopped = true; paintPlay(); };
+  document.getElementById('reel-prev').addEventListener('click', () => { stopForGood(); go(cur - 1); });
+  document.getElementById('reel-next').addEventListener('click', () => { stopForGood(); go(cur + 1); });
+  document.getElementById('cf-play').addEventListener('click', () => { stopped = !stopped; paintPlay(); });
+  root.querySelector('#cf-dots').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) { stopForGood(); go(+b.dataset.i); } });
+  // a side card turns to the front first; the front card opens its lesson
+  items.forEach((li, i) => li.addEventListener('click', (e) => { if (i !== cur) { e.preventDefault(); stopForGood(); go(i); } }));
+  root.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { stopForGood(); go(cur + 1); } if (e.key === 'ArrowLeft') { stopForGood(); go(cur - 1); } });
+  root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
+  root.addEventListener('pointerleave', () => { hover = false; });
+  let sx = null;
+  root.addEventListener('pointerdown', (e) => { sx = e.clientX; });
+  root.addEventListener('pointerup', (e) => { if (sx != null && Math.abs(e.clientX - sx) > 50) { stopForGood(); go(cur + (e.clientX < sx ? 1 : -1)); } sx = null; });
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(root);
+  const onResize = () => place(); addEventListener('resize', onResize);
+  const off = prefs.onChange((k, v) => { if (k === 'motion') { stopped = v === 'off'; paintPlay(); } });
+  paintPlay(); place(); tick();
+  return () => { clearTimeout(timer); io.disconnect(); off(); removeEventListener('resize', onResize); stages.forEach((st) => st?.destroy()); };
 }
 
 // ---- curriculum ------------------------------------------------------------------
@@ -468,7 +512,6 @@ async function lessonView(id, query, tk) {
     <div class="bench board" id="board">
       <section class="stage-card blk" id="stage-card" data-blk="picture" aria-label="Animation">
         <div class="well"><svg id="stage" role="img" aria-label="Animated diagram explaining ${esc((lesson.title || meta.title).toLowerCase())}, step by step. The current step is described in the caption below."></svg></div>
-        <div class="caption" id="caption" aria-live="polite"><span class="count" id="count"></span><h2 id="cap-title"></h2><p id="cap-text"></p></div>
         <div class="dock">
           <button class="pbtn" id="b-restart" title="Restart (R)" aria-label="Restart">${ic('restart')}</button>
           <button class="pbtn wide" id="b-prev" title="Previous step (←)" aria-label="Back">${ic('prev')}<span>Back</span></button>
@@ -556,8 +599,18 @@ async function lessonView(id, query, tk) {
   // picture and the explanation. Kept in this browser only (localStorage "azh:layout"); Reset restores it.
   const board = $('board');
   const NAMES = { picture: 'Picture', caption: 'Explanation', controls: 'Try it', steps: 'Steps' };
-  const DEF = { order: ['picture', 'caption', 'controls', 'steps'], half: { controls: true, steps: true }, pic: 1, cap: 1 };
-  const loadLayout = () => { try { const x = JSON.parse(localStorage.getItem('azh:layout')); return x && Array.isArray(x.order) ? { ...DEF, ...x } : structuredClone(DEF); } catch { return structuredClone(DEF); } };
+  const DEF = { order: ['picture', 'caption', 'controls', 'steps'], span: { picture: 12, caption: 12, controls: 6, steps: 6 }, pic: 1, cap: 1 };
+  const loadLayout = () => {
+    try {
+      const x = JSON.parse(localStorage.getItem('azh:layout'));
+      if (!x || !Array.isArray(x.order)) return structuredClone(DEF);
+      const span = { ...DEF.span, ...(x.span || {}) };
+      for (const [k, v] of Object.entries(x.half || {})) if (!x.span) span[k] = v ? 6 : 12; // layouts saved before widths were free
+      return { ...DEF, ...x, span };
+    } catch { return structuredClone(DEF); }
+  };
+  const WIDTHS = [4, 6, 8, 12];
+  const widthName = (n) => (n >= 12 ? 'Full' : n >= 8 ? '⅔' : n >= 6 ? '½' : n >= 4 ? '⅓' : '¼');
   let lay = loadLayout();
   const saveLayout = () => { try { localStorage.setItem('azh:layout', JSON.stringify(lay)); } catch { /* private mode */ } };
   const blocks = [...board.querySelectorAll('.blk')];
@@ -568,16 +621,37 @@ async function lessonView(id, query, tk) {
     t.innerHTML = `<span class="grip" aria-hidden="true">⠿</span><b>${NAMES[k]}</b>
       <button type="button" class="icon-btn" data-act="up" aria-label="Move ${NAMES[k]} up">${ic('up')}</button>
       <button type="button" class="icon-btn" data-act="down" aria-label="Move ${NAMES[k]} down">${ic('down')}</button>
-      <button type="button" class="icon-btn" data-act="width" aria-label="Switch ${NAMES[k]} between full and half width"></button>
+      <button type="button" class="icon-btn" data-act="width" aria-label="Change the width of ${NAMES[k]}"></button>
       ${sizable ? `<button type="button" class="icon-btn" data-act="smaller" aria-label="Make ${NAMES[k]} smaller">A−</button><button type="button" class="icon-btn" data-act="bigger" aria-label="Make ${NAMES[k]} bigger">A+</button>` : ''}`;
     b.prepend(t);
+    // a corner handle: drag sideways for width (snaps to 12 columns), down for size where that makes sense
+    const h = document.createElement('div');
+    h.className = 'blk-resize';
+    h.setAttribute('aria-hidden', 'true');
+    h.title = sizable ? 'Drag sideways to change the width, down to make it bigger' : 'Drag sideways to change the width';
+    b.append(h);
+    h.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      h.setPointerCapture(e.pointerId);
+      const k2 = b.dataset.blk, key = k2 === 'picture' ? 'pic' : 'cap';
+      const start = { x: e.clientX, y: e.clientY, span: lay.span[k2], size: lay[key] };
+      const col = (board.getBoundingClientRect().width + 18) / 12;
+      b.classList.add('resizing');
+      const onMove = (ev) => {
+        lay.span[k2] = Math.max(3, Math.min(12, Math.round(start.span + (ev.clientX - start.x) / col)));
+        if (sizable) lay[key] = Math.round(Math.max(0.6, Math.min(2, start.size + (ev.clientY - start.y) / 400)) * 100) / 100;
+        applyLayout();
+      };
+      const onUp = () => { h.removeEventListener('pointermove', onMove); h.removeEventListener('pointerup', onUp); h.removeEventListener('pointercancel', onUp); b.classList.remove('resizing'); saveLayout(); };
+      h.addEventListener('pointermove', onMove); h.addEventListener('pointerup', onUp); h.addEventListener('pointercancel', onUp);
+    });
   });
   const applyLayout = () => {
     lay.order.forEach((k, i) => { const b = board.querySelector(`[data-blk="${k}"]`); if (b) b.style.order = i; });
     blocks.forEach((b) => {
-      const half = !!lay.half[b.dataset.blk];
-      b.classList.toggle('half', half);
-      const w = b.querySelector('[data-act="width"]'); if (w) w.textContent = half ? 'Half' : 'Full';
+      const n = lay.span[b.dataset.blk] || 12;
+      b.style.setProperty('--span', n);
+      const w = b.querySelector('[data-act="width"]'); if (w) w.textContent = `Width: ${widthName(n)}`;
     });
     board.style.setProperty('--pic', lay.pic);
     board.style.setProperty('--cap', lay.cap);
@@ -588,16 +662,16 @@ async function lessonView(id, query, tk) {
     const k = btn.closest('.blk').dataset.blk, act = btn.dataset.act;
     if (act === 'up') move(k, -1);
     if (act === 'down') move(k, 1);
-    if (act === 'width') lay.half[k] = !lay.half[k];
+    if (act === 'width') { const cur = lay.span[k] || 12; lay.span[k] = WIDTHS.find((w) => w > cur) || WIDTHS[0]; }
     const key = k === 'picture' ? 'pic' : 'cap', step = act === 'bigger' ? 0.15 : act === 'smaller' ? -0.15 : 0;
-    if (step) lay[key] = Math.round(Math.min(1.75, Math.max(0.6, lay[key] + step)) * 100) / 100;
+    if (step) lay[key] = Math.round(Math.min(2, Math.max(0.6, lay[key] + step)) * 100) / 100;
     applyLayout(); saveLayout();
     if (act === 'up' || act === 'down') btn.focus();
   });
   // drag and drop (mouse and pen); the arrow buttons do the same by keyboard and touch
   let dragK = null;
   blocks.forEach((b) => {
-    b.addEventListener('dragstart', (e) => { if (!board.classList.contains('editing')) { e.preventDefault(); return; } dragK = b.dataset.blk; b.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragK); });
+    b.addEventListener('dragstart', (e) => { if (!board.classList.contains('editing') || e.target.closest('.blk-resize, input, button')) { e.preventDefault(); return; } dragK = b.dataset.blk; b.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragK); });
     b.addEventListener('dragend', () => { b.classList.remove('dragging'); blocks.forEach((x) => x.classList.remove('drop')); dragK = null; });
     b.addEventListener('dragover', (e) => { if (dragK && dragK !== b.dataset.blk) { e.preventDefault(); b.classList.add('drop'); } });
     b.addEventListener('dragleave', () => b.classList.remove('drop'));
