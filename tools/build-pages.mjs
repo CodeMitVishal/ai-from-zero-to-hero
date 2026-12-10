@@ -20,7 +20,7 @@ import { SITE } from '../assets/js/site.js';
 import { homeMeta, curriculumMeta, pathMeta, lessonMeta, notFoundMeta, legalMeta, routeOf, roadmapName, allRoutes, FAQ } from '../assets/js/seo.js';
 import { LEGAL, legalHtml } from '../assets/js/legal.js';
 import { UPDATES } from '../assets/js/updates.js';
-import { updatesMeta } from '../assets/js/seo.js';
+import { updatesMeta, newsMeta } from '../assets/js/seo.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const basePath = new URL(SITE.url).pathname; // e.g. /ai-from-zero-to-hero/
@@ -46,7 +46,7 @@ const isReady = (id) => lessons.has(id);
 // optional live counter (assets/js/presence.js). Inline styles are needed for a few computed values.
 const CSP = [
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
-  "connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884", "base-uri 'self'", "form-action 'none'", "object-src 'none'",
+  "connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 https://hn.algolia.com https://blog.google https://api.github.com", "base-uri 'self'", "form-action 'none'", "object-src 'none'",
 ].join('; ');
 
 // ---- the shell ---------------------------------------------------------------------
@@ -114,6 +114,7 @@ function page({ route, meta, body, ld = [], noindex = false, absolute = false, o
       <nav class="nav" aria-label="Primary">
         <a href="${pre}#paths" data-nav="path">Paths</a>
         <a href="${pre}curriculum/" data-nav="curriculum">Curriculum</a>
+        <a href="${pre}news/" data-nav="news">AI news</a>
       </nav>
       <span class="sp"></span>
       ${SITE.support ? `<a class="coffee-btn" href="${esc(SITE.support)}" target="_blank" rel="noopener noreferrer" title="Support this free course">
@@ -280,7 +281,7 @@ const out = (route, html) => {
   writeFileSync(file, html);
 };
 // clear previously generated lesson/path folders so removed lessons do not linger
-for (const d of ['learn', 'path', 'curriculum', 'privacy', 'terms', 'updates']) if (existsSync(resolve(root, d))) rmSync(resolve(root, d), { recursive: true });
+for (const d of ['learn', 'path', 'curriculum', 'privacy', 'terms', 'updates', 'news']) if (existsSync(resolve(root, d))) rmSync(resolve(root, d), { recursive: true });
 
 out('', page({ route: '', meta: homeMeta(), body: homeBody(), ld: [siteLd, courseLd, faqLd] }));
 out('curriculum/', page({ route: 'curriculum/', meta: curriculumMeta(), body: curriculumBody(), ld: [crumbs([['Home', ''], ['Curriculum', 'curriculum/']]), listLd('AI curriculum', ALL.filter((l) => isReady(l.id)))] }));
@@ -296,6 +297,13 @@ for (const L of lessons.values()) {
   }));
 }
 {
+  const rn = routeOf.news();
+  out(rn, page({ route: rn, meta: newsMeta(), ld: [crumbs([['Home', ''], ['AI news', rn]])], body: `    <main class="prerender wrap">
+      <p><a href="${rel(rn, '')}">Home</a></p>
+      <h1>Latest AI news</h1>
+      <p>The ten most discussed announcements from official AI sources (Anthropic, OpenAI, Google, Google DeepMind, OWASP, NIST, Hugging Face, GitHub, Microsoft, Meta, Mistral AI and AWS) in the last two weeks, ranked by votes on Hacker News, plus the newest releases of the official AI developer kits. The list loads in your browser when you choose; it needs JavaScript.</p>
+      ${footerHtml(rn)}
+    </main>` }));
   const r = routeOf.updates();
   out(r, page({ route: r, meta: updatesMeta(), ld: [crumbs([['Home', ''], ["What's new", r]])], body: `    <main class="prerender wrap">
       <p><a href="${rel(r, '')}">Home</a></p>
@@ -314,10 +322,10 @@ for (const L of lessons.values()) {
   <atom:link href="${SITE.url}feed.xml" rel="self" type="application/rss+xml"/>
   <description>New lessons, paths and improvements to the free animated AI course.</description>
   <language>en</language>
-${UPDATES.map((u) => `  <item>
+${UPDATES.map((u, i) => `  <item>
     <title>${x(u.title)}</title>
-    <link>${SITE.url}${r}#u-${u.date}</link>
-    <guid isPermaLink="false">${SITE.url}updates/${u.date}</guid>
+    <link>${SITE.url}${r}#u-${u.date}-${UPDATES.length - i}</link>
+    <guid isPermaLink="false">${SITE.url}updates/${u.date}-${UPDATES.length - i}</guid>
     <pubDate>${rfc(u.date)}</pubDate>
     <description>${x(u.items.join(' '))}</description>
   </item>`).join('\n')}

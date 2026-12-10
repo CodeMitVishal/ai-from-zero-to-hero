@@ -13,6 +13,9 @@ always match this file and the code.
 | Page requests (IP address, user agent) | GitHub Pages server logs | to the host, as with any website | legitimate interest in serving the site |
 | Live counter: a random per-tab id | WebSocket to a public MQTT relay | yes, and the relay sees the IP address | consent: off until turned on, can be turned off at any time |
 
+| AI news: requests to hn.algolia.com, blog.google, api.github.com | the visitor's browser, after they press Load | yes, those services see the IP address | consent: nothing loads before the click; "Always load" is an opt-in stored in azh:prefs |
+| Lesson layout (azh:layout) | localStorage | no | needed for a feature the visitor uses |
+
 Nothing else. No cookies, no analytics, no ads, no accounts, no forms, no third-party scripts, fonts or images.
 
 ## Rules for any change

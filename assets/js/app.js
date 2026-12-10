@@ -13,7 +13,8 @@ import { LANG_NOTE, RTL, noteLanguage } from './langnote.js';
 import { PUBLISHED, PUBLISHED_TRACKS } from './published.js';
 import { LEGAL, legalHtml } from './legal.js';
 import * as prefs from './prefs.js';
-import { updatesMeta } from './seo.js';
+import { updatesMeta, newsMeta } from './seo.js';
+import { loadNews, NEWS_HOSTS } from './news.js';
 import { homeMeta, curriculumMeta, pathMeta, lessonMeta, notFoundMeta, legalMeta, routeOf, roadmapName, FAQ } from './seo.js';
 
 const ready = new Set(READY);
@@ -33,6 +34,7 @@ const href = (route = '', query = '') => `${BASE}${route}${query}`;
 document.querySelector('.brand').href = href();
 document.querySelector('.nav a[data-nav="path"]').href = `${href()}#paths`;
 document.querySelector('.nav a[data-nav="curriculum"]').href = href('curriculum/');
+document.querySelector('.nav a[data-nav="news"]')?.setAttribute('href', href('news/'));
 
 const ICON = {
   play: '<path d="M7 4.5v15l12-7.5z"/>',
@@ -53,6 +55,9 @@ const ICON = {
   robot: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/>',
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
   table: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 10h17M3.5 14.5h17M9.5 5v14"/>',
+  layout: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 11h17M12 11v9"/>',
+  up: '<path d="M6 15l6-6 6 6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
   // path glyphs
   braces: '<path d="M9 4c-2.2 0-3 1-3 3v2.5c0 1.400-.8 2.500-2.200 2.500C5.200 12 6 13.100 6 14.500V17c0 2 .8 3 3 3"/><path d="M15 4c2.200 0 3 1 3 3v2.500c0 1.400.8 2.500 2.200 2.500-1.400 0-2.200 1.100-2.200 2.500V17c0 2-.8 3-3 3"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
@@ -458,8 +463,10 @@ async function lessonView(id, query, tk) {
     </div>
     <header class="lesson-head"><h1>${esc(lesson.title || meta.title)}</h1><p>${esc(lesson.tagline || meta.blurb)}</p></header>
 
-    <div class="bench">
-      <section class="stage-card" id="stage-card" aria-label="Animation">
+    <div class="layout-bar"><button type="button" class="icon-btn layout-btn" id="layout-btn" aria-pressed="false" title="Move and resize the picture, explanation and panels">${ic('layout')}<span>Layout</span></button>
+      <div class="layout-actions" id="layout-actions" hidden><span>Drag a block, or use its arrows. Saved in this browser only.</span><button type="button" class="text-btn" id="layout-reset">Reset layout</button><button type="button" class="btn sm primary" id="layout-done">Done</button></div></div>
+    <div class="bench board" id="board">
+      <section class="stage-card blk" id="stage-card" data-blk="picture" aria-label="Animation">
         <div class="well"><svg id="stage" role="img" aria-label="Animated diagram explaining ${esc((lesson.title || meta.title).toLowerCase())}, step by step. The current step is described in the caption below."></svg></div>
         <div class="caption" id="caption" aria-live="polite"><span class="count" id="count"></span><h2 id="cap-title"></h2><p id="cap-text"></p></div>
         <div class="dock">
@@ -473,11 +480,9 @@ async function lessonView(id, query, tk) {
         </div>
         <p class="hint">Press <b>Play</b> to watch, or <b>Next</b> to go one step at a time.${scene.controls.length ? ' Change the inputs next to or below the picture and the numbers update.' : ''}<span class="swipe-hint"> On a small screen, swipe the picture sideways or turn your phone.</span></p>
       </section>
-
-      <div class="rail">
-        <section class="panel" id="controls" hidden><h2 class="eyebrow">Try it: change the inputs</h2><div id="ctrl-body"></div></section>
-        <section class="panel"><h2 class="eyebrow">Steps</h2><div class="outline" id="outline"></div></section>
-      </div>
+      <section class="blk blk-caption" data-blk="caption" aria-label="Explanation"><div class="caption" id="caption" aria-live="polite"><span class="count" id="count"></span><h2 id="cap-title"></h2><p id="cap-text"></p></div></section>
+      <section class="panel blk" id="controls" data-blk="controls" hidden><h2 class="eyebrow">Try it: change the inputs</h2><div id="ctrl-body"></div></section>
+      <section class="panel blk" data-blk="steps"><h2 class="eyebrow">Steps</h2><div class="outline" id="outline"></div></section>
     </div>
 
     <article class="read" aria-label="About this concept">
@@ -547,6 +552,74 @@ async function lessonView(id, query, tk) {
     b.setAttribute('aria-expanded', open);
   }));
 
+  // ---- layout: the visitor can reorder the four blocks, make each full or half width, and enlarge the
+  // picture and the explanation. Kept in this browser only (localStorage "azh:layout"); Reset restores it.
+  const board = $('board');
+  const NAMES = { picture: 'Picture', caption: 'Explanation', controls: 'Try it', steps: 'Steps' };
+  const DEF = { order: ['picture', 'caption', 'controls', 'steps'], half: { controls: true, steps: true }, pic: 1, cap: 1 };
+  const loadLayout = () => { try { const x = JSON.parse(localStorage.getItem('azh:layout')); return x && Array.isArray(x.order) ? { ...DEF, ...x } : structuredClone(DEF); } catch { return structuredClone(DEF); } };
+  let lay = loadLayout();
+  const saveLayout = () => { try { localStorage.setItem('azh:layout', JSON.stringify(lay)); } catch { /* private mode */ } };
+  const blocks = [...board.querySelectorAll('.blk')];
+  blocks.forEach((b) => {
+    const k = b.dataset.blk, sizable = k === 'picture' || k === 'caption';
+    const t = document.createElement('div');
+    t.className = 'blk-tools';
+    t.innerHTML = `<span class="grip" aria-hidden="true">⠿</span><b>${NAMES[k]}</b>
+      <button type="button" class="icon-btn" data-act="up" aria-label="Move ${NAMES[k]} up">${ic('up')}</button>
+      <button type="button" class="icon-btn" data-act="down" aria-label="Move ${NAMES[k]} down">${ic('down')}</button>
+      <button type="button" class="icon-btn" data-act="width" aria-label="Switch ${NAMES[k]} between full and half width"></button>
+      ${sizable ? `<button type="button" class="icon-btn" data-act="smaller" aria-label="Make ${NAMES[k]} smaller">A−</button><button type="button" class="icon-btn" data-act="bigger" aria-label="Make ${NAMES[k]} bigger">A+</button>` : ''}`;
+    b.prepend(t);
+  });
+  const applyLayout = () => {
+    lay.order.forEach((k, i) => { const b = board.querySelector(`[data-blk="${k}"]`); if (b) b.style.order = i; });
+    blocks.forEach((b) => {
+      const half = !!lay.half[b.dataset.blk];
+      b.classList.toggle('half', half);
+      const w = b.querySelector('[data-act="width"]'); if (w) w.textContent = half ? 'Half' : 'Full';
+    });
+    board.style.setProperty('--pic', lay.pic);
+    board.style.setProperty('--cap', lay.cap);
+  };
+  const move = (k, d) => { const i = lay.order.indexOf(k), j = i + d; if (j < 0 || j >= lay.order.length) return; [lay.order[i], lay.order[j]] = [lay.order[j], lay.order[i]]; };
+  board.addEventListener('click', (e) => {
+    const btn = e.target.closest('.blk-tools button'); if (!btn) return;
+    const k = btn.closest('.blk').dataset.blk, act = btn.dataset.act;
+    if (act === 'up') move(k, -1);
+    if (act === 'down') move(k, 1);
+    if (act === 'width') lay.half[k] = !lay.half[k];
+    const key = k === 'picture' ? 'pic' : 'cap', step = act === 'bigger' ? 0.15 : act === 'smaller' ? -0.15 : 0;
+    if (step) lay[key] = Math.round(Math.min(1.75, Math.max(0.6, lay[key] + step)) * 100) / 100;
+    applyLayout(); saveLayout();
+    if (act === 'up' || act === 'down') btn.focus();
+  });
+  // drag and drop (mouse and pen); the arrow buttons do the same by keyboard and touch
+  let dragK = null;
+  blocks.forEach((b) => {
+    b.addEventListener('dragstart', (e) => { if (!board.classList.contains('editing')) { e.preventDefault(); return; } dragK = b.dataset.blk; b.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragK); });
+    b.addEventListener('dragend', () => { b.classList.remove('dragging'); blocks.forEach((x) => x.classList.remove('drop')); dragK = null; });
+    b.addEventListener('dragover', (e) => { if (dragK && dragK !== b.dataset.blk) { e.preventDefault(); b.classList.add('drop'); } });
+    b.addEventListener('dragleave', () => b.classList.remove('drop'));
+    b.addEventListener('drop', (e) => {
+      e.preventDefault(); b.classList.remove('drop');
+      if (!dragK || dragK === b.dataset.blk) return;
+      lay.order = lay.order.filter((k) => k !== dragK);
+      lay.order.splice(lay.order.indexOf(b.dataset.blk), 0, dragK);
+      applyLayout(); saveLayout();
+    });
+  });
+  const setEditing = (on) => {
+    board.classList.toggle('editing', on);
+    blocks.forEach((b) => { b.draggable = on; });
+    $('layout-actions').hidden = !on;
+    $('layout-btn').setAttribute('aria-pressed', on);
+  };
+  $('layout-btn').addEventListener('click', () => setEditing(!board.classList.contains('editing')));
+  $('layout-done').addEventListener('click', () => { setEditing(false); $('layout-btn').focus(); });
+  $('layout-reset').addEventListener('click', () => { lay = structuredClone(DEF); try { localStorage.removeItem('azh:layout'); } catch { /* ignore */ } applyLayout(); });
+  applyLayout();
+
   // ---- stage + player
   const stage = new Stage($('stage'));
   stage.setScene(scene);
@@ -592,7 +665,7 @@ async function lessonView(id, query, tk) {
   $('b-restart').addEventListener('click', () => player.restart());
   const speeds = [1, 1.25, 1.5, 2, 0.5, 0.75];
   $('b-speed').addEventListener('click', (e) => { const s = speeds[(speeds.indexOf(player.speed) + 1) % speeds.length]; player.setSpeed(s); e.currentTarget.textContent = `${s}×`; });
-  const card = $('stage-card');
+  const card = $('board');
   const canFull = !!(document.fullscreenEnabled && card.requestFullscreen);
   if (!canFull) $('b-full').hidden = true;
   const full = () => {
@@ -665,13 +738,52 @@ async function lessonView(id, query, tk) {
 
 // ---- updates (changelog) ------------------------------------------------------------
 const fmtDate = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+// ---- AI news (loaded by the visitor's browser, only after they agree) -------------------
+function newsView() {
+  setMeta(newsMeta(), routeOf.news());
+  app.innerHTML = `<main class="view">
+    <header class="page-head wrap"><span class="eyebrow">Updated every time you open it</span><h1>Latest AI news</h1>
+      <p>The ten most discussed announcements from official AI sources in the last two weeks, and the newest versions of the official AI developer kits. Headlines link to the original.</p></header>
+    <div class="wrap news" id="news">
+      <section class="news-consent" id="news-consent">
+        <h2>Load the news in your browser?</h2>
+        <p>To fetch the list, your browser connects to <b>${NEWS_HOSTS.join('</b>, <b>')}</b>. Those services see your IP address, as any website you visit does. Nothing is sent from this site, and nothing is stored about you. <a href="${href(routeOf.privacy())}">Privacy notice</a></p>
+        <div class="cta"><button type="button" class="btn primary" id="news-once">Load the news</button><button type="button" class="btn" id="news-always">Always load it on this device</button></div>
+      </section>
+      <div id="news-body" hidden></div>
+    </div>${footer()}</main>`;
+  const body = document.getElementById('news-body'), consent = document.getElementById('news-consent');
+  const show = async () => {
+    consent.hidden = true; body.hidden = false;
+    body.innerHTML = '<p class="news-status" role="status">Loading the latest AI news…</p>';
+    let d;
+    try { d = await loadNews(); } catch { d = { top: [], releases: [], failed: 3 }; }
+    if (!document.body.contains(body)) return;
+    const day = (s) => (s ? fmtDate(s) : '');
+    body.innerHTML = `
+      <section class="r-sec"><h2>Top 10 in the last two weeks</h2>
+        ${d.top.length ? `<ol class="news-list">${d.top.map((n) => `<li>
+          <a class="n-title" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a>
+          <span class="n-meta"><b>${esc(n.source)}</b>${n.date ? ` · ${day(n.date)}` : ''}${n.points ? ` · ${n.points} votes · <a href="${esc(n.discussion)}" target="_blank" rel="noopener noreferrer">${n.comments} comments</a>` : ''}</span>
+        </li>`).join('')}</ol>` : '<p>The news could not be loaded right now. Please try again later.</p>'}
+      </section>
+      ${d.releases.length ? `<section class="r-sec"><h2>New versions of the official AI developer kits</h2>
+        <ul class="news-rel">${d.releases.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)} ${esc(r.version)}</a><span>${day(r.date)}</span></li>`).join('')}</ul></section>` : ''}
+      <p class="news-foot">How this list is made: stories on Hacker News from the last 14 days that link to an official site of Anthropic, OpenAI, Google, Google DeepMind, OWASP, NIST, Hugging Face, GitHub, Microsoft, Meta, Mistral AI, AWS or xAI, ranked by votes; if there are fewer than ten, the newest posts from Google's AI blog fill the list. Votes show what people discussed, not an editorial judgement.${d.failed ? ' Some sources did not answer, so the list may be shorter than usual.' : ''} Loaded ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. ${prefs.get('news') ? `<button type="button" class="text-btn" id="news-off">Stop loading it automatically</button>` : ''}</p>`;
+    document.getElementById('news-off')?.addEventListener('click', (e) => { prefs.set('news', false); e.target.remove(); });
+  };
+  document.getElementById('news-once').addEventListener('click', show);
+  document.getElementById('news-always').addEventListener('click', () => { prefs.set('news', true); show(); });
+  if (prefs.get('news') === true) show();
+}
+
 function updatesView() {
   setMeta(updatesMeta(), routeOf.updates());
   app.innerHTML = `<main class="view">
     <header class="page-head wrap"><span class="eyebrow">${esc(SITE.name)}</span><h1>What's new</h1>
       <p>New lessons, paths and improvements, newest first. The course is updated regularly; follow along with the <a href="${href('feed.xml')}">RSS feed</a> or by watching the <a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">project on GitHub</a>.</p></header>
     <div class="wrap"><div class="doc updates">
-      ${UPDATES.map((u) => `<section id="u-${u.date}"><p class="u-date"><time datetime="${u.date}">${fmtDate(u.date)}</time></p><h2>${esc(u.title)}</h2><ul>${u.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}
+      ${UPDATES.map((u, i) => `<section id="u-${u.date}-${UPDATES.length - i}"><p class="u-date"><time datetime="${u.date}">${fmtDate(u.date)}</time></p><h2>${esc(u.title)}</h2><ul>${u.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}
     </div></div>${footer()}</main>`;
 }
 
@@ -739,6 +851,7 @@ function route() {
   else if (parts[0] === 'path' && parts.length === 2) pathView(parts[1]);
   else if (parts[0] === 'learn' && parts.length === 2) lessonView(parts[1], query, tk);
   else if (parts[0] === 'updates' && parts.length === 1) updatesView();
+  else if (parts[0] === 'news' && parts.length === 1) newsView();
   else if (parts[0] === 'privacy' && parts.length === 1) legalView('privacy');
   else if (parts[0] === 'terms' && parts.length === 1) legalView('terms');
   else notFound();

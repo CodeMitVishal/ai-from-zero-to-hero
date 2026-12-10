@@ -18,6 +18,7 @@ export const routeOf = {
   learn: (id) => `learn/${id}/`,
   privacy: () => 'privacy/',
   updates: () => 'updates/',
+  news: () => 'news/',
   terms: () => 'terms/',
 };
 
@@ -113,6 +114,7 @@ export function lessonMeta(meta, lesson) {
     description: clip(`${tagline} Animated step by step, with the maths, the tools and the pitfalls.`, 200),
   };
 }
+export const newsMeta = () => ({ title: `Latest AI News: Top 10 From Anthropic, OpenAI, Google and More | ${brand}`, description: 'The ten most discussed announcements from official AI sources in the last two weeks, plus the newest releases of the official AI developer kits. Loads in your browser when you choose.' });
 export const updatesMeta = () => ({ title: `What's New: Course Updates | ${brand}`, description: 'New lessons, paths and improvements to the free animated AI course, newest first. Follow along with the RSS feed.' });
 export const notFoundMeta = () => ({ title: `Page not found | ${brand}`, description: '' });
 export const legalMeta = (doc) => ({ title: `${doc.title} | ${brand}`, description: doc.lede });
@@ -120,7 +122,7 @@ export const legalMeta = (doc) => ({ title: `${doc.title} | ${brand}`, descripti
 /** Every indexable route, for the sitemap. */
 export function allRoutes(readyIds) {
   const ready = new Set(readyIds);
-  return ['', 'curriculum/', ...PATHS.map((p) => routeOf.path(p.id)), ...PUBLISHED.filter((l) => ready.has(l.id)).map((l) => routeOf.learn(l.id)), routeOf.updates(), routeOf.privacy(), routeOf.terms()];
+  return ['', 'curriculum/', ...PATHS.map((p) => routeOf.path(p.id)), ...PUBLISHED.filter((l) => ready.has(l.id)).map((l) => routeOf.learn(l.id)), routeOf.news(), routeOf.updates(), routeOf.privacy(), routeOf.terms()];
 }
 
 /** Answer-first questions shown on the home page (and baked into its static HTML). */

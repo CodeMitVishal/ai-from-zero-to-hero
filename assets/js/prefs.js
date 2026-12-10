@@ -23,7 +23,7 @@ const listeners = new Set();
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
 const nearestSize = () => { const v = Number(d.style.getPropertyValue('--fzu')) || 1; return OPTIONS.size.items.map(([x]) => x).reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a)); };
-export const get = (key) => (key === 'size' ? nearestSize() : key === 'live' || key === 'langnote' ? saved[key] : d.dataset[key]);
+export const get = (key) => (key === 'size' ? nearestSize() : key === 'live' || key === 'langnote' || key === 'news' ? saved[key] : d.dataset[key]);
 
 function apply(key, value) {
   if (key === 'size') { d.style.setProperty('--fzu', String(value)); d.dataset.size = value > 1.1 ? 'large' : 'normal'; }
@@ -75,6 +75,11 @@ function build() {
       <div class="opt-row" role="group" aria-labelledby="opt-live"><button type="button" data-key="live" data-value="true"><span>On</span></button><button type="button" data-key="live" data-value="false"><span>Off</span></button></div>
       <p>Off unless you turn it on. When on, your browser connects to a public message relay to be counted; the relay can see your IP address. <a href="${privacyHref}" data-privacy>Privacy notice</a></p>
     </section>
+    <section class="opt opt-live">
+      <h3 id="opt-news">Load AI news automatically</h3>
+      <div class="opt-row" role="group" aria-labelledby="opt-news"><button type="button" data-key="news" data-value="true"><span>On</span></button><button type="button" data-key="news" data-value="false"><span>Off</span></button></div>
+      <p>Off unless you choose. When on, the AI news page loads its list from Hacker News, Google's blog and GitHub as soon as you open it.</p>
+    </section>
     <footer><button type="button" class="text-btn" data-reset>Reset everything to the defaults</button></footer>`;
   document.body.append(sheet);
   sheet.addEventListener('click', (e) => {
@@ -83,7 +88,7 @@ function build() {
     const b = e.target.closest('button[data-key]');
     if (!b) return;
     const key = b.dataset.key, raw = b.dataset.value;
-    set(key, key === 'size' ? Number(raw) : key === 'live' ? raw === 'true' : raw);
+    set(key, key === 'size' ? Number(raw) : key === 'live' || key === 'news' ? raw === 'true' : raw);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) { e.stopPropagation(); close(); button?.focus(); } }, true);
   document.addEventListener('pointerdown', (e) => { if (!sheet.hidden && !e.target.closest('#display, #display-btn, #live')) close(); });
@@ -126,6 +131,6 @@ export function mountDisplay(btn, privacy) {
 
 /** Remove everything this site has stored on the device. */
 export function clearAll() {
-  try { ['azh:prefs', 'azh:theme', 'azh:done'].forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
+  try { ['azh:prefs', 'azh:theme', 'azh:done', 'azh:layout'].forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
   saved = {};
 }

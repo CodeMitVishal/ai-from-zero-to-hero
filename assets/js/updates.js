@@ -4,6 +4,14 @@
 export const UPDATES = [
   {
     date: '2026-12-10',
+    title: 'Arrange lessons your way, and live AI news',
+    items: [
+      'Layout button on every lesson: drag the picture, explanation and panels into any order, put them side by side, and make the picture or text bigger. Saved in your browser only.',
+      'AI news: the ten most discussed announcements from official AI sources in the last two weeks, plus new versions of the official AI developer kits. It loads in your browser only when you choose.',
+    ],
+  },
+  {
+    date: '2026-12-10',
     title: 'Working with AI assistants, five new paths and easier reading',
     items: [
       'New track: Working with AI assistants. How ChatGPT, Claude, Gemini and Copilot work, how to ask them well, how to check their answers, coding assistants, your first API call, and what happens to your data.',

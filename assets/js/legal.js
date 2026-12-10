@@ -37,6 +37,7 @@ export const LEGAL = {
         list: [
           'Your progress: which lessons you have finished, so the site can show ticks and a Continue button.',
           'Your display settings: theme, colour, font, text size, animation speed, your choice about the live counter, and whether you closed the note about the lessons being in English.',
+          'Your lesson layout, if you change it: the order, width and size of the picture, explanation and panels.',
         ],
         after: ['These exist only to provide features you use, so no consent banner is needed for them. You can delete them at any time with the button at the bottom of this page, or by clearing site data in your browser.'],
       },
@@ -44,6 +45,13 @@ export const LEGAL = {
         h: 'Hosting',
         p: [
           'The site is hosted on GitHub Pages, a service of GitHub, Inc. (part of Microsoft). As with every website, when your browser asks for a page the hosting server receives your IP address and basic technical details, and GitHub may keep them in logs for security. The author has no access to those logs. See the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Legal basis: legitimate interest in delivering the site securely (GDPR Art. 6(1)(f)).',
+        ],
+      },
+      {
+        h: 'AI news (optional, only when you ask)',
+        p: [
+          'The AI news page shows nothing until you press Load the news. Then your browser itself connects to three public services to fetch headlines: hn.algolia.com (Hacker News search, run by Algolia for Y Combinator), blog.google (Google) and api.github.com (GitHub). Like any website, they see your IP address and browser details. This site sends them nothing about you, and nothing you read there is recorded here.',
+          'If you choose Always load it on this device, that choice is stored in your browser so the page loads the list straight away next time. You can switch it off under Display, or on the news page. Legal basis: your consent (GDPR Art. 6(1)(a)).',
         ],
       },
       {
