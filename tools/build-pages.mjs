@@ -293,7 +293,9 @@ const out = (route, html) => {
 // clear previously generated lesson/path folders so removed lessons do not linger
 for (const d of ['learn', 'path', 'curriculum', 'privacy', 'terms', 'updates', 'news']) if (existsSync(resolve(root, d))) rmSync(resolve(root, d), { recursive: true });
 
-out('', page({ route: '', meta: homeMeta(), body: homeBody(), ld: [siteLd, courseLd, faqLd] }));
+// the paths as a course list: lets Google show them as a row of courses (summary page + one Course page each)
+const pathsListLd = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Learning paths', itemListElement: PATHS.map((p, k) => ({ '@type': 'ListItem', position: k + 1, url: SITE.url + routeOf.path(p.id) })) };
+out('', page({ route: '', meta: homeMeta(), body: homeBody(), ld: [siteLd, courseLd, pathsListLd, faqLd] }));
 out('curriculum/', page({ route: 'curriculum/', meta: curriculumMeta(), body: curriculumBody(), ld: [crumbs([['Home', ''], ['Curriculum', 'curriculum/']]), listLd('AI curriculum', ALL.filter((l) => isReady(l.id)))] }));
 for (const p of PATHS) {
   const r = routeOf.path(p.id);
