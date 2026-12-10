@@ -138,7 +138,7 @@ function trackMap() {
     </section>`).join('');
 }
 const footer = (cls = 'footer wrap') => `
-  <footer class="${cls}">
+  <footer class="${cls}" data-nosnippet>
     <p><b>${SITE.name}</b> is free to use: no fee, no sign-up, no ads. ${SITE.copyright}. The code and lessons may not be copied or reused without permission.</p>
     <nav aria-label="Site"><a href="${href(routeOf.updates())}">What's new</a><a href="${href(routeOf.privacy())}">Privacy</a><a href="${href(routeOf.terms())}">Terms &amp; licence</a>${SITE.support ? `<a href="${SITE.support}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>` : ''}<a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
     <p class="version"><a href="${SITE.repo}/commits/main" target="_blank" rel="noopener noreferrer" title="The code changes behind each version">${BUILD.text}</a> · <a href="${href('version.json')}">version.json</a></p>

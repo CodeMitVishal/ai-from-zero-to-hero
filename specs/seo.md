@@ -57,3 +57,11 @@ free". Role terms: "ai engineer roadmap", "machine learning engineer roadmap", "
 - `sitemap.xml` submitted; indexing requested for the home page, `curriculum/` and `path/ai-engineer/`.
 - After a large change, open URL Inspection for the changed page and press Request indexing (about ten
   requests a day are allowed). Link to lessons from each YouTube video's description.
+
+## Site name and icon in Google (2026-12-10)
+
+Google shows one site name and one icon per host, read from the host's home page. For codemitvishal.github.io
+that is the portfolio (C:\Repo\VishalPortfolio), not this folder. The owner chose the course identity for the
+whole host: the portfolio's index.html carries WebSite data named "AI from Zero to Hero" and the course logo as
+favicon.ico (48 px), PNG 96/192 and SVG. Changing either means editing the portfolio, not this repo.
+Footers carry data-nosnippet so search snippets come from the page text, not the licence line.

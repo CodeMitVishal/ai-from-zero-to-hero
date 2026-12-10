@@ -88,6 +88,7 @@ function page({ route, meta, body, ld = [], noindex = false, absolute = false, o
   <meta name="twitter:image" content="${esc(img)}">
   <meta name="twitter:image:alt" content="${esc(ogAlt)}">
   <meta name="theme-color" content="#e6eaf0">${SITE.googleSiteVerification ? `\n  <meta name="google-site-verification" content="${esc(SITE.googleSiteVerification)}">` : ''}
+  <link rel="icon" href="${pre}assets/icon-192.png" type="image/png" sizes="192x192">
   <link rel="icon" href="${pre}assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="${pre}assets/icon-180.png">
   <link rel="manifest" href="${pre}manifest.webmanifest">
@@ -148,7 +149,7 @@ const rel = (fromRoute, toRoute) => {
   return (depth ? '../'.repeat(depth) : './') + toRoute;
 };
 const lessonLink = (from, l) => (isReady(l.id) ? `<a href="${rel(from, routeOf.learn(l.id))}">${esc(l.title)}</a>` : esc(l.title));
-const footerHtml = (from) => `<p class="pr-foot">${esc(SITE.name)} is free to use: no fee, no sign-up, no ads. ${esc(SITE.copyright)}. The code and lessons may not be copied or reused without permission. <a href="${rel(from, routeOf.updates())}">What's new</a> · <a href="${rel(from, routeOf.privacy())}">Privacy</a> · <a href="${rel(from, routeOf.terms())}">Terms and licence</a>${SITE.support ? ` · <a href="${esc(SITE.support)}" rel="noopener noreferrer">Buy me a coffee</a>` : ''} · <a href="${esc(SITE.repo)}" rel="noopener noreferrer">GitHub</a><br><a href="${esc(SITE.repo)}/commits/main" rel="noopener noreferrer">${esc(versionText)}</a></p>`;
+const footerHtml = (from) => `<p class="pr-foot" data-nosnippet>${esc(SITE.name)} is free to use: no fee, no sign-up, no ads. ${esc(SITE.copyright)}. The code and lessons may not be copied or reused without permission. <a href="${rel(from, routeOf.updates())}">What's new</a> · <a href="${rel(from, routeOf.privacy())}">Privacy</a> · <a href="${rel(from, routeOf.terms())}">Terms and licence</a>${SITE.support ? ` · <a href="${esc(SITE.support)}" rel="noopener noreferrer">Buy me a coffee</a>` : ''} · <a href="${esc(SITE.repo)}" rel="noopener noreferrer">GitHub</a><br><a href="${esc(SITE.repo)}/commits/main" rel="noopener noreferrer">${esc(versionText)}</a></p>`;
 const curriculumHtml = (from) => TRACKS.map((t) => `
       <h3>${t.no} · ${esc(t.title)}</h3>
       <p>${esc(t.blurb)}</p>
@@ -235,7 +236,7 @@ function legalBody(doc) {
 const lessonAlt = (meta, mod) => `Animated diagram explaining ${mod.title.toLowerCase()}: ${mod.tagline}`;
 
 // ---- structured data ---------------------------------------------------------------
-const org = { '@type': 'Organization', name: SITE.name, url: SITE.url, sameAs: [SITE.repo] };
+const org = { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: SITE.url + 'assets/icon-512.png', sameAs: [SITE.repo] };
 const crumbs = (items) => ({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: items.map(([name, route], k) => ({ '@type': 'ListItem', position: k + 1, name, item: SITE.url + route })),
@@ -251,7 +252,7 @@ const courseLd = {
   offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', category: 'Free' },
   hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: `PT${watchHours}H` },
 };
-const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'en' };
+const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, alternateName: ['AI Zero to Hero', 'CodeMitVishal'], url: SITE.url, inLanguage: 'en' };
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) };
 const listLd = (name, ls) => ({
   '@context': 'https://schema.org', '@type': 'ItemList', name, numberOfItems: ls.length,
