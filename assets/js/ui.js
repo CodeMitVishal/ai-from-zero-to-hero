@@ -40,6 +40,8 @@ export const ICON = {
   table: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 10h17M3.5 14.5h17M9.5 5v14"/>',
   layout: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 11h17M12 11v9"/>',
   up: '<path d="M6 15l6-6 6 6"/>',
+  zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20M10.5 8v5M8 10.5h5"/>',
+  unzoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20M8 10.5h5"/>',
   down: '<path d="M6 9l6 6 6-6"/>',
   // path glyphs
   braces: '<path d="M9 4c-2.2 0-3 1-3 3v2.5c0 1.400-.8 2.500-2.200 2.500C5.200 12 6 13.100 6 14.500V17c0 2 .8 3 3 3"/><path d="M15 4c2.200 0 3 1 3 3v2.500c0 1.400.8 2.500 2.200 2.500-1.400 0-2.200 1.100-2.200 2.500V17c0 2-.8 3-3 3"/>',

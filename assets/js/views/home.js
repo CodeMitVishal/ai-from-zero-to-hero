@@ -72,6 +72,7 @@ export function home() {
       <div class="cf-nav">
         <button type="button" class="pbtn" id="reel-prev" aria-label="Previous picture">${ic('prev')}</button>
         <div class="cf-dots" id="cf-dots" role="group" aria-label="Choose a picture">${reel.map((l, i) => `<button type="button" data-i="${i}" aria-label="${esc(l.title)}"><i></i></button>`).join('')}</div>
+        <span class="cf-count" id="cf-count" aria-hidden="true">1 / ${reel.length}</span>
         <button type="button" class="pbtn" id="cf-play" aria-label="Pause">${ic('pause')}</button>
         <button type="button" class="pbtn" id="reel-next" aria-label="Next picture">${ic('next')}</button>
       </div>
@@ -248,6 +249,7 @@ function mountReel() {
       li.querySelector('a').tabIndex = d === 0 ? 0 : -1;
     });
     dots.forEach((b, i) => { if (i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    const cc = root.querySelector('#cf-count'); if (cc) cc.textContent = `${cur + 1} / ${items.length}`;
     for (let k = -2; k <= 2; k++) draw(cur + k);
   };
   const go = (i) => { cur = (i + n) % n; place(); };

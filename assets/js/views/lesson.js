@@ -77,7 +77,7 @@ export async function lessonView(id, query, tk) {
     <header class="lesson-head"><h1>${esc(lesson.title || meta.title)}</h1><p>${esc(lesson.tagline || meta.blurb)}</p></header>
 
     <div class="layout-bar"><button type="button" class="icon-btn layout-btn" id="layout-btn" aria-pressed="false" title="Move and resize the picture, explanation and panels">${ic('layout')}<span>Layout</span></button>
-      <div class="layout-actions" id="layout-actions" hidden><span>Drag a block by its title bar, resize it from its blue corner, or use its arrows. Saved in this browser only.</span><button type="button" class="text-btn" id="layout-reset">Reset layout</button><button type="button" class="btn sm primary" id="layout-done">Done</button></div></div>
+      <div class="layout-actions" id="layout-actions" hidden><span>Drag a block by its title bar, resize it from its blue corner, or use its arrows. Saved in this browser only.</span><button type="button" class="text-btn" id="layout-reset">Reset layout</button><button type="button" class="btn sm primary" id="layout-done">Save layout</button></div></div>
     <div class="bench board" id="board">
       <section class="stage-card blk" id="stage-card" data-blk="picture" aria-label="Animation">
         <div class="well"><svg id="stage" role="img" aria-label="Animated diagram explaining ${esc((lesson.title || meta.title).toLowerCase())}, step by step. The current step is described in the caption below."></svg></div>
@@ -88,11 +88,12 @@ export async function lessonView(id, query, tk) {
           <button class="pbtn wide" id="b-next" title="Next step (→)" aria-label="Next">${ic('next')}<span>Next</span></button>
           <div class="scrub" id="scrub" role="group" aria-label="Steps"></div>
           <button class="speed" id="b-speed" title="Playback speed" aria-label="Playback speed">1×</button>
+          <button class="pbtn zoom-btn" id="b-zoom" title="Zoom the picture" aria-label="Zoom in on the picture" aria-pressed="false">${ic('zoom')}</button>
           <button class="pbtn" id="b-full" title="Fullscreen (F)" aria-label="Fullscreen">${ic('expand')}</button>
         </div>
-        <p class="hint">Press <b>Play</b> to watch, or <b>Next</b> to go one step at a time.${scene.controls.length ? ' Change the inputs next to or below the picture and the numbers update.' : ''}<span class="swipe-hint"> On a small screen, swipe the picture sideways or turn your phone.</span></p>
+        <p class="hint">Press <b>Play</b> to watch, or <b>Next</b> to go one step at a time.${scene.controls.length ? ' Change the inputs next to or below the picture and the numbers update.' : ''}<span class="swipe-hint"> To read small labels, zoom in with the magnifier and swipe, or turn your phone sideways.</span></p>
       </section>
-      <section class="blk blk-caption" data-blk="caption" aria-label="Explanation"><div class="caption" id="caption" aria-live="polite"><span class="count" id="count"></span><h2 id="cap-title"></h2><p id="cap-text"></p></div></section>
+      <section class="blk blk-caption" data-blk="caption" aria-label="Explanation"><div class="caption" id="caption" aria-live="polite"><span class="count" id="count"></span><h2 id="cap-title"></h2><p id="cap-text"></p><button type="button" class="cap-quiz" id="cap-quiz" hidden></button></div></section>
       <section class="panel blk" id="controls" data-blk="controls" hidden><h2 class="eyebrow">Try it: change the inputs</h2><div id="ctrl-body"></div></section>
       <section class="panel blk" data-blk="steps"><h2 class="eyebrow">Steps</h2><div class="outline" id="outline"></div></section>
     </div>
@@ -318,6 +319,7 @@ export async function lessonView(id, query, tk) {
   quiz.loadQuiz(id).then((qs) => {
     const sec = $('s-quiz'); if (!sec) return;
     if (!qs.length) { sec.remove(); document.querySelector('.toc a[href="#s-quiz"]')?.remove(); return; }
+    quizN = qs.length; buildNav(); showStep(player.index, false);
     const stars = quiz.load().stars[id] || 0;
     $('qz-best').textContent = stars ? `Your best: ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}` : `${qs.length} questions · about 2 minutes`;
     $('qz-start').addEventListener('click', () => quiz.playRound($('qz'), qs.map((q) => ({ lessonId: id, q })), {
@@ -338,27 +340,67 @@ export async function lessonView(id, query, tk) {
   const stage = new Stage($('stage'));
   stage.setScene(scene);
   const cap = $('caption'), scrub = $('scrub'), outline = $('outline');
+  let quizN = 0; // questions in this lesson's quiz, once loaded; 0 = no quiz
+  let inQuiz = false; // the learner is on the last step: the quiz
+  /** Steps in the lesson, counting the quiz as the final one. */
+  const total = () => scene.steps.length + (quizN ? 1 : 0);
+  const quizLabel = () => `Test your knowledge: ${quizN} questions`;
+  const markNow = (k) => {
+    scrub.querySelectorAll('button').forEach((b, j) => { b.className = j < k ? 'past' : j === k ? 'now' : ''; });
+    outline.querySelectorAll('button').forEach((b, j) => {
+      b.classList.toggle('now', j === k);
+      if (j === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      if (j === k) { const top = b.offsetTop - outline.offsetTop; if (top < outline.scrollTop || top + b.offsetHeight > outline.scrollTop + outline.clientHeight) outline.scrollTop = top - 40; }
+    });
+  };
+  const setNext = (mode) => { // 'next' | 'quiz' | 'off'
+    const nb = $('b-next');
+    nb.disabled = mode === 'off';
+    nb.classList.toggle('to-quiz', mode === 'quiz');
+    nb.innerHTML = `${ic('next')}<span>${mode === 'quiz' ? 'Quiz' : 'Next'}</span>`;
+    nb.setAttribute('aria-label', mode === 'quiz' ? 'Next: test your knowledge' : 'Next');
+    nb.title = mode === 'quiz' ? 'Test your knowledge (→)' : 'Next step (→)';
+  };
+  /** The final step: the quiz at the end of the page. Shows it as the current step and starts a round. */
+  const goQuiz = () => {
+    player.pause();
+    const sec = $('s-quiz'); if (!sec || !quizN) return;
+    inQuiz = true;
+    const n = total();
+    $('count').textContent = `Step ${n} of ${n}`;
+    $('cap-title').textContent = 'Test your knowledge';
+    $('cap-text').textContent = `${quizN} quick questions, just below. Questions about the picture replay the step they ask about, and a wrong answer shows which step to watch again.`;
+    $('cap-quiz').hidden = true;
+    markNow(n - 1);
+    $('b-prev').disabled = false;
+    setNext('off');
+    sec.scrollIntoView({ behavior: motion.off ? 'auto' : 'smooth', block: 'start' });
+    if ($('qz-start')) $('qz-start').click(); else $('qz-q')?.focus({ preventScroll: true });
+  };
   let dwellAnim = null;
 
   const buildNav = () => {
-    scrub.innerHTML = scene.steps.map((s, i) => `<button type="button" tabindex="-1" title="${i + 1}. ${esc(s.title)}" aria-label="Step ${i + 1}: ${esc(s.title)}" data-i="${i}"><i></i></button>`).join('');
-    outline.innerHTML = scene.steps.map((s, i) => `<button type="button" data-i="${i}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(s.title)}</button>`).join('');
+    const n = scene.steps.length;
+    scrub.innerHTML = scene.steps.map((s, i) => `<button type="button" tabindex="-1" title="${i + 1}. ${esc(s.title)}" aria-label="Step ${i + 1}: ${esc(s.title)}" data-i="${i}"><i></i></button>`).join('')
+      + (quizN ? `<button type="button" tabindex="-1" class="scrub-quiz" title="${n + 1}. ${quizLabel()}" aria-label="Step ${n + 1}: ${quizLabel()}" data-quiz><i></i></button>` : '');
+    outline.innerHTML = scene.steps.map((s, i) => `<button type="button" data-i="${i}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(s.title)}</button>`).join('')
+      + (quizN ? `<button type="button" class="quiz-step" data-quiz><span>${String(n + 1).padStart(2, '0')}</span>★ ${quizLabel()}</button>` : '');
   };
   const showStep = (i, swap = true) => {
+    inQuiz = false;
     const s = scene.steps[i];
-    $('count').textContent = `Step ${i + 1} of ${scene.steps.length}`;
+    $('count').textContent = `Step ${i + 1} of ${total()}`;
     $('cap-title').textContent = s.title;
     $('cap-text').textContent = s.caption;
     if (swap) { cap.classList.remove('swap'); void cap.offsetWidth; cap.classList.add('swap'); }
-    scrub.querySelectorAll('button').forEach((b, k) => { b.className = k < i ? 'past' : k === i ? 'now' : ''; });
-    outline.querySelectorAll('button').forEach((b, k) => {
-      b.classList.toggle('now', k === i);
-      if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-      if (k === i) { const top = b.offsetTop - outline.offsetTop; if (top < outline.scrollTop || top + b.offsetHeight > outline.scrollTop + outline.clientHeight) outline.scrollTop = top - 40; }
-    });
+    markNow(i);
     $('b-prev').disabled = i === 0;
-    $('b-next').disabled = i === scene.steps.length - 1;
-    if (i === scene.steps.length - 1) store.mark(id);
+    const last = i === scene.steps.length - 1, toQuiz = last && quizN > 0;
+    setNext(toQuiz ? 'quiz' : last ? 'off' : 'next');
+    const cq = $('cap-quiz');
+    cq.hidden = !toQuiz;
+    if (toQuiz) cq.innerHTML = `Next, step ${total()}: test your knowledge with ${quizN} quick questions ${ic('arrow')}`;
+    if (last) store.mark(id);
   };
   const player = new Player(stage, {
     onStep: (i) => showStep(i),
@@ -374,8 +416,10 @@ export async function lessonView(id, query, tk) {
   player.seek(startAt, { animate: startAt === 0 });
 
   $('b-play').addEventListener('click', () => player.toggle());
-  $('b-next').addEventListener('click', () => player.next());
-  $('b-prev').addEventListener('click', () => player.prev());
+  const atEnd = () => quizN > 0 && player.index === scene.steps.length - 1;
+  $('b-next').addEventListener('click', () => (atEnd() ? goQuiz() : player.next()));
+  $('cap-quiz').addEventListener('click', goQuiz);
+  $('b-prev').addEventListener('click', () => (inQuiz ? player.seek(scene.steps.length - 1) : player.prev()));
   $('b-restart').addEventListener('click', () => player.restart());
   const speeds = [1, 1.25, 1.5, 2, 0.5, 0.75];
   $('b-speed').addEventListener('click', (e) => { const s = speeds[(speeds.indexOf(player.speed) + 1) % speeds.length]; player.setSpeed(s); e.currentTarget.textContent = `${s}×`; });
@@ -389,7 +433,16 @@ export async function lessonView(id, query, tk) {
     card.requestFullscreen().then(() => { if (matchMedia('(pointer: coarse)').matches) screen.orientation?.lock?.('landscape').catch(() => {}); }).catch(() => {});
   };
   $('b-full').addEventListener('click', full);
+  // phones: the whole picture fits the screen; zoom makes it wider than the screen so labels can be read by swiping
+  $('b-zoom').addEventListener('click', (e) => {
+    const on = $('stage-card').classList.toggle('zoomed');
+    const b = e.currentTarget;
+    b.setAttribute('aria-pressed', on); b.innerHTML = ic(on ? 'unzoom' : 'zoom');
+    b.setAttribute('aria-label', on ? 'Fit the picture to the screen' : 'Zoom in on the picture');
+  });
+  outline.addEventListener('click', (e) => { if (e.target.closest('[data-quiz]')) goQuiz(); });
   const jump = (e) => { const b = e.target.closest('button[data-i]'); if (b) { player.pause(); player.seek(+b.dataset.i); b.blur(); } };
+  scrub.addEventListener('click', (e) => { if (e.target.closest('[data-quiz]')) goQuiz(); });
   scrub.addEventListener('click', jump);
   outline.addEventListener('click', jump);
 
@@ -436,8 +489,8 @@ export async function lessonView(id, query, tk) {
     if (e.key === 'Escape' && side.classList.contains('open')) { setDrawer(false); menuBtn.focus(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [role="tablist"], .side')) return;
     if (e.key === ' ') { if (e.target.closest('button, a')) return; e.preventDefault(); player.toggle(); }
-    else if (e.key === 'ArrowRight') player.next();
-    else if (e.key === 'ArrowLeft') player.prev();
+    else if (e.key === 'ArrowRight') (atEnd() ? goQuiz() : player.next());
+    else if (e.key === 'ArrowLeft') (inQuiz ? player.seek(scene.steps.length - 1) : player.prev());
     else if (e.key === 'r' || e.key === 'R') player.restart();
     else if (e.key === 'f' || e.key === 'F') full();
   };

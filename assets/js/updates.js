@@ -4,6 +4,15 @@
 export const UPDATES = [
   {
     date: '2026-12-10',
+    title: 'The quiz is the last step of every lesson, and a better fit on phones',
+    items: [
+      'Every lesson now counts its quiz as the final step: a lesson with 11 animation steps shows "Step 12 of 12: Test your knowledge". After the last animation step, Next turns into Quiz and takes you straight to the questions.',
+      'On phones the whole animation now fits the screen. Tap the magnifier to enlarge it and swipe to read small labels. The player buttons sit in two tidy rows, and the home carousel shows "2 / 14" instead of rows of dots.',
+      'The layout buttons only appear while you are arranging a lesson, and long code names wrap instead of making the page wider than small screens.',
+    ],
+  },
+  {
+    date: '2026-12-10',
     title: 'A quiz game at the end of every lesson',
     items: [
       'Every lesson now ends with five quick questions. See at once whether you were right and why; questions you miss come back at the end of the round.',

@@ -62,3 +62,13 @@ The site teaches through animation, so the quiz uses it too.
 - [ ] Each lesson has at least 2 picture questions (`show: N`). The card plays that step of the lesson's animation, from the step before into it, repeating. The picture uses the lesson's default inputs, which the questions are written against. With motion off, it shows the step's end state.
 - [ ] Every question names the step that teaches it (`step: N`). After a wrong answer, "Watch step N again: <step title>" scrolls to the animation and replays that step with a highlight. On the Review page, it opens the lesson at that step.
 - [ ] `npm run check` rejects a quiz where a step is out of range or where there are fewer than 2 picture questions.
+
+## Addendum 2: the quiz is the lesson's last step, and lessons work on every screen (owner request, 2026-12-10)
+
+- [x] A lesson with N animation steps counts N + 1 steps: "Step 3 of 12". Step N + 1 is "Test your knowledge". It appears in the Steps list, as a striped last segment of the progress bar, and in the counter.
+- [x] On step N, Next reads "Quiz", and the explanation offers "Next, step N + 1: test your knowledge". Next, →, the list entry or the progress bar all go to the quiz and start a round. Back or ← returns to step N.
+- [x] The layout editor's actions (Reset layout, Save layout) show only while editing. The button that closes editing says "Save layout", not "Done", so it cannot be read as "lesson done".
+- [x] Phones (≤ 640 px): the whole animation fits the screen width. A magnifier button makes it wider than the screen, so labels can be read by swiping. The layout editor is hidden, because the blocks stack. The player controls form two even rows. The home carousel shows "4 / 14" instead of dots that would wrap.
+- [x] No page is wider than the screen at 320 px. Long code names in lesson text wrap.
+- [x] Phones held sideways (landscape, ≤ 520 px tall): the picture shrinks so it and the player controls fit on one screen. Long input choices wrap on phones.
+- [x] Checked at 320, 375, 768, 812 × 375 (landscape) and 1280 px. All 137 lessons were scanned at 320 px, and none is wider than the screen.
