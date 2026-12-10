@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision that someone might later want to undo: what, why, and what it costs.
 
+## 2026-12-10
+
+**D14. Lessons are one article, not tabs; the stage spans the full width.** Tabs hid most of the text from readers and from search engines, and the side rail shrank the diagram. Cost: a longer page; the controls and step list now sit under the picture.
+
+**D15. A path holds only the lessons its role needs; Python lives only in Python for AI.** Each path names the public roadmap it is based on. Cost: learners new to coding must follow a pointer to the Python path.
+
 ## 2026-11-29
 
 **D13. Counts shown to visitors are counts of published lessons; a lesson can be held back as a draft.**

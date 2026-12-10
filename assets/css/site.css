@@ -847,3 +847,86 @@ html { scroll-padding-top: 100px; }
 
 /* landscape phone: the top bar scrolls away, so no extra padding needed */
 @media (max-height: 520px) and (orientation: landscape) { html { scroll-padding-top: 20px; } }
+
+/* path page: prerequisite pointer and the public roadmaps a path is based on */
+.page-head .prereq { margin-top: 22px; padding: 12px 16px; max-width: 70ch; border-radius: var(--r-sm); font-size: calc(15px * var(--fz)); color: var(--ink-2); background: var(--card); border: 1px solid var(--line); }
+.page-head .prereq a, .page-head .based-on a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.page-head .based-on { margin-top: 12px; font-size: calc(14px * var(--fz)); color: var(--ink-3); }
+
+/* ============================================================ reading redesign (feature 002)
+   A larger stage, clearer captions, and one article instead of tabs. Body text is ink (not grey),
+   17px, 1.7 line height, at most ~68 characters per line. Section heads are display serif; subheads
+   are the UI sans, so the page has two clear levels instead of three competing ones. */
+
+/* the stage: full width; the rail (controls, steps) sits underneath, side by side */
+.bench { grid-template-columns: minmax(0, 1fr); }
+.rail { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.stage-card .stage-svg { max-height: max(400px, calc(100vh - 250px)); }
+.outline { max-height: 300px; }
+
+/* captions */
+.caption { gap: 6px 18px; padding: 16px 22px; }
+.caption .count { font: 600 calc(13px * var(--fz))/1 var(--font-ui); letter-spacing: .02em; color: var(--accent); border-color: color-mix(in oklab, var(--accent) 40%, transparent); padding: 8px 10px; white-space: nowrap; }
+.caption h2 { font: 600 calc(20px * var(--fz))/1.3 var(--font-ui); letter-spacing: -.01em; }
+.caption p { font-size: calc(18px * var(--fz)); line-height: 1.6; max-width: 80ch; }
+
+/* the article */
+.read { max-width: 860px; margin: 44px auto 0; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.toc a { min-height: 36px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 99px; font-size: calc(14px * var(--fz)); font-weight: 500; color: var(--ink-2); border: 1px solid var(--track); }
+.toc a:hover { color: var(--accent); border-color: var(--accent); }
+.r-sec { padding: 34px 0 8px; scroll-margin-top: 100px; }
+.r-sec > h2 { font: 500 calc(30px * var(--fzh))/1.15 var(--font-display); letter-spacing: -.02em; margin-bottom: 16px; }
+.r-sec h3 { font: 600 calc(19px * var(--fz))/1.35 var(--font-ui); letter-spacing: -.005em; margin: 22px 0 8px; color: var(--ink); }
+.r-sec p { font-size: calc(17px * var(--fz)); line-height: 1.72; color: var(--ink); max-width: 68ch; }
+.r-sec p + p { margin-top: 12px; }
+.r-sec .lead { color: var(--ink-2); margin-bottom: 16px; }
+.mech:first-of-type h3 { margin-top: 0; }
+.r-sec .formula { margin: 14px 0 4px; max-width: 68ch; font-size: calc(15px * var(--fz)); }
+.short { padding: 26px 28px 24px; margin-top: 30px; border-radius: var(--r-md); background: var(--card); border: 1px solid var(--line); }
+.short > h2 { font-size: calc(24px * var(--fzh)); }
+.ticks { display: grid; gap: 12px; }
+.ticks li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: start; font-size: calc(17px * var(--fz)); line-height: 1.6; color: var(--ink); }
+.ticks .ic { width: 22px; height: 22px; margin-top: 2px; padding: 3px; border-radius: 50%; stroke-width: 3; color: var(--on-tone); background: var(--c-green); }
+.r-sec .pipe-row { margin: 4px 0 16px; }
+.r-sec .tools { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.r-sec .tool { padding: 16px 18px; }
+.r-sec .tool h3 { margin: 0 0 6px; font-size: calc(17px * var(--fz)); }
+.r-sec .tool h3 span { margin-left: 6px; font: 500 calc(13px * var(--fz))/1 var(--font-ui); color: var(--ink-3); }
+.r-sec .tool p { font-size: calc(15px * var(--fz)); line-height: 1.6; color: var(--ink-2); }
+.warns { display: grid; gap: 12px; }
+.warns li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px 18px; border-radius: var(--r-sm); background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--live-ink); }
+.warns li > span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 calc(14px * var(--fz))/1 var(--font-ui); color: var(--live-ink); border: 2px solid currentColor; }
+.warns p { font-size: calc(16px * var(--fz)); }
+.srcs { list-style: decimal; padding-left: 22px; display: grid; gap: 8px; }
+.srcs li { font-size: calc(16px * var(--fz)); line-height: 1.5; color: var(--ink-2); }
+.srcs a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--track); text-underline-offset: 3px; }
+.srcs a:hover { color: var(--accent); }
+.related { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.related a { display: grid; gap: 6px; padding: 16px 18px; border-radius: var(--r-md); background: var(--bg); box-shadow: var(--raise-sm); }
+.related a:active { box-shadow: var(--press-sm); }
+.related b { font: 600 calc(16px * var(--fz))/1.3 var(--font-ui); }
+.related span { font-size: calc(14px * var(--fz)); line-height: 1.5; color: var(--ink-2); }
+.support { max-width: 860px; margin-left: auto; margin-right: auto; }
+@media (max-width: 640px) {
+  .read { margin-top: 30px; }
+  .short { padding: 20px 18px; }
+  .r-sec > h2 { font-size: calc(26px * var(--fzh)); }
+}
+@media (max-height: 520px) and (orientation: landscape) { .stage-card .stage-svg { max-height: calc(100vh - 28px); } }
+@media print { .toc { display: none !important; } }
+/* keep picture + caption + controls on one laptop screen: compact lesson header, height-aware stage */
+.lesson { margin-top: 14px; }
+.lesson-head { margin: 6px 0 12px; }
+.lesson-head h1 { font-size: calc(clamp(24px, 2.2vw, 32px) * var(--fzh)); }
+.lesson-head p { margin-top: 4px; font-size: calc(15px * var(--fz)); }
+.stage-card { padding: 10px; }
+.caption { margin-top: 10px; min-height: 0; }
+.dock { margin-top: 10px; }
+.hint { margin-top: 8px; }
+.stage-card .stage-svg { max-height: max(380px, calc(100vh - 340px)); }
+@media (min-height: 900px) { .stage-card .stage-svg { max-height: calc(100vh - 360px); } }
+
+.prerender figure { margin: 18px 0; }
+.prerender img { display: block; max-width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); }
+.prerender figcaption { margin-top: 6px; font-size: 14px; color: var(--ink-3); }

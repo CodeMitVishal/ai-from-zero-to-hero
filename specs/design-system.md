@@ -77,7 +77,8 @@ animation is set to Still.
 ## Components
 
 Top bar (glass): brand, Paths, Curriculum, support, live counter, Display. Lesson page: breadcrumb, title,
-stage card (well, caption, dock, hint), rail (controls, steps), pipeline strip, tabs, support card, pager.
+stage card (well, caption, dock, hint) at full width, rail (controls, steps) under it, then one article
+(In short, How it works, Where it fits, Tools, Common mistakes, Sources, More in this track), support card, pager.
 Home: hero with carousel, picture reel, paths, anatomy strip, track map, FAQ. Reuse these before inventing
 a new component, and keep one way of doing each thing (one button style per level, one card style).
 

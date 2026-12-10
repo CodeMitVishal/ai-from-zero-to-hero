@@ -28,6 +28,11 @@ const ROADMAP = {
   fde: 'Forward Deployed Engineer Roadmap',
   'ml-engineer': 'Machine Learning Engineer Roadmap',
   'data-scientist': 'Data Scientist Roadmap',
+  mlops: 'MLOps Engineer Roadmap',
+  'prompt-engineer': 'Prompt Engineering Roadmap',
+  'ai-agents': 'AI Agents Developer Roadmap',
+  'ai-red-teamer': 'AI Red Teaming Roadmap',
+  'data-analyst': 'Data Analyst Roadmap',
 };
 export const roadmapName = (id) => ROADMAP[id];
 
@@ -139,7 +144,7 @@ export const FAQ = [
   },
   {
     q: "Which path should I choose?",
-    a: "Start with Python for AI if you have never coded. Choose AI Engineer to build products on top of existing models: prompts, retrieval, tools, agents and evals. Choose AI / ML Engineer to train, tune and serve models yourself. Choose Data Scientist to answer questions with data, statistics and experiments. Choose Forward Deployed Engineer to take AI into a customer's real environment and make it work there. Choose AI Security Engineer to attack and defend AI systems and understand the rules that govern them. The paths share lessons, so switching later costs little.",
+    a: "Start with Python for AI if you have never coded. To build products on existing models, choose AI Engineer, or narrow it to Prompt & Context Engineer or AI Agents Developer. To train and serve models, choose AI / ML Engineer, or MLOps Engineer if you care most about running them in production. To work with data, choose Data Analyst (questions and dashboards) or Data Scientist (statistics, experiments and models). For security, choose AI Security Engineer, or AI Red Teamer if you want to test systems as an attacker would. Choose Forward Deployed Engineer to make AI work inside a customer's environment. The paths share lessons, so switching later costs little.",
   },
   {
     q: "How do I become an AI security engineer?",

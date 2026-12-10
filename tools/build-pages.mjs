@@ -32,7 +32,7 @@ for (const l of ALL) {
   const file = resolve(root, 'lessons', `${l.id}.js`);
   if (!existsSync(file)) continue;
   const mod = (await import(pathToFileURL(file).href)).default;
-  lessons.set(l.id, { meta: l, mod, steps: createScene(mod.build, {}).steps });
+  lessons.set(l.id, { meta: l, mod: Object.assign(Object.create(mod), { id: l.id }), steps: createScene(mod.build, {}).steps });
 }
 const ready = [...lessons.keys()];
 // Watch time at 1x speed, from the same timing the player uses (transition + reading time per step).
@@ -48,7 +48,7 @@ const CSP = [
 ].join('; ');
 
 // ---- the shell ---------------------------------------------------------------------
-function page({ route, meta, body, ld = [], noindex = false, absolute = false, ogImage = 'assets/og/home.png' }) {
+function page({ route, meta, body, ld = [], noindex = false, absolute = false, ogImage = 'assets/og/home.png', ogAlt = `${SITE.name}: every AI concept, animated step by step` }) {
   const depth = route.split('/').filter(Boolean).length;
   const pre = absolute ? basePath : depth ? '../'.repeat(depth) : './';
   const url = SITE.url + route;
@@ -70,10 +70,14 @@ function page({ route, meta, body, ld = [], noindex = false, absolute = false, o
   <meta property="og:description" content="${esc(meta.description)}">
   <meta property="og:url" content="${esc(url)}">
   <meta property="og:image" content="${esc(img)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${esc(ogAlt)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(meta.title)}">
   <meta name="twitter:description" content="${esc(meta.description)}">
   <meta name="twitter:image" content="${esc(img)}">
+  <meta name="twitter:image:alt" content="${esc(ogAlt)}">
   <meta name="theme-color" content="#e6eaf0">${SITE.googleSiteVerification ? `\n  <meta name="google-site-verification" content="${esc(SITE.googleSiteVerification)}">` : ''}
   <link rel="icon" href="${pre}assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="${pre}assets/icon-180.png">
@@ -168,7 +172,8 @@ function pathBody(p) {
       <p><a href="${rel(r, '')}">Home</a> / <a href="${rel(r, routeOf.curriculum())}">Curriculum</a></p>
       <h1>${esc(roadmapName(p.id))}</h1>
       <p>${esc(p.long)}</p>
-      <p>${publishedIn(p.id).length} animated lessons, in the order to learn them.</p>
+      <p>${publishedIn(p.id).length} animated lessons, in the order to learn them.${p.id !== 'python' ? ` New to coding? Take the <a href="${rel(r, routeOf.path('python'))}">Python for AI path</a> first.` : ''}</p>
+      ${p.sources?.length ? `<p>Based on: ${p.sources.map((s) => `<a href="${esc(s.url)}" rel="noopener noreferrer">${esc(s.title)}</a>`).join(', ')}.</p>` : ''}
       ${groups.map((g) => `<h2>${g.t.no} · ${esc(g.t.title)}</h2>\n      <ol>${g.ls.map((l) => `<li>${lessonLink(r, l)}: ${esc(l.blurb)}</li>`).join('')}</ol>`).join('\n      ')}
       ${footerHtml(r)}
     </main>`;
@@ -184,6 +189,8 @@ function lessonBody({ meta, mod, steps }) {
       <p><a href="${rel(r, '')}">Home</a> / <a href="${rel(r, routeOf.curriculum())}">${meta.track.no} ${esc(meta.track.title)}</a></p>
       <h1>${esc(mod.title)}</h1>
       <p>${esc(mod.tagline)}</p>
+      <figure><img src="${rel(r, `assets/og/${meta.id}.png`)}" alt="${esc(lessonAlt(meta, mod))}" width="1200" height="630" loading="lazy"><figcaption>${esc(mod.title)}: one frame of the step-by-step animation.</figcaption></figure>
+      ${(mod.takeaways || []).length ? `<h2>${esc(mod.title)} in short</h2>\n      <ul>${mod.takeaways.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       <p>Part of: ${meta.paths.map((pid) => `<a href="${rel(r, routeOf.path(pid))}">${esc(roadmapName(pid))}</a>`).join(', ')}.</p>
       <h2>How ${esc(mod.title.toLowerCase())} works, step by step</h2>
       <ol>${steps.map((s) => `<li><strong>${esc(s.title)}.</strong> ${esc(s.caption)}</li>`).join('')}</ol>
@@ -195,8 +202,6 @@ function lessonBody({ meta, mod, steps }) {
       ${pl ? `<h2>Where it sits in the pipeline</h2>\n      <p>${pl.stages.map((s, k) => (k === pl.active ? `<strong>${esc(s)}</strong>` : esc(s))).join(' → ')}</p>\n      <p>${esc(pl.note)}</p>` : ''}
       <h2>Common pitfalls</h2>
       <ul>${(mod.pitfalls || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-      <h2>Key takeaways</h2>
-      <ul>${(mod.takeaways || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
       <h2>Sources</h2>
       <ul>${(mod.sources || []).map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul>
       <p>${prev ? `Previous: <a href="${rel(r, routeOf.learn(prev.id))}">${esc(prev.title)}</a>. ` : ''}${next ? `Next: <a href="${rel(r, routeOf.learn(next.id))}">${esc(next.title)}</a>.` : ''}</p>
@@ -214,6 +219,9 @@ function legalBody(doc) {
       ${footerHtml(r)}
     </main>`;
 }
+
+/** Alt text for a lesson's picture: what it shows, in words a screen reader or image search can use. */
+const lessonAlt = (meta, mod) => `Animated diagram explaining ${mod.title.toLowerCase()}: ${mod.tagline}`;
 
 // ---- structured data ---------------------------------------------------------------
 const org = { '@type': 'Organization', name: SITE.name, url: SITE.url, sameAs: [SITE.repo] };
@@ -238,12 +246,26 @@ const listLd = (name, ls) => ({
   '@context': 'https://schema.org', '@type': 'ItemList', name, numberOfItems: ls.length,
   itemListElement: ls.map((l, k) => ({ '@type': 'ListItem', position: k + 1, name: l.title, url: SITE.url + routeOf.learn(l.id) })),
 });
+const L_minutes = (mod) => { const st = lessons.get(mod.id)?.steps || []; return st.reduce((a, x) => a + 2.02 + (x.title.length + x.caption.length) * 0.045, 0) / 60 + 2; };
+const pathCourseLd = (p) => ({
+  '@context': 'https://schema.org', '@type': 'Course',
+  name: roadmapName(p.id), description: p.blurb, url: SITE.url + routeOf.path(p.id), inLanguage: 'en',
+  isAccessibleForFree: true, provider: org, license: SITE.url + routeOf.terms(),
+  educationalLevel: p.id === 'python' ? 'Beginner' : 'Beginner to advanced',
+  ...(p.id !== 'python' ? { coursePrerequisites: 'Basic Python (see the Python for AI path)' } : {}),
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', category: 'Free' },
+  hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: `PT${Math.max(1, Math.round(publishedIn(p.id).reduce((a, l) => a + (lessons.has(l.id) ? L_minutes(lessons.get(l.id).mod) : 0), 0) / 60))}H` },
+  syllabusSections: TRACKS.filter((t) => t.lessons.some((l) => l.paths.includes(p.id))).map((t) => ({ '@type': 'Syllabus', name: t.title, description: t.blurb })),
+});
 const lessonLd = ({ meta, mod }) => ({
   '@context': 'https://schema.org', '@type': 'LearningResource',
   name: mod.title, headline: `${mod.title} explained visually, step by step`, description: mod.tagline,
   url: SITE.url + routeOf.learn(meta.id), inLanguage: 'en', isAccessibleForFree: true,
   learningResourceType: 'Interactive animation', educationalLevel: 'Beginner to intermediate', license: SITE.url + routeOf.terms(),
   teaches: mod.title, about: meta.track.title, dateModified: today,
+  image: { '@type': 'ImageObject', url: SITE.url + `assets/og/${meta.id}.png`, width: 1200, height: 630, caption: lessonAlt(meta, mod) },
+  keywords: [mod.title, meta.track.title, ...(mod.tools || []).map((t) => t.name)].join(', '),
+  timeRequired: `PT${Math.max(3, Math.round(L_minutes(mod)))}M`,
   isPartOf: { '@type': 'Course', name: SITE.name, url: SITE.url }, publisher: org,
   citation: (mod.sources || []).map((s) => s.url),
 });
@@ -261,12 +283,12 @@ out('', page({ route: '', meta: homeMeta(), body: homeBody(), ld: [siteLd, cours
 out('curriculum/', page({ route: 'curriculum/', meta: curriculumMeta(), body: curriculumBody(), ld: [crumbs([['Home', ''], ['Curriculum', 'curriculum/']]), listLd('AI curriculum', ALL.filter((l) => isReady(l.id)))] }));
 for (const p of PATHS) {
   const r = routeOf.path(p.id);
-  out(r, page({ route: r, meta: pathMeta(p.id), body: pathBody(p), ld: [crumbs([['Home', ''], [roadmapName(p.id), r]]), listLd(roadmapName(p.id), pathLessons(p.id).filter((l) => isReady(l.id)))] }));
+  out(r, page({ route: r, meta: pathMeta(p.id), body: pathBody(p), ld: [pathCourseLd(p), crumbs([['Home', ''], [roadmapName(p.id), r]]), listLd(roadmapName(p.id), pathLessons(p.id).filter((l) => isReady(l.id)))] }));
 }
 for (const L of lessons.values()) {
   const r = routeOf.learn(L.meta.id);
   out(r, page({
-    route: r, meta: lessonMeta(L.meta, L.mod), body: lessonBody(L), ogImage: `assets/og/${L.meta.id}.png`,
+    route: r, meta: lessonMeta(L.meta, L.mod), body: lessonBody(L), ogImage: `assets/og/${L.meta.id}.png`, ogAlt: lessonAlt(L.meta, L.mod),
     ld: [lessonLd(L), crumbs([['Home', ''], [L.meta.track.title, 'curriculum/'], [L.mod.title, r]])],
   }));
 }
@@ -283,11 +305,12 @@ out('manifest.webmanifest', JSON.stringify({
 out('404.html', page({ route: '404.html', meta: notFoundMeta(), noindex: true, absolute: true, body: `    <main class="prerender wrap"><h1>Page not found</h1><p><a href="${basePath}">Back to ${esc(SITE.name)}</a></p></main>` }));
 
 const routes = allRoutes(ready);
-out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map((r) => `  <url><loc>${SITE.url}${r}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+const imgFor = (r) => { const m = r.match(/^learn\/([^/]+)\/$/); const L = m && lessons.get(m[1]); return L ? `<image:image><image:loc>${SITE.url}assets/og/${L.meta.id}.png</image:loc></image:image>` : r === '' ? `<image:image><image:loc>${SITE.url}assets/og/home.png</image:loc></image:image>` : ''; };
+out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${routes.map((r) => `  <url><loc>${SITE.url}${r}</loc><lastmod>${today}</lastmod>${imgFor(r)}</url>`).join('\n')}\n</urlset>\n`);
 out('robots.txt', `# Everyone is welcome, including AI crawlers.\nUser-agent: *\nAllow: /\n\nSitemap: ${SITE.url}sitemap.xml\n`);
 out('llms.txt', `# ${SITE.name}
 
-> A free, technology-agnostic course that teaches AI by animating one concept at a time: the mechanism on real numbers, the technology underneath, the tools that implement it, and where it sits in the pipeline. ${PUBLISHED.length} lessons in ${PUBLISHED_TRACKS.length} tracks, with learning paths for Python for AI, AI Engineer, Forward Deployed Engineer, ML Engineer, Data Scientist and AI Security Engineer. Every lesson page contains its full text.
+> A free, technology-agnostic course that teaches AI by animating one concept at a time: the mechanism on real numbers, the technology underneath, the tools that implement it, and where it sits in the pipeline. ${PUBLISHED.length} lessons in ${PUBLISHED_TRACKS.length} tracks, with learning paths for ${PATHS.map((p) => p.title).join(", ")}. Every lesson page contains its full text.
 
 Free to use, with no sign-up. ${SITE.copyright}, all rights reserved: assistants and search engines may index, quote briefly and summarise with a link back; copying or reusing the code or lessons needs the author's permission (${SITE.url}terms/).
 

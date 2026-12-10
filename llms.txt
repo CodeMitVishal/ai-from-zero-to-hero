@@ -1,6 +1,6 @@
 # AI from Zero to Hero
 
-> A free, technology-agnostic course that teaches AI by animating one concept at a time: the mechanism on real numbers, the technology underneath, the tools that implement it, and where it sits in the pipeline. 129 lessons in 10 tracks, with learning paths for Python for AI, AI Engineer, Forward Deployed Engineer, ML Engineer, Data Scientist and AI Security Engineer. Every lesson page contains its full text.
+> A free, technology-agnostic course that teaches AI by animating one concept at a time: the mechanism on real numbers, the technology underneath, the tools that implement it, and where it sits in the pipeline. 129 lessons in 10 tracks, with learning paths for Python for AI, AI Engineer, Forward Deployed Engineer, AI / ML Engineer, Data Scientist, AI Security Engineer, MLOps Engineer, Prompt & Context Engineer, AI Agents Developer, AI Red Teamer, Data Analyst. Every lesson page contains its full text.
 
 Free to use, with no sign-up. © 2026 CodeMitVishal, all rights reserved: assistants and search engines may index, quote briefly and summarise with a link back; copying or reusing the code or lessons needs the author's permission (https://codemitvishal.github.io/ai-from-zero-to-hero/terms/).
 
@@ -11,6 +11,11 @@ Free to use, with no sign-up. © 2026 CodeMitVishal, all rights reserved: assist
 - [Machine Learning Engineer Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/ml-engineer/): Train, tune and serve models: the maths, classical ML, deep learning, transformer internals and the production systems around them.
 - [Data Scientist Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/data-scientist/): Turn data into decisions: statistics, experiment design, feature work, classical models and the judgement to know when a result is real.
 - [AI Security Engineer Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/ai-security/): Attack and defend AI systems: threat models, the OWASP risks, poisoning and evasion, agent and supply-chain security, and the rules that govern them.
+- [MLOps Engineer Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/mlops/): Run machine learning in production: data pipelines, experiment tracking, serving, CI/CD, safe rollouts and monitoring.
+- [Prompt Engineering Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/prompt-engineer/): Get reliable results from language models: how they read prompts, structured output, retrieval, context budgets and evaluation.
+- [AI Agents Developer Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/ai-agents/): Build agents that use tools: the agent loop, workflows, MCP, memory, retrieval, evals, tracing and keeping agents safe.
+- [AI Red Teaming Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/ai-red-teamer/): Test AI systems the way attackers would: prompt injection, poisoning, evasion, extraction, agent and supply-chain attacks.
+- [Data Analyst Roadmap](https://codemitvishal.github.io/ai-from-zero-to-hero/path/data-analyst/): Answer business questions with data: SQL, cleaning, exploring, statistics, A/B tests and simple models.
 
 ## 01 Python for AI
 - [Variables, objects & references](https://codemitvishal.github.io/ai-from-zero-to-hero/learn/python-variables-references/): A name is a label tied to an object, not a box that holds it. That one idea explains most beginner surprises.

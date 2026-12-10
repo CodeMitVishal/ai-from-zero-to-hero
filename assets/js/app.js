@@ -45,6 +45,11 @@ const ICON = {
   coffee: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.2a2.3 2.3 0 0 1 0 4.6H16"/><path d="M8.500 3.200v2.600M12 3.200v2.600"/>',
   shield: '<path d="M12 3l8 3v6c0 4.500-3.200 7.700-8 9-4.800-1.300-8-4.500-8-9V6z"/><path d="M9 12l2.200 2.200L15 10"/>',
   terminal: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12.500 15H17"/>',
+  pipeline: '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 12h4l5-5M11.5 12l5 5"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  robot: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  table: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 10h17M3.5 14.5h17M9.5 5v14"/>',
   // path glyphs
   braces: '<path d="M9 4c-2.2 0-3 1-3 3v2.5c0 1.400-.8 2.500-2.200 2.500C5.200 12 6 13.100 6 14.500V17c0 2 .8 3 3 3"/><path d="M15 4c2.200 0 3 1 3 3v2.500c0 1.400.8 2.500 2.200 2.500-1.400 0-2.200 1.100-2.200 2.500V17c0 2-.8 3-3 3"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
@@ -359,6 +364,8 @@ function pathView(id) {
         ${up ? `<a class="btn primary" href="${lessonHref(up.id)}?path=${id}">${nDone ? 'Continue' : 'Start here'}: ${esc(up.title)} ${ic('arrow')}</a>` : ''}
         <span>${seq.length} lessons · ${nDone} done</span>
       </div>
+      ${id !== 'python' ? `<p class="prereq">New to coding? Most of these tools are used from Python. Take the <a href="${href(routeOf.path('python'))}">Python for AI path</a> first, then come back.</p>` : ''}
+      ${p.sources?.length ? `<p class="based-on">Based on: ${p.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`).join(' · ')}</p>` : ''}
     </header>
     <div class="wrap"><div class="route">
       ${groups.map((g) => `
@@ -396,12 +403,17 @@ async function lessonView(id, query, tk) {
   const params = {};
   let scene = createScene(lesson.build, params);
   const pl = lesson.pipeline || { stages: [], active: -1, note: '' };
-  const tabs = [
-    ['hood', 'Under the hood'], ['tools', 'Tools that do this'],
-    ...(lesson.pitfalls?.length ? [['pitfalls', 'Pitfalls']] : []),
-    ...(lesson.takeaways?.length ? [['takeaways', 'Takeaways']] : []),
+  const para = (p) => (Array.isArray(p) ? p : [p]).map((x) => `<p>${esc(x)}</p>`).join('');
+  // the reading part of a lesson: one article, every section visible, in the order a learner needs it
+  const sections = [
+    lesson.takeaways?.length && ['short', 'In short'],
+    ['how', 'How it works'],
+    pl.stages.length && ['fits', 'Where it fits'],
+    ['tools', 'Tools that do this'],
+    lesson.pitfalls?.length && ['mistakes', 'Common mistakes'],
     ['sources', 'Sources'],
-  ];
+  ].filter(Boolean);
+  const related = meta.track.lessons.filter((l) => l.id !== id && ready.has(l.id)).slice(0, 4);
 
   app.innerHTML = `
   <div class="scrim" id="scrim"></div>
@@ -431,7 +443,7 @@ async function lessonView(id, query, tk) {
 
     <div class="bench">
       <section class="stage-card" id="stage-card" aria-label="Animation">
-        <div class="well"><svg id="stage" role="img" aria-label="${esc(meta.title)} animation"></svg></div>
+        <div class="well"><svg id="stage" role="img" aria-label="Animated diagram explaining ${esc((lesson.title || meta.title).toLowerCase())}, step by step. The current step is described in the caption below."></svg></div>
         <div class="caption" id="caption" aria-live="polite"><span class="count" id="count"></span><h2 id="cap-title"></h2><p id="cap-text"></p></div>
         <div class="dock">
           <button class="pbtn" id="b-restart" title="Restart (R)" aria-label="Restart">${ic('restart')}</button>
@@ -451,16 +463,34 @@ async function lessonView(id, query, tk) {
       </div>
     </div>
 
-    ${pl.stages.length ? `<section class="pipe" aria-label="Pipeline">
-      <h2 class="eyebrow">Where this sits in the pipeline</h2>
-      <div class="pipe-row">${pl.stages.map((s, i) => `${i ? ic('next') : ''}<span class="${i === pl.active ? 'on' : ''}">${esc(s)}</span>`).join('')}</div>
-      ${pl.note ? `<p>${esc(pl.note)}</p>` : ''}
-    </section>` : ''}
+    <article class="read" aria-label="About this concept">
+      <nav class="toc" aria-label="On this page">${sections.map(([k, t]) => `<a href="#s-${k}">${t}</a>`).join('')}</nav>
 
-    <section class="tabs">
-      <div class="tablist" role="tablist" aria-label="About this concept">${tabs.map(([k, t], i) => `<button role="tab" id="tab-${k}" data-tab="${k}" aria-controls="tabpanel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}</button>`).join('')}</div>
-      <div class="tabpanel" id="tabpanel" role="tabpanel" tabindex="0" aria-labelledby="tab-hood"></div>
-    </section>
+      ${lesson.takeaways?.length ? `<section class="r-sec short" id="s-short"><h2>In short</h2>
+        <ul class="ticks">${lesson.takeaways.map((t) => `<li>${ic('check')}<span>${esc(t)}</span></li>`).join('')}</ul></section>` : ''}
+
+      <section class="r-sec" id="s-how"><h2>How it works</h2>
+        ${(lesson.mechanism || []).map((m) => `<div class="mech"><h3>${esc(m.h)}</h3>${para(m.p)}${m.formula ? `<div class="formula">${esc(m.formula)}</div>` : ''}</div>`).join('')}
+      </section>
+
+      ${pl.stages.length ? `<section class="r-sec" id="s-fits"><h2>Where it fits</h2>
+        <div class="pipe-row">${pl.stages.map((st, i) => `${i ? ic('next') : ''}<span class="${i === pl.active ? 'on' : ''}">${esc(st)}</span>`).join('')}</div>
+        ${pl.note ? `<p>${esc(pl.note)}</p>` : ''}</section>` : ''}
+
+      <section class="r-sec" id="s-tools"><h2>Tools that do this</h2>
+        ${lesson.toolsNote ? `<p class="lead">${esc(lesson.toolsNote)}</p>` : ''}
+        <div class="tools">${(lesson.tools || []).map((t) => `<div class="tool"><h3>${esc(t.name)} <span>${esc(t.kind || '')}</span></h3><p>${esc(t.note)}</p></div>`).join('')}</div>
+      </section>
+
+      ${lesson.pitfalls?.length ? `<section class="r-sec" id="s-mistakes"><h2>Common mistakes</h2>
+        <ul class="warns">${lesson.pitfalls.map((t) => `<li><span aria-hidden="true">!</span><p>${esc(t)}</p></li>`).join('')}</ul></section>` : ''}
+
+      <section class="r-sec" id="s-sources"><h2>Sources</h2>
+        <ol class="srcs">${(lesson.sources || []).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></li>`).join('')}</ol></section>
+
+      ${related.length ? `<section class="r-sec" id="s-related"><h2>More in ${esc(meta.track.title)}</h2>
+        <div class="related">${related.map((l) => `<a href="${lessonHref(l.id)}${q}"><b>${esc(l.title)}</b><span>${esc(l.blurb)}</span></a>`).join('')}</div></section>` : ''}
+    </article>
 
     ${SITE.support ? `<aside class="support">
       <div><b>Did this lesson help?</b><span>The course is free, with no ads and no sign-up. If it saved you time, you can buy me a coffee.</span></div>
@@ -476,32 +506,6 @@ async function lessonView(id, query, tk) {
   focusHeading();
 
   const $ = (x) => document.getElementById(x);
-
-  // ---- tabs
-  const panel = $('tabpanel');
-  const para = (p) => (Array.isArray(p) ? p : [p]).map((x) => `<p>${esc(x)}</p>`).join('');
-  const renderTab = (k) => {
-    panel.setAttribute('aria-labelledby', `tab-${k}`);
-    if (k === 'hood') panel.innerHTML = `<div class="prose">${(lesson.mechanism || []).map((m) => `<article><h3>${esc(m.h)}</h3>${para(m.p)}${m.formula ? `<div class="formula">${esc(m.formula)}</div>` : ''}</article>`).join('')}</div>`;
-    if (k === 'tools') panel.innerHTML = `${lesson.toolsNote ? `<p class="tools-note">${esc(lesson.toolsNote)}</p>` : ''}<div class="tools">${(lesson.tools || []).map((t) => `<article class="tool"><header><h3>${esc(t.name)}</h3><span>${esc(t.kind || '')}</span></header><p>${esc(t.note)}</p></article>`).join('')}</div>`;
-    if (k === 'pitfalls') panel.innerHTML = `<ol class="list warn">${lesson.pitfalls.map((t) => `<li><span aria-hidden="true">!</span><div>${esc(t)}</div></li>`).join('')}</ol>`;
-    if (k === 'takeaways') panel.innerHTML = `<ol class="list">${lesson.takeaways.map((t, i) => `<li><span>${i + 1}</span><div>${esc(t)}</div></li>`).join('')}</ol>`;
-    if (k === 'sources') panel.innerHTML = `<ol class="list sources">${(lesson.sources || []).map((s, i) => `<li><span>${i + 1}</span><div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a><small>${esc(s.url)}</small></div></li>`).join('')}</ol>`;
-  };
-  const tabBtns = [...document.querySelectorAll('.tablist button')];
-  const selectTab = (b, focus) => {
-    tabBtns.forEach((x) => { x.setAttribute('aria-selected', x === b); x.tabIndex = x === b ? 0 : -1; });
-    renderTab(b.dataset.tab);
-    if (focus) b.focus();
-  };
-  tabBtns.forEach((b, i) => {
-    b.addEventListener('click', () => selectTab(b));
-    b.addEventListener('keydown', (e) => {
-      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (d) { e.preventDefault(); e.stopPropagation(); selectTab(tabBtns[(i + d + tabBtns.length) % tabBtns.length], true); }
-    });
-  });
-  renderTab('hood');
 
   // ---- drawer
   const side = $('side'), scrim = $('scrim');
@@ -538,7 +542,7 @@ async function lessonView(id, query, tk) {
   };
   const showStep = (i, swap = true) => {
     const s = scene.steps[i];
-    $('count').textContent = `${i + 1} / ${scene.steps.length}`;
+    $('count').textContent = `Step ${i + 1} of ${scene.steps.length}`;
     $('cap-title').textContent = s.title;
     $('cap-text').textContent = s.caption;
     if (swap) { cap.classList.remove('swap'); void cap.offsetWidth; cap.classList.add('swap'); }
